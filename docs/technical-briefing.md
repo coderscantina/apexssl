@@ -77,7 +77,7 @@ admin host ──► Caddy ─────────────────�
 ## Data and compatibility
 
 - **Storage.** One SQLite file in the data directory holds users, passkeys, invites, sessions, projects, memberships, tokens, domains, rules, daily counters and the audit log. Caddy keeps its own certificate storage. Backup is a copy of the SQLite file (online backup API) plus Caddy's data directory.
-- **Import.** `apexssl import nginx <dir>` reads `server_name` and `return 301` server blocks and `map` files with their `include`s, and `--dry-run` prints the result. CSV import takes `type,source,target,status,keep_path,keep_query`. Both are idempotent per domain.
+- **Import.** `apexssl import nginx <dir>` reads `server_name` and `return 301` server blocks and `map` files with their `include`s, and `--dry-run` prints the result. CSV import and export use the format in the [API contract](contracts/api.md), with an optional `enabled` column so a round trip keeps disabled rules. Both are idempotent per domain.
 - **What must keep working on ops02.** Every redirect in the [ops02 fixture](contracts/redirect-rules.md#ops02-fixture) answers with the same status and `Location` after cutover, for http and https, apex and `www`. The fixture is captured in milestone 01.
 
 ## Security and privacy

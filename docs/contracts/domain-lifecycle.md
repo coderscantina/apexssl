@@ -8,10 +8,10 @@ This contract owns how a domain gets from "added" to "serving with a certificate
 | --- | --- | --- |
 | `pending_dns` | Added, DNS does not point at the instance yet | "Waiting for DNS" with the records to set |
 | `misconfigured` | DNS answers, but with other addresses or extra records | "Invalid configuration" with what was found and what is expected |
-| `pending_transfer` | Claimed by another project, waiting for the TXT record | "Verify ownership" with the TXT record |
+| `pending_transfer` | Not a domain state: a `Transfer` record of the claiming project while the TXT record is missing. The domain keeps its state and keeps serving from the project that holds it | "Verify ownership" with the TXT record, shown to the claiming project |
 | `issuing` | DNS is right, the first certificate is being issued | "Issuing certificate" |
 | `active` | Certificate present, redirects served on https | A check, nothing else |
-| `cert_failed` | Caddy reported an issuance error | "Certificate failed" with Caddy's reason |
+| `cert_failed` | The certificate check failed (see [Failure reason](#failure-reason)) | "Certificate failed" with what the check found and a pointer to Caddy's log |
 
 Healthy is quiet: an `active` domain shows a check. Every other state is written in words.
 
@@ -36,7 +36,7 @@ The instance knows its public IPv4 and IPv6 (configured, or detected at start an
 
 ## The ask endpoint
 
-`GET /internal/tls-allowed?domain=<name>` on the localhost listener answers 200 when `<name>` is a domain record (or its `www`) in state `issuing`, `active` or `cert_failed`, and 404 otherwise. It reads the in-memory snapshot, never SQLite.
+`GET /internal/tls-allowed?domain=<name>` on the internal listener answers 200 when `<name>` is a domain record (or its `www` when `include_www` is set) in state `issuing`, `active` or `cert_failed`, and 404 otherwise. It reads the in-memory snapshot, never SQLite.
 
 ## Caddy integration
 
@@ -46,8 +46,9 @@ Pinned to Caddy v2.11.9 ([sources/manifest.json](../../sources/manifest.json)). 
 
 | Listener | Setting and default | Serves |
 | --- | --- | --- |
-| Admin | `APEXSSL_BIND`, `127.0.0.1:8080` | The UI, `/api/v1`, `/health` and `/internal/tls-allowed` |
-| Redirect | `APEXSSL_REDIRECT_BIND`, `127.0.0.1:8081` | Every redirect domain, chosen by the `Host` header |
+| Admin | `APEXSSL_ADMIN_ADDR`, `127.0.0.1:8080` | The UI, `/api/v1` and `/health` |
+| Redirect | `APEXSSL_REDIRECT_ADDR`, `127.0.0.1:8081` | Every redirect domain, chosen by the `Host` header |
+| Internal | `APEXSSL_INTERNAL_ADDR`, `127.0.0.1:8082` | `/internal/tls-allowed` for Caddy's ask, never proxied |
 
 Caddy and `apexssl` share one network namespace (one host, or a compose setup where the service joins Caddy's network namespace), because the ask URL and the certificate check both use `127.0.0.1`. An install that changes a listener address edits the same address in the Caddyfile.
 
@@ -58,14 +59,12 @@ This is the file the release ships as `deploy/Caddyfile`.
 ```caddy
 {
 	on_demand_tls {
-		permission http http://127.0.0.1:8080/internal/tls-allowed
+		permission http http://127.0.0.1:8082/internal/tls-allowed
 	}
 }
 
 # Admin UI and API. Caddy manages this certificate from the start, not on demand.
 {$APEXSSL_PUBLIC_URL} {
-	@internal path /internal/*
-	respond @internal 404
 	reverse_proxy 127.0.0.1:8080
 }
 
@@ -98,7 +97,7 @@ What each part does, as observed on v2.11.9:
 
 - **Admin host.** `APEXSSL_PUBLIC_URL` is the variable the service reads too ([0002](../decisions/0002-passkeys-and-invites.md)). It is an origin without a path or trailing slash, for example `https://redirects.example.com`. Caddy refuses to start when it is unset. Caddy gets this one certificate at start and answers the host's http requests with a 308 to https. The catch-all `http://` block does not swallow that redirect.
 - **Ask.** `permission http <url>` is the current form of `ask <url>`. Both produce the same config, and the JSON field `ask` is marked for removal. Caddy sends `GET <url>?domain=<name>` with the SNI name of the handshake, follows no redirects and waits at most 10 s. A 2xx answer allows the certificate, anything else fails the handshake. Caddy asks when it has no certificate loaded for the name and again before it renews one. A client without SNI makes Caddy ask for the local IP address, which gets a 404.
-- **`/internal/*`.** The ask endpoint sits on the admin listener, so the admin host answers 404 for `/internal/*` and the endpoint stays unreachable from outside.
+- **Internal listener.** The ask endpoint has its own listener that Caddy never proxies to, so it is unreachable from outside without a path filter.
 - **Host.** `reverse_proxy` passes `Host` unchanged, including a port the client sent, and adds `X-Forwarded-For`, `X-Forwarded-Proto` and `X-Forwarded-Host`. Responses gain a `Via: 1.0 Caddy` header.
 - **Unknown hosts.** Over https Caddy fails the handshake with TLS alert 80 (internal error) because the ask said no, before any request is read. Over http, or over https with a known SNI name and another `Host`, the request reaches the redirect listener, which closes the connection. `reverse_proxy` then fails and `handle_errors { abort }` closes the client connection without a response. The same happens for every host while `apexssl` is down.
 - **ACME challenges.** Caddy answers the HTTP-01 challenges it started itself before any site block runs. Other requests below `/.well-known/acme-challenge/` would be proxied, so the `@acme` block answers them with 404 and none reaches the engine.
@@ -141,7 +140,7 @@ Open for Mike: the states table promises "Caddy's reason" for `cert_failed`. Wit
 
 ```
 GET http://127.0.0.1:2019/config/apps/tls/automation/on_demand
-200 {"permission":{"endpoint":"http://127.0.0.1:8080/internal/tls-allowed","module":"http"}}
+200 {"permission":{"endpoint":"http://127.0.0.1:8082/internal/tls-allowed","module":"http"}}
 ```
 
 ## Removing a domain

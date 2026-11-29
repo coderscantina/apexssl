@@ -14,7 +14,7 @@ Every domain needs a valid certificate on the apex and `www`, issued as soon as 
 
 ## Choice
 
-Caddy 2 listens on 80 and 443 with `on_demand_tls`, whose `ask` hook calls `GET /internal/tls-allowed` on the `apexssl` localhost listener (see the [domain lifecycle contract](../contracts/domain-lifecycle.md#the-ask-endpoint)). Caddy reverse-proxies every request to the redirect listener and keeps the `Host` header. The Caddyfile is static and ships with the release. ApexSSL reads certificate state from Caddy's admin API on localhost.
+Caddy 2 listens on 80 and 443 with `on_demand_tls`, whose `ask` hook calls `GET /internal/tls-allowed` on the `apexssl` localhost listener (see the [domain lifecycle contract](../contracts/domain-lifecycle.md#the-ask-endpoint)). Caddy reverse-proxies every request to the redirect listener and keeps the `Host` header. The Caddyfile is static and ships with the release. ApexSSL reads certificate state with a TLS handshake against Caddy on localhost; Caddy's admin API has no per-domain certificate state (see the [Caddy integration](../contracts/domain-lifecycle.md#caddy-integration)).
 
 ## Rejected alternatives
 

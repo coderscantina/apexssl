@@ -29,6 +29,18 @@ This contract owns who may do what. The server enforces it on every API call. Ch
 - Owners may demote and remove other owners.
 - Tokens cannot hold the owner role.
 
+## Choices the matrix above leaves open
+
+Settled in milestone 01 with the API contract and tested from `fixtures/access/`:
+
+| Call | Lowest role | Why |
+| --- | --- | --- |
+| List members and invites | Owner | Member identities are owner-level, like the audit log |
+| "Check now" on a domain | Owner | It can make Caddy try the CA again |
+| Changing `include_www` | Owner | It adds a hostname that gets a certificate |
+| Other domain updates | Editor | As the matrix says |
+| CSV import dry run | Editor | Same route as the write |
+
 ## Invites
 
 - An invite link names the project and role, or "instance admin". An owner can invite to their project only, with any project role. Only admins invite admins.

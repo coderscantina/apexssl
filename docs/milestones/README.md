@@ -1,12 +1,12 @@
 # Implementation milestones
 
-No milestone has started. Mark a milestone complete only after its acceptance criteria pass and an evidence report is linked here. The [technical briefing](../technical-briefing.md) owns product scope. The [workflow](../development-workflow.md) defines ownership and handoffs.
+Milestone 01 is nearly complete; the workspace scaffolds of 02 and 04 are merged. Mark a milestone complete only after its acceptance criteria pass and an evidence report is linked here. The [technical briefing](../technical-briefing.md) owns product scope. The [workflow](../development-workflow.md) defines ownership and handoffs.
 
 ## Sequence and gates
 
 | ID | Milestone | Dependencies | Owner | Status |
 | --- | --- | --- | --- | --- |
-| 01 | [Contracts and fixtures](01-contracts-and-fixtures.md) | None | Integration | Pending |
+| 01 | [Contracts and fixtures](01-contracts-and-fixtures.md) | None | Integration | In progress: rule fixtures follow the revised contract in wave 2, [evidence](../evidence/m01-contracts-and-fixtures.md) |
 | 02 | [Redirect engine and Caddy](02-redirect-engine-and-caddy.md) | 01 | Engine | Pending |
 | 03 | [Identity, projects and access](03-identity-projects-and-access.md) | 01 | Identity | Pending |
 | 04 | [Admin UI](04-admin-ui.md) | 01; integration needs 02 and 03 | Frontend | Pending |
@@ -16,7 +16,10 @@ No milestone has started. Mark a milestone complete only after its acceptance cr
 
 ## Open decisions
 
-Waiting for Mike. None right now.
+Waiting for Mike.
+
+- Users carry a required, unique email (shown on invite accept, used by `apexssl recover`, never mailed). Recommendation: keep it. [Storage contract](../contracts/storage.md).
+- A failed certificate shows what ApexSSL's own check found, not Caddy's ACME error, which is only in Caddy's log. Recommendation: ship that way; parsing Caddy's log is not a stable interface. [Domain lifecycle](../contracts/domain-lifecycle.md#failure-reason).
 
 
 ## Known gaps

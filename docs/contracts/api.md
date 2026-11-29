@@ -444,7 +444,7 @@ type RuleChange = {
 `PUT` with `Content-Type: text/csv` and `rules.csv` use one format: UTF-8, comma separated, RFC 4180 quoting, and this header line:
 
 ```
-type,source,target,status,keep_path,keep_query
+type,source,target,status,keep_path,keep_query,enabled
 ```
 
 | Column | Values |
@@ -455,6 +455,7 @@ type,source,target,status,keep_path,keep_query
 | `status` | 301, 302, 307 or 308. Empty means 301 |
 | `keep_path` | `true` or `false`, empty means `false`. On `default` it is `default_keep_path`. On `prefix`, `true` means the target appends the remainder: the import adds `/*` to a target that lacks it, and the export writes both. `true` on `exact` or `regex` is refused |
 | `keep_query` | `true` or `false`, empty means `false` |
+| `enabled` | Optional column. `true` or `false`, empty or missing means `true`. Ignored on `default` |
 
 - At most one `default` row. It maps to `RuleSet.default`. Without one, the domain's default stays.
 - Regex rows keep their order in the file as their position.
