@@ -2,9 +2,12 @@
 
 use apexssl_engine::{DomainRecord, RuleKind};
 use apexssl_protocol::{RuleInput, RuleSetDefault};
+use sqlx::SqlitePool;
+use uuid::Uuid;
 
 use crate::access::ApiError;
 use crate::redirects::rules::wire_kind;
+use crate::redirects::store;
 
 const COLUMNS: [&str; 7] = [
     "type",
@@ -132,6 +135,22 @@ pub fn parse(bytes: &[u8]) -> Result<Parsed, ApiError> {
         ));
     }
     Ok(parsed)
+}
+
+/// The export of the domain with this name, or None when there is none. For the CLI.
+pub async fn export_named(db: &SqlitePool, name: &str) -> anyhow::Result<Option<String>> {
+    let name = name.trim().to_ascii_lowercase();
+    let id: Option<Uuid> = sqlx::query_scalar("SELECT id FROM domains WHERE name = ?")
+        .bind(&name)
+        .fetch_optional(db)
+        .await?;
+    let Some(id) = id else {
+        return Ok(None);
+    };
+    let mut conn = db.acquire().await?;
+    Ok(store::load(&mut conn, id)
+        .await?
+        .map(|stored| export(&stored.record)))
 }
 
 /// The domain's default and every rule, in the list order of the rules routes.

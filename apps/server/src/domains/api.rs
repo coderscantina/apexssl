@@ -18,7 +18,7 @@ use sqlx::SqliteConnection;
 use uuid::Uuid;
 
 use crate::access::{ApiError, Principal};
-use crate::audit::{self, Entry};
+use crate::audit::{self, Actor, Entry};
 use crate::domains::{lifecycle, name, settings, view};
 use crate::redirects::authz;
 use crate::redirects::query::Paging;
@@ -156,6 +156,39 @@ async fn create(
     };
     checked(&mut record)?;
     let now = state.now();
+    insert(
+        &mut tx,
+        project_id,
+        &record,
+        user_id(&principal),
+        &principal.actor(),
+        now,
+    )
+    .await?;
+    tx.commit().await?;
+    state.live.refresh(&state.db, record.id).await?;
+    state.lifecycle.wake();
+    let domain = view::existing(&state, record.id).await?;
+    Ok((
+        StatusCode::CREATED,
+        Json(DomainOrTransfer {
+            domain: Some(domain),
+            transfer: None,
+        }),
+    ))
+}
+
+/// Inserts a new domain record without rules in `pending_dns`, due for its first DNS check,
+/// and records `domain.add`. The caller has cleaned and validated it and checked
+/// [`www_conflict`].
+pub(crate) async fn insert(
+    conn: &mut SqliteConnection,
+    project_id: Uuid,
+    record: &DomainRecord,
+    created_by: Option<Uuid>,
+    actor: &Actor,
+    now: i64,
+) -> Result<(), ApiError> {
     sqlx::query(
         "INSERT INTO domains (id, project_id, name, include_www, default_target, default_status, \
          default_keep_path, default_keep_query, state, state_changed_at, created_by, created_at, \
@@ -170,10 +203,10 @@ async fn create(
     .bind(record.default_keep_path)
     .bind(record.default_keep_query)
     .bind(now)
-    .bind(user_id(&principal))
+    .bind(created_by)
     .bind(now)
     .bind(now)
-    .execute(&mut *tx)
+    .execute(&mut *conn)
     .await?;
     sqlx::query(
         "INSERT INTO domain_checks (domain_id, dns_next_check_at, dns_backoff_from) VALUES (?, ?, ?)",
@@ -181,7 +214,7 @@ async fn create(
     .bind(record.id)
     .bind(now)
     .bind(now)
-    .execute(&mut *tx)
+    .execute(&mut *conn)
     .await?;
     let entry = Entry::project(
         project_id,
@@ -191,18 +224,8 @@ async fn create(
         &record.name,
     )
     .domain(record.id);
-    audit::record(&mut tx, now, &principal.actor(), entry).await?;
-    tx.commit().await?;
-    state.live.refresh(&state.db, record.id).await?;
-    state.lifecycle.wake();
-    let domain = view::existing(&state, record.id).await?;
-    Ok((
-        StatusCode::CREATED,
-        Json(DomainOrTransfer {
-            domain: Some(domain),
-            transfer: None,
-        }),
-    ))
+    audit::record(conn, now, actor, entry).await?;
+    Ok(())
 }
 
 /// Starts a claim on a domain another project holds. Returns the transfer's id.
@@ -252,7 +275,7 @@ async fn start_transfer(
 
 /// Whether another record answers for `www.<name>`, or `name` is the `www` of a record that
 /// includes it.
-async fn www_conflict(
+pub(crate) async fn www_conflict(
     conn: &mut SqliteConnection,
     name: &str,
     include_www: bool,
@@ -269,7 +292,7 @@ async fn www_conflict(
     .await
 }
 
-fn conflict_error() -> ApiError {
+pub(crate) fn conflict_error() -> ApiError {
     ApiError::new(
         ErrorCode::DomainConflict,
         "the name overlaps another domain through www",

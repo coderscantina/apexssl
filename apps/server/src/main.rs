@@ -1,8 +1,12 @@
+use std::path::PathBuf;
+
+use anyhow::{Context, bail};
+use apexssl_server::audit::Actor;
 use apexssl_server::config::Config;
-use apexssl_server::identity;
 use apexssl_server::server::Server;
-use apexssl_server::state::{AppState, Services};
-use clap::{Parser, Subcommand};
+use apexssl_server::state::{AppState, Services, system_clock};
+use apexssl_server::{db, identity, import, redirects};
+use clap::{Args, Parser, Subcommand};
 use tracing_subscriber::EnvFilter;
 
 #[derive(Parser)]
@@ -44,6 +48,48 @@ enum Command {
         #[command(flatten)]
         config: Config,
     },
+    /// Imports domains and rules from another redirect setup.
+    #[command(subcommand)]
+    Import(ImportFrom),
+    /// Writes a domain's default and rules as CSV, the format `PUT .../rules` takes.
+    Export {
+        /// The domain's name.
+        domain: String,
+        /// Write to this file instead of stdout.
+        #[arg(long)]
+        out: Option<PathBuf>,
+        #[command(flatten)]
+        data: DataDir,
+    },
+}
+
+#[derive(Subcommand)]
+enum ImportFrom {
+    /// Reads the `*.conf` server blocks of an nginx redirect directory and the files they
+    /// include. Each domain is saved on its own: a new one is added in `pending_dns`, an
+    /// existing one of the project gets its default and rules replaced. Running it again
+    /// changes nothing. Exits with 1 when a domain was refused. A running `apexssl serve`
+    /// answers with the result after its next start.
+    Nginx {
+        /// The directory, such as `/etc/nginx/conf.d/redirects`, or one file.
+        dir: PathBuf,
+        /// The project the domains go into, by id or name.
+        #[arg(long)]
+        project: String,
+        /// Print what would change without writing.
+        #[arg(long)]
+        dry_run: bool,
+        #[command(flatten)]
+        data: DataDir,
+    },
+}
+
+/// Where the database is, for commands that need nothing else of `serve`'s settings.
+#[derive(Args)]
+struct DataDir {
+    /// Directory holding the SQLite database.
+    #[arg(long, env = "APEXSSL_DATA_DIR", default_value = "data")]
+    data_dir: PathBuf,
 }
 
 #[tokio::main]
@@ -81,6 +127,62 @@ async fn main() -> anyhow::Result<()> {
                 state.config.recovery_ttl_hours
             );
             println!("{}", link.url);
+            Ok(())
+        }
+        Command::Import(ImportFrom::Nginx {
+            dir,
+            project,
+            dry_run,
+            data,
+        }) => {
+            let parsed =
+                import::nginx::read(&dir).with_context(|| format!("read {}", dir.display()))?;
+            let pool = db::open(&data.data_dir).await?;
+            let project_id = import::find_project(&pool, &project).await?;
+            let actor = Actor::cli("apexssl import nginx");
+            let mut out = std::io::stdout().lock();
+            let summary = import::write(
+                &pool,
+                project_id,
+                &parsed,
+                dry_run,
+                &actor,
+                system_clock()(),
+                &mut out,
+            )
+            .await?;
+            let written = if dry_run {
+                "dry run, nothing written"
+            } else {
+                "written"
+            };
+            eprintln!(
+                "{} new, {} changed, {} unchanged, {} refused: {written}",
+                summary.new, summary.changed, summary.unchanged, summary.refused
+            );
+            if summary.refused > 0 {
+                std::process::exit(1);
+            }
+            Ok(())
+        }
+        Command::Export { domain, out, data } => {
+            let pool = db::open(&data.data_dir).await?;
+            let Some(csv) = redirects::csv::export_named(&pool, &domain).await? else {
+                bail!("no domain {domain}");
+            };
+            match out {
+                Some(path) => std::fs::write(&path, csv)
+                    .with_context(|| format!("write {}", path.display()))?,
+                None => {
+                    use std::io::Write;
+                    match std::io::stdout().lock().write_all(csv.as_bytes()) {
+                        Err(error) if error.kind() != std::io::ErrorKind::BrokenPipe => {
+                            return Err(error.into());
+                        }
+                        _ => {}
+                    }
+                }
+            }
             Ok(())
         }
     }

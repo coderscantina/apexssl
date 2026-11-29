@@ -1,11 +1,11 @@
 //! Domains: their API routes, the ask endpoint and the lifecycle from `pending_dns` to
 //! `active` (`docs/contracts/domain-lifecycle.md`).
 
-mod api;
+pub(crate) mod api;
 pub mod ask;
 pub mod cert;
 pub mod lifecycle;
-mod name;
+pub(crate) mod name;
 pub mod settings;
 mod view;
 
