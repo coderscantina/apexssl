@@ -273,7 +273,7 @@ CREATE TABLE domain_checks (
     dns_checked_at    INTEGER,
     dns_next_check_at INTEGER,                      -- NULL: nothing scheduled
     dns_backoff_from  INTEGER NOT NULL,             -- the change the recheck backoff counts from
-    dns_records       TEXT,                         -- JSON: what each resolver answered per name and type
+    dns_records       TEXT,                         -- JSON: {"<name> <TYPE>": [answer per resolver, null when it failed]}
     cert_checked_at   INTEGER,
     cert_next_check_at INTEGER,
     cert_not_after    INTEGER,
