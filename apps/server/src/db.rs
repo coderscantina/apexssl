@@ -34,3 +34,16 @@ pub async fn open(data_dir: &Path) -> anyhow::Result<SqlitePool> {
     MIGRATOR.run(&pool).await.context("migrate the database")?;
     Ok(pool)
 }
+
+/// Writes a consistent, compact copy of the database to `file`, which must not exist yet.
+/// Safe while the server runs.
+pub async fn backup(pool: &SqlitePool, file: &Path) -> anyhow::Result<()> {
+    anyhow::ensure!(!file.exists(), "{} already exists", file.display());
+    let file = file.to_str().context("the backup path is not UTF-8")?;
+    sqlx::query("VACUUM INTO ?")
+        .bind(file)
+        .execute(pool)
+        .await
+        .with_context(|| format!("write {file}"))?;
+    Ok(())
+}
