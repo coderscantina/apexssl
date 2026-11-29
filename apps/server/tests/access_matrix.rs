@@ -1,6 +1,4 @@
 //! Every row of `fixtures/access/matrix.csv`, each against a freshly seeded database.
-//!
-//! Skipped: the rows of the three stats calls, whose routes milestone 02 has not built yet.
 
 mod common;
 
@@ -14,9 +12,6 @@ use uuid::Uuid;
 
 const MATRIX: &str = include_str!("../../../fixtures/access/matrix.csv");
 const BODIES: &str = include_str!("../../../fixtures/access/bodies.json");
-
-/// Calls whose routes are not built yet.
-const NOT_BUILT: &[&str] = &["stats.domain", "stats.rule", "stats.unmatched"];
 
 #[derive(Debug, Clone)]
 struct Row {
@@ -46,9 +41,8 @@ async fn every_row_of_the_access_matrix_answers_as_expected() {
                 required_role: fields[6].clone(),
             }
         })
-        .filter(|row| !NOT_BUILT.contains(&row.call.as_str()))
         .collect();
-    assert_eq!(rows.len(), 9 * 47, "47 of the 50 calls have routes");
+    assert_eq!(rows.len(), 9 * 50, "9 principals for each of the 50 calls");
 
     let limit = Arc::new(Semaphore::new(8));
     let mut runs = tokio::task::JoinSet::new();

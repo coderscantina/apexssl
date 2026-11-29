@@ -16,7 +16,7 @@ use tokio::sync::watch;
 
 use crate::config::Config;
 use crate::state::{AppState, Services};
-use crate::{access, audit, domains, identity, projects, redirects, tokens};
+use crate::{access, audit, domains, identity, projects, redirects, stats, tokens};
 
 /// 1 MiB, the request body limit of the API contract. The rule replace route sets its own.
 const API_BODY_LIMIT: usize = 1 << 20;
@@ -93,6 +93,7 @@ impl Server {
             "apexssl listening"
         );
         let worker = tokio::spawn(domains::lifecycle::run(self.state.clone(), stopped.clone()));
+        let flusher = tokio::spawn(stats::run(self.state.clone(), stopped.clone()));
         let redirect =
             redirects::listener::serve(self.redirect, self.state.clone(), stopped.clone());
         let (served, ()) = tokio::join!(
@@ -106,6 +107,9 @@ impl Server {
         );
         served?;
         worker.await?;
+        flusher.await?;
+        // The redirect listener has drained, so this flush holds every counted hit.
+        stats::flush(&self.state).await;
         self.state.db.close().await;
         tracing::info!("stopped");
         Ok(())
@@ -127,6 +131,7 @@ pub fn admin_router(state: AppState) -> Router {
         .merge(audit::routes())
         .merge(domains::routes())
         .merge(redirects::routes())
+        .merge(stats::routes())
         .layer(middleware::from_fn_with_state(
             state.clone(),
             access::guard_writes,

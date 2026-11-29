@@ -14,6 +14,7 @@ mod projects;
 pub mod routes;
 mod rules;
 mod settings;
+mod stats;
 
 pub use domains::*;
 pub use error::{ErrorBody, ErrorCode, ErrorDetail};
@@ -22,3 +23,4 @@ pub use identity::*;
 pub use projects::*;
 pub use rules::*;
 pub use settings::{Settings, SettingsUpdate};
+pub use stats::*;

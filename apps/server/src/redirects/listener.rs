@@ -18,7 +18,6 @@ use tokio::net::TcpListener;
 use tokio::sync::watch;
 
 use crate::state::AppState;
-use crate::stats;
 
 /// How long open connections get to finish their request at shutdown.
 const DRAIN: Duration = Duration::from_secs(5);
@@ -69,7 +68,7 @@ fn answer(
     }) else {
         return Err(UnknownHost);
     };
-    stats::record(&redirect);
+    state.hits.record(state.now(), &redirect);
 
     let mut response = Response::new(Empty::new());
     match HeaderValue::from_str(&redirect.location) {

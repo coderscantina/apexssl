@@ -1774,6 +1774,98 @@
         }
       }
     },
+    "/api/v1/domains/{domain_id}/stats": {
+      "get": {
+        "operationId": "statsDomain",
+        "summary": "Hits of a domain per day. Query `from` and `to`, by default the last 30 days.",
+        "parameters": [
+          {
+            "name": "domain_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Success",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/DomainStats"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/domains/{domain_id}/rules/{rule_id}/stats": {
+      "get": {
+        "operationId": "statsRule",
+        "summary": "Hits of a rule per day. Query `from` and `to`, by default the last 30 days.",
+        "parameters": [
+          {
+            "name": "domain_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "rule_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Success",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/RuleStats"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/domains/{domain_id}/unmatched": {
+      "get": {
+        "operationId": "statsUnmatched",
+        "summary": "Paths the default target answered, most hits first. Paged, query `from` and `to`.",
+        "parameters": [
+          {
+            "name": "domain_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Success",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/UnmatchedPathPage"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
     "/api/v1/admin/settings": {
       "get": {
         "operationId": "adminSettingsGet",
@@ -3997,6 +4089,148 @@
           }
         },
         "description": "Changes only the fields it names."
+      },
+      "DomainStats": {
+        "type": "object",
+        "properties": {
+          "from": {
+            "type": "string"
+          },
+          "to": {
+            "type": "string"
+          },
+          "days": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/DomainDay"
+            },
+            "description": "One entry per day of the range, days without hits included."
+          }
+        },
+        "required": [
+          "from",
+          "to",
+          "days"
+        ],
+        "description": "Hits of a domain per day. Days are `YYYY-MM-DD` in UTC, `from` and `to` included."
+      },
+      "DomainDay": {
+        "type": "object",
+        "properties": {
+          "day": {
+            "type": "string"
+          },
+          "rule_hits": {
+            "type": "integer",
+            "format": "uint64",
+            "minimum": 0,
+            "description": "Answers from a rule."
+          },
+          "default_hits": {
+            "type": "integer",
+            "format": "uint64",
+            "minimum": 0,
+            "description": "Answers from the default target."
+          },
+          "unmatched_hits": {
+            "type": "integer",
+            "format": "uint64",
+            "minimum": 0,
+            "description": "The part of `default_hits` whose path was not `/`, paths beyond the daily cap included."
+          }
+        },
+        "required": [
+          "day",
+          "rule_hits",
+          "default_hits",
+          "unmatched_hits"
+        ]
+      },
+      "RuleStats": {
+        "type": "object",
+        "properties": {
+          "from": {
+            "type": "string"
+          },
+          "to": {
+            "type": "string"
+          },
+          "days": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/RuleDay"
+            },
+            "description": "One entry per day of the range, days without hits included."
+          }
+        },
+        "required": [
+          "from",
+          "to",
+          "days"
+        ],
+        "description": "Hits of a rule per day."
+      },
+      "RuleDay": {
+        "type": "object",
+        "properties": {
+          "day": {
+            "type": "string"
+          },
+          "hits": {
+            "type": "integer",
+            "format": "uint64",
+            "minimum": 0
+          }
+        },
+        "required": [
+          "day",
+          "hits"
+        ]
+      },
+      "UnmatchedPathPage": {
+        "type": "object",
+        "properties": {
+          "items": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/UnmatchedPath"
+            }
+          },
+          "next_cursor": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "description": "Pass as `cursor` for the next page. null on the last page."
+          }
+        },
+        "required": [
+          "items"
+        ],
+        "description": "A list answer. Lists that are not paged return everything with `next_cursor: null`."
+      },
+      "UnmatchedPath": {
+        "type": "object",
+        "properties": {
+          "path": {
+            "type": "string"
+          },
+          "hits": {
+            "type": "integer",
+            "format": "uint64",
+            "minimum": 0
+          },
+          "last_day": {
+            "type": "string",
+            "description": "The last day of the range with a hit on this path."
+          }
+        },
+        "required": [
+          "path",
+          "hits",
+          "last_day"
+        ],
+        "description": "A normalized path the default target answered, with its hits in the range."
       },
       "Settings": {
         "type": "object",

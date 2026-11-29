@@ -486,6 +486,27 @@ pub const RULES_DELETE: Route = Route::delete(
 )
 .no_content();
 
+pub const STATS_DOMAIN: Route = Route::get(
+    "/api/v1/domains/{domain_id}/stats",
+    "statsDomain",
+    "Hits of a domain per day. Query `from` and `to`, by default the last 30 days.",
+)
+.returns::<DomainStats>(200);
+
+pub const STATS_RULE: Route = Route::get(
+    "/api/v1/domains/{domain_id}/rules/{rule_id}/stats",
+    "statsRule",
+    "Hits of a rule per day. Query `from` and `to`, by default the last 30 days.",
+)
+.returns::<RuleStats>(200);
+
+pub const STATS_UNMATCHED: Route = Route::get(
+    "/api/v1/domains/{domain_id}/unmatched",
+    "statsUnmatched",
+    "Paths the default target answered, most hits first. Paged, query `from` and `to`.",
+)
+.returns::<Page<UnmatchedPath>>(200);
+
 pub const ADMIN_SETTINGS_GET: Route = Route::get(
     "/api/v1/admin/settings",
     "adminSettingsGet",
@@ -567,6 +588,9 @@ pub const ALL: &[Route] = &[
     RULES_GET,
     RULES_UPDATE,
     RULES_DELETE,
+    STATS_DOMAIN,
+    STATS_RULE,
+    STATS_UNMATCHED,
     ADMIN_SETTINGS_GET,
     ADMIN_SETTINGS_UPDATE,
 ];
