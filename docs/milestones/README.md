@@ -9,7 +9,7 @@ Milestone 01 is nearly complete; the workspace scaffolds of 02 and 04 are merged
 | 01 | [Contracts and fixtures](01-contracts-and-fixtures.md) | None | Integration | Complete: [evidence](../evidence/m01-contracts-and-fixtures.md) |
 | 02 | [Redirect engine and Caddy](02-redirect-engine-and-caddy.md) | 01 | Engine | Complete: [evidence](../evidence/m02-redirect-engine-and-caddy.md) |
 | 03 | [Identity, projects and access](03-identity-projects-and-access.md) | 01 | Identity | Complete: [evidence](../evidence/m03-identity-projects-and-access.md) |
-| 04 | [Admin UI](04-admin-ui.md) | 01; integration needs 02 and 03 | Frontend | In progress: every screen built and merged; round 4 variants wait for Mike's ratings, then the losers go and the full screenshot pass closes it |
+| 04 | [Admin UI](04-admin-ui.md) | 01; integration needs 02 and 03 | Frontend | Acceptance met except two journey items waiting on Mike (owner invite, onboarding to active in the browser): [evidence](../evidence/m04-admin-ui.md) |
 | 05 | [Release and ops02 cutover](05-release-and-ops02-cutover.md) | 02, 03, 04 | Integration | In progress: packaging, CI, release script, community files and guide merged; push, first release, fresh-host test and ops02 cutover wait for Mike |
 
 02 and 03 run in parallel once 01 lands. 04 starts with the design review and the app shell on generated types right after 01, and wires each screen as its API from 02 or 03 lands. 05 is the integrated release gate.
@@ -18,6 +18,7 @@ Milestone 01 is nearly complete; the workspace scaffolds of 02 and 04 are merged
 
 Waiting for Mike.
 
+- Close 04 without an owner invite or a domain reaching "Working" in the browser journeys. The owner invite uses the same sheet and accept page as the editor invite, and reaching `issuing` is tested against real Caddy in `apps/server/tests/caddy.rs`; a browser journey to active needs a DNS override in the test server. Recommendation: close it. [Evidence](../evidence/m04-admin-ui.md).
 - Users carry a required, unique email (shown on invite accept, used by `apexssl recover`, never mailed). Recommendation: keep it. [Storage contract](../contracts/storage.md).
 - A failed certificate shows what ApexSSL's own check found, not Caddy's ACME error, which is only in Caddy's log. Recommendation: ship that way; parsing Caddy's log is not a stable interface. [Domain lifecycle](../contracts/domain-lifecycle.md#failure-reason).
 
