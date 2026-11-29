@@ -119,20 +119,20 @@ impl Import {
 
 /// Reads every `*.conf` file at the top of `dir`, or `dir` itself when it is a file.
 pub fn read(dir: &Path) -> std::io::Result<Import> {
+    // Absolute first, so a bare file name still has its directory as parent.
+    let dir = std::path::absolute(dir)?;
     let (root, files) = if dir.is_file() {
-        let root = dir.parent().unwrap_or(Path::new(".")).to_owned();
-        (root, vec![dir.to_owned()])
+        let root = dir.parent().unwrap_or(Path::new("/")).to_owned();
+        (root, vec![dir])
     } else {
-        let mut files: Vec<PathBuf> = std::fs::read_dir(dir)?
+        let mut files: Vec<PathBuf> = std::fs::read_dir(&dir)?
             .filter_map(|entry| entry.ok().map(|entry| entry.path()))
             .filter(|path| path.is_file() && path.extension().is_some_and(|e| e == "conf"))
             .collect();
         files.sort();
-        (dir.to_owned(), files)
+        (dir, files)
     };
-    let reader = Reader {
-        root: std::path::absolute(&root)?,
-    };
+    let reader = Reader { root };
     let mut config = Config::default();
     for file in files {
         match reader.parse_file(&file, 0) {
