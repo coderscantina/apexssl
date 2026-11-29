@@ -22,9 +22,7 @@ None. Settled on 2026-11-29: users keep a required, unique email; certificate er
 
 Found by agents and waiting for a task. Remove a line when it's fixed. Cleanup, cursors, backup and DNS rechecks are fixed before the first release (Mike, 2026-11-29).
 
-- The daily job prunes counters only; expired sessions, challenges, invites and recovery links are not deleted yet (`storage.md` asks for it).
 - Domain and rule lists page with offset cursors, identity lists with id cursors; `redirects/body.rs` and `query.rs` duplicate `access::Body` and `Paging`. Unify in one change.
-- No `apexssl backup` command: backups use `sqlite3 ... VACUUM INTO` as the guide shows.
 - The musl default allocator may cost p99 under concurrency; measure on ops02 and switch to mimalloc if it misses.
 - A counter flush that fails on a database error drops those seconds of counts with an error log, the same loss 0006 accepts for a crash.
 - DNS rechecks run one domain at a time; after a public IP change with 10,000 domains the full recheck takes minutes.
