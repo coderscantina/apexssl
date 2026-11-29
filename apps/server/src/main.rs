@@ -79,6 +79,9 @@ enum ImportFrom {
         /// Print what would change without writing.
         #[arg(long)]
         dry_run: bool,
+        /// The admin origin `serve` uses. Its host is refused as a domain.
+        #[arg(long, env = "APEXSSL_PUBLIC_URL")]
+        public_url: String,
         #[command(flatten)]
         data: DataDir,
     },
@@ -133,10 +136,12 @@ async fn main() -> anyhow::Result<()> {
             dir,
             project,
             dry_run,
+            public_url,
             data,
         }) => {
-            let parsed =
+            let mut parsed =
                 import::nginx::read(&dir).with_context(|| format!("read {}", dir.display()))?;
+            parsed.refuse_admin_host(&public_url);
             let pool = db::open(&data.data_dir).await?;
             let project_id = import::find_project(&pool, &project).await?;
             let actor = Actor::cli("apexssl import nginx");
