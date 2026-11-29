@@ -43,7 +43,7 @@ Matching uses a normalized copy of the path, the same way nginx matches `$uri` i
 
 1. **Exact**: one hashmap lookup on the normalized, case-folded path.
 2. **Prefix**: the longest matching prefix wins. A prefix `/blog/*` matches `/blog` and everything below it.
-3. **Regex**: rules in `position` order, first match wins. Compiled into one `RegexSet` per domain to find candidates, then the first matching rule's pattern resolves captures.
+3. **Regex**: rules in `position` order, first match wins. One multi-pattern set per domain finds the candidates, then the first matching rule's own pattern resolves captures. A domain whose enabled regex rules do not compile together is refused at save time (`regex_set_too_large`) and skipped with an error log at startup.
 4. **Default**: the domain's default target.
 
 ## Building the Location

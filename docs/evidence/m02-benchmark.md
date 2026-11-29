@@ -91,3 +91,17 @@ Added by hand. Three runs on 2026-11-29 between 03:58 and 04:03 on commit 9d8903
 - `Snapshot::resolve` on 1 thread, p99: 2.54 to 2.83 µs. On 10 threads: 7.2 to 13.2 million per second.
 
 The memory rows are stable and pass with a wide margin. Rerun on an idle machine before reading the latency and startup rows as pass or fail: startup was 4.85 s in the first run, close to the 5 s target.
+
+## Integration rerun
+
+On `integration/first-release` after the merge of the regex and startup changes, 2026-11-29, release build, macOS arm64, 10 cores. The machine was not idle: load average 7.7 at the start and 15.6 at the end, from other applications.
+
+| Target | Required | Measured |
+| --- | --- | --- |
+| Startup, 1,000,000 rules | under 5 s | 3.15 s (load 2.72 s, build 0.68 s) |
+| RSS, 100,000 rules | under 64 MB | 41.0 MB idle, 49.0 MB after HTTP |
+| HTTP p99 at 1,000/s, 100,000 rules | under 2 ms | 0.98 ms |
+| HTTP p99 at 1,000/s, 1,000,000 rules | under 2 ms | 4.90 ms under load 7 to 15; the three runs above met it |
+| `Snapshot::resolve` p99, one thread | | 2.42 µs |
+
+Memory and startup meet the targets. HTTP latency with 1,000,000 rules depends on what else runs on the shared machine; milestone 05 measures the binding numbers on ops02, where the service has the host to itself. The bench's note that hit counting is a no-op is outdated: stats are merged, and the HTTP numbers above include them.

@@ -41,7 +41,7 @@ ApexSSL is a self-hosted redirect manager for apex ("naked") domains and other h
 
 **Stack.** Copied from holocron and v1per, at their versions when milestone 02 scaffolds the workspace:
 
-- Rust edition 2024, axum 0.8, tokio, sqlx 0.9 with SQLite and embedded migrations, clap 4 with env, tracing, `webauthn-rs` for passkeys, the `regex` crate for regex rules, ts-rs and schemars for generated contracts.
+- Rust edition 2024, axum 0.8, tokio, sqlx 0.9 with SQLite and embedded migrations, clap 4 with env, tracing, `webauthn-rs` for passkeys, `regex-automata` for regex rules, ts-rs and schemars for generated contracts.
 - Vue 3.5, vue-router, Vite, Tailwind 4, reka-ui, @tanstack/vue-query, vue-i18n, oxlint, vitest, Playwright. Bun as package manager.
 - Caddy 2 with on-demand TLS, pinned in [sources/manifest.json](../sources/manifest.json).
 
@@ -77,7 +77,7 @@ admin host ──► Caddy ─────────────────�
 ## Data and compatibility
 
 - **Storage.** One SQLite file in the data directory holds users, passkeys, invites, sessions, projects, memberships, tokens, domains, rules, daily counters and the audit log. Caddy keeps its own certificate storage. Backup is a copy of the SQLite file (online backup API) plus Caddy's data directory.
-- **Import.** `apexssl import nginx <dir>` reads `server_name` and `return 301` server blocks and `map` files with their `include`s, and `--dry-run` prints the result. CSV import and export use the format in the [API contract](contracts/api.md), with an optional `enabled` column so a round trip keeps disabled rules. Both are idempotent per domain.
+- **Import.** `apexssl import nginx <dir>` (needs `APEXSSL_PUBLIC_URL` so it can refuse the admin host) reads `server_name` and `return 301` server blocks and `map` files with their `include`s, and `--dry-run` prints the result. CSV import and export use the format in the [API contract](contracts/api.md), with an optional `enabled` column so a round trip keeps disabled rules. Both are idempotent per domain.
 - **What must keep working on ops02.** Every redirect in the [ops02 fixture](contracts/redirect-rules.md#ops02-fixture) answers with the same status and `Location` after cutover, for http and https, apex and `www`. The fixture is captured in milestone 01.
 
 ## Security and privacy
@@ -87,7 +87,7 @@ admin host ──► Caddy ─────────────────�
 - Sessions are an HttpOnly, Secure, SameSite=Lax cookie. Writes from the browser need an Origin matching the admin URL plus a request marker header. API tokens use `Authorization: Bearer`.
 - Every API call is authorized against the access contract on the server. The UI hides what a role cannot do, but never decides it.
 - The `ask` endpoint only listens on localhost and answers yes only for domains in state Active or Issuing. An unknown domain gets no certificate, which keeps ApexSSL from being used to burn Let's Encrypt rate limits.
-- Regex rules use the `regex` crate (linear time). Patterns have a length limit and compile at save time.
+- Regex rules use `regex-automata` (linear time). Patterns have a length limit, compile at save time, and a domain's set has a size limit.
 - No per-request personal data is stored. Counters hold rule, domain, day and count. Unmatched paths are stored as path strings with counts, and the query string is dropped.
 - Nothing secret goes into the repo, fixtures or evidence. The ops02 fixture holds public redirect data only.
 
