@@ -27,7 +27,7 @@ Integration branch `integration/first-release`, 2026-11-29.
 | --- | --- |
 | A new agent gets the same sources without Mike's paths | Met: pins and repository URLs in the manifest, no absolute paths (link check clean) |
 | Every public collection surface has positive and negative fixtures | Met for redirects (`fixtures/ops02`, `fixtures/rules`) and access (`fixtures/access`) |
-| Every precedence and normalization rule has a case | Not yet: the contract revision above added rules (full decoding, slash merging, ASCII case folding, received path for keep-path, save-time refusals) that `fixtures/rules` does not cover, and some cases assume case-sensitive matching. The wave 2 engine task updates them |
+| Every precedence and normalization rule has a case | Met after the revision: 8 files, 138 cases and 31 save-time refusals, all passing in `crates/engine/tests/fixtures.rs` (task m02-engine) |
 | Every access matrix cell has a row | Met |
 | API and storage contracts cover the first release | Met; routes left out on purpose are listed in the m01-contracts handoff (email change, leaving a project, token expiry, project-wide stats, served OpenAPI) |
 | No absolute links | Met |
