@@ -2,6 +2,7 @@ import type {
   Domain,
   DomainCreate,
   DomainOrTransfer,
+  DomainStats,
   DomainState,
   DomainSummary,
   DomainUpdate,
@@ -11,6 +12,7 @@ import type {
   RuleInput,
   RuleKind,
   RulePatch,
+  RuleStats,
   Settings,
   SettingsUpdate,
   TestResult,
@@ -55,7 +57,12 @@ export const domains = {
   test: (id: string, url: string, signal?: AbortSignal) =>
     api.request<TestResult>('POST', `/domains/${id}/test`, { body: { url }, signal }),
 
-  unmatched: (id: string) => api.request<Page<UnmatchedPath>>('GET', `/domains/${id}/unmatched`),
+  unmatched: (id: string, range: DayRange = {}, limit?: number) =>
+    api.request<Page<UnmatchedPath>>('GET', `/domains/${id}/unmatched`, { query: { ...range, limit } }),
+  stats: (id: string, range: DayRange) => api.request<DomainStats>('GET', `/domains/${id}/stats`, { query: { ...range } }),
+  /** Admins only: the domain changes project at once, with its rules and counters. */
+  move: (id: string, projectId: string) =>
+    api.request<Domain>('POST', `/domains/${id}/move`, { body: { project_id: projectId } }),
   transfers: (projectId: string) => api.request<Page<Transfer>>('GET', `/projects/${projectId}/transfers`),
   checkTransfer: (projectId: string, id: string) =>
     api.request<DomainOrTransfer>('POST', `/projects/${projectId}/transfers/${id}/check`),
@@ -63,7 +70,13 @@ export const domains = {
     api.request<void>('DELETE', `/projects/${projectId}/transfers/${id}`),
 }
 
-export interface RuleFilter {
+/** Days as `YYYY-MM-DD` in UTC, both included. The API's default is the last 30 days. */
+export interface DayRange {
+  from?: string
+  to?: string
+}
+
+export interface RuleFilter extends DayRange {
   kind?: RuleKind
   q?: string
   sort?: 'order' | 'hits'
@@ -75,6 +88,11 @@ export const rules = {
     all((cursor) =>
       api.request<Page<Rule>>('GET', `/domains/${domainId}/rules`, { query: { ...filter, cursor, limit: 1000 } })
     ),
+  /** One page only, for a short list such as the busiest rules or search hits. */
+  top: (domainId: string, filter: RuleFilter, limit: number) =>
+    api.request<Page<Rule>>('GET', `/domains/${domainId}/rules`, { query: { ...filter, limit } }),
+  stats: (domainId: string, id: string, range: DayRange) =>
+    api.request<RuleStats>('GET', `/domains/${domainId}/rules/${id}/stats`, { query: { ...range } }),
   create: (domainId: string, body: RuleInput) => api.request<Rule>('POST', `/domains/${domainId}/rules`, { body }),
   update: (domainId: string, id: string, body: RulePatch) =>
     api.request<Rule>('PATCH', `/domains/${domainId}/rules/${id}`, { body }),

@@ -33,3 +33,19 @@ export const formatTime = (at: number): string => timeFormat.format(at)
 
 /** The local calendar day of a time, to group lists by. */
 export const dayKey = (at: number): string => new Date(at).toDateString()
+
+const utcDayFormat = new Intl.DateTimeFormat('en', { month: 'short', day: 'numeric', timeZone: 'UTC' })
+const utcWeekdayFormat = new Intl.DateTimeFormat('en', { weekday: 'short', month: 'short', day: 'numeric', timeZone: 'UTC' })
+const DAY_MS = 86_400_000
+
+/** "Nov 24", for a `YYYY-MM-DD` day of the stats API, which counts days in UTC. */
+export const formatStatsDay = (day: string): string => utcDayFormat.format(Date.parse(day))
+
+/** "Tue, Nov 24" */
+export const formatStatsWeekday = (day: string): string => utcWeekdayFormat.format(Date.parse(day))
+
+/** The last `days` days in UTC up to today, both ends included, as the stats API takes them. */
+export function lastDays(days: number, now = Date.now()): { from: string; to: string } {
+  const day = (at: number) => new Date(at).toISOString().slice(0, 10)
+  return { from: day(now - (days - 1) * DAY_MS), to: day(now) }
+}

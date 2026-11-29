@@ -14,10 +14,13 @@ export const domainsKey = ['domains'] as const
 /** How often a domain that is still settling is reloaded: loosely the worker's 30 s backoff, a bit eager. */
 const POLL_MS = 10_000
 
-/** The domains of the picked project, or of every project for an admin with "All projects". */
-export function useDomainList() {
+/**
+ * The domains of the picked project, or of every project for an admin with "All projects".
+ * `every` lists every domain the caller sees, whatever is picked.
+ */
+export function useDomainList({ every = false } = {}) {
   const { project, isLoading: scopeLoading } = useScope()
-  const projectId = computed(() => project.value?.id ?? null)
+  const projectId = computed(() => (every ? null : (project.value?.id ?? null)))
   const query = useQuery({
     queryKey: computed(() => [...domainsKey, 'list', projectId.value]),
     queryFn: () => domains.list(projectId.value),
