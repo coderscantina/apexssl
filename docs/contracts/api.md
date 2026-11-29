@@ -433,7 +433,7 @@ type RuleChange = {
 | `DELETE` | `/api/v1/domains/{domain_id}/rules/{rule_id}` | editor | | 204 |
 
 - **Listing.** `sort=order` (the default) lists exact rules by source, then prefix rules by source, then regex rules by position. `sort=hits` lists the busiest first. `q` matches a part of source or target, `kind` one `RuleKind`, `enabled` is `true` or `false`.
-- **Validation.** Sources and targets follow the [redirect rules contract](redirect-rules.md): an exact source is a path starting with `/` and is stored normalized, a prefix source ends in `/*`, a regex source compiles. A target is an absolute `http` or `https` URL. A domain has at most one rule per `kind` and `source`.
+- **Validation.** Sources and targets follow the [redirect rules contract](redirect-rules.md): an exact source is a path starting with `/`, stored as entered and matched by its normalized key, a prefix source ends in `/*`, a regex source compiles. A target is an absolute `http` or `https` URL. A domain has at most one rule per `kind` and normalized source.
 - **Creating and reordering.** A new regex rule goes last. `rules/order` takes the ids of all regex rules of the domain in their new order, and anything else is refused with `validation`. Disabling a rule is `PATCH` with `{ enabled: false }`.
 - **Replacing.** `PUT` swaps the whole rule set in one transaction and writes one audit entry with the counts. Rules are matched to existing ones by `kind` and `source`. A matched rule keeps its id and its counters, a rule missing from the body is deleted. Sending the same body twice changes nothing the second time.
 - **Dry run.** `dry_run=true` validates and answers the same `ReplaceResult` without writing. It is the import preview of the UI and needs the same role as the write.
@@ -459,7 +459,7 @@ type,source,target,status,keep_path,keep_query,enabled
 
 - At most one `default` row. It maps to `RuleSet.default`. Without one, the domain's default stays.
 - Regex rows keep their order in the file as their position.
-- The format has no column for `enabled`. The export writes enabled rules only, and an import enables every rule it writes and removes disabled rules like any rule missing from the file. The dry run lists them as removed.
+- The export writes every rule with its `enabled` value. An import without the `enabled` column enables every rule it writes; rules missing from the file are removed, and the dry run lists them as removed.
 - On a dry run, `errors[].field` is `rules[<n>].<column>` with `<n>` counting data rows from 0.
 
 ## Stats and unmatched paths
