@@ -25,3 +25,4 @@ Found by agents and waiting for a task. Remove a line when it's fixed. Cleanup, 
 - Domain and rule lists page with offset cursors, identity lists with id cursors; `redirects/body.rs` and `query.rs` duplicate `access::Body` and `Paging`. Unify in one change.
 - The musl default allocator may cost p99 under concurrency; measure on ops02 and switch to mimalloc if it misses.
 - A counter flush that fails on a database error drops those seconds of counts with an error log, the same loss 0006 accepts for a crash.
+- Two domain tests (`wrong_records_misconfigure_and_disagreeing_resolvers_change_nothing`, `a_failed_handshake_turns_the_domain_cert_failed_and_a_stopped_caddy_changes_nothing`) depend on timing: they fail when the fake resolver yields once.
