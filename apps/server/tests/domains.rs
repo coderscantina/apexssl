@@ -2,7 +2,7 @@ mod common;
 
 use apexssl_protocol::{CertError, DnsRecordType};
 use apexssl_server::domains::cert::Probe;
-use common::{IPV4, TestApp, in_state};
+use common::{App, Auth, IPV4, TestApp, in_state};
 use serde_json::json;
 
 const VALID: i64 = 1_800_000_000_000;
@@ -381,4 +381,46 @@ async fn changing_the_public_address_rechecks_every_domain() {
     let domain = app.wait_for(id, |d| d["dns_ok"] == true).await;
     assert_ne!(domain["state"], "misconfigured");
     app.stop().await;
+}
+
+#[tokio::test]
+async fn lists_only_the_domains_of_visible_projects() {
+    let app = App::new().await;
+    let admin = app.user("admin@example.com", true).await.auth;
+    let owner = app.user("owner@example.com", false).await;
+    let [mine, other] = [app.project("Mine").await, app.project("Other").await];
+    app.member(mine, owner.id, "owner").await;
+    for (project, name) in [(mine, "mine.example"), (other, "other.example")] {
+        let path = format!("/api/v1/projects/{project}/domains");
+        let body = json!({ "name": name, "default_target": "https://target.example/" });
+        app.call("POST", &path, &admin, Some(body))
+            .await
+            .expect(201);
+    }
+    let (_, token) = app.token(other, "viewer").await;
+
+    for (auth, expected) in [
+        (&admin, vec!["mine.example", "other.example"]),
+        (&owner.auth, vec!["mine.example"]),
+        (&token, vec!["other.example"]),
+    ] {
+        let page = app
+            .call("GET", "/api/v1/domains", auth, None)
+            .await
+            .expect(200);
+        let names: Vec<&str> = page["items"]
+            .as_array()
+            .unwrap()
+            .iter()
+            .map(|domain| domain["name"].as_str().unwrap())
+            .collect();
+        assert_eq!(names, expected);
+    }
+
+    // Authentication answers before the lookup, so a missing domain is 401 without a session.
+    let missing = format!("/api/v1/domains/{}", uuid::Uuid::now_v7());
+    let answer = app.call("GET", &missing, &Auth::None, None).await;
+    assert_eq!((answer.status, answer.code()), (401, "unauthenticated"));
+    let answer = app.call("GET", &missing, &owner.auth, None).await;
+    assert_eq!((answer.status, answer.code()), (404, "not_found"));
 }
