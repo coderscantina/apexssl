@@ -19,6 +19,10 @@ const byCode: Partial<Record<ErrorCode, MessageKey>> = {
   last_admin: 'errors.lastAdmin',
   last_passkey: 'errors.lastPasskey',
   rate_limited: 'errors.rateLimited',
+  domain_exists: 'errors.domainExists',
+  domain_conflict: 'errors.domainConflict',
+  rule_exists: 'errors.ruleExists',
+  too_large: 'errors.tooLarge',
 }
 
 const byProblem: Record<PasskeyProblem, MessageKey> = {
@@ -48,3 +52,13 @@ export function describeError(error: unknown, overrides: Partial<Record<ErrorCod
 /** True for a refusal with one of these codes. */
 export const hasCode = (error: unknown, ...codes: ErrorCode[]): boolean =>
   error instanceof ApiError && codes.some((code) => code === error.code)
+
+/**
+ * The request field a refusal is about, so a form shows it on that field: `validation` names
+ * it, and `fields` maps codes about one field (such as `domain_exists` on `name`) to it.
+ */
+export function fieldOf(error: unknown, fields: Partial<Record<ErrorCode, string>> = {}): string | null {
+  if (!(error instanceof ApiError)) return null
+  const { code, field } = error.body
+  return (code === 'unknown' ? undefined : fields[code]) ?? field ?? null
+}

@@ -46,6 +46,8 @@ export interface RequestOptions {
   query?: QueryParams
   /** Sent as JSON. */
   body?: unknown
+  /** Sent as is with this media type instead of a JSON body, e.g. a CSV file. */
+  raw?: { type: string; data: string }
   signal?: AbortSignal
 }
 
@@ -96,7 +98,7 @@ export class ApiClient {
   async request<T>(
     method: 'GET' | 'POST' | 'PUT' | 'PATCH' | 'DELETE',
     path: string,
-    { query, body, signal }: RequestOptions = {}
+    { query, body, raw, signal }: RequestOptions = {}
   ): Promise<T> {
     let response: Response
     try {
@@ -107,9 +109,9 @@ export class ApiClient {
         headers: {
           Accept: 'application/json',
           ...REQUEST_MARKER,
-          ...(body === undefined ? {} : { 'Content-Type': 'application/json' }),
+          ...(raw ? { 'Content-Type': raw.type } : body === undefined ? {} : { 'Content-Type': 'application/json' }),
         },
-        body: body === undefined ? undefined : JSON.stringify(body),
+        body: raw ? raw.data : body === undefined ? undefined : JSON.stringify(body),
       })
     } catch (error) {
       // An abort is the caller's own decision, not a network failure.

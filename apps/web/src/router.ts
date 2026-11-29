@@ -11,7 +11,7 @@ declare module 'vue-router' {
     /** Who may open the route. Signed-in users by default. */
     access?: Access
     /** The top bar destination or menu a nested page belongs to. */
-    section?: 'settings' | 'account'
+    section?: 'settings' | 'account' | 'domains' | 'rules'
   }
 }
 
@@ -20,7 +20,37 @@ export const router = createRouter({
   routes: [
     { path: '/', name: 'home', component: () => import('@/pages/HomePage.vue') },
     { path: '/domains', name: 'domains', component: () => import('@/pages/DomainsPage.vue') },
+    {
+      path: '/domains/new',
+      name: 'add-domain',
+      component: () => import('@/pages/AddDomainPage.vue'),
+      meta: { section: 'domains' },
+    },
+    {
+      path: '/domains/:id',
+      name: 'domain',
+      component: () => import('@/pages/DomainPage.vue'),
+      meta: { section: 'domains' },
+    },
+    {
+      path: '/domains/:id/settings',
+      name: 'domain-settings',
+      component: () => import('@/pages/DomainSettingsPage.vue'),
+      meta: { section: 'domains' },
+    },
+    {
+      path: '/projects/:projectId/transfers/:id',
+      name: 'transfer',
+      component: () => import('@/pages/TransferPage.vue'),
+      meta: { section: 'domains' },
+    },
     { path: '/rules', name: 'rules', component: () => import('@/pages/RulesPage.vue') },
+    {
+      path: '/rules/:domainId',
+      name: 'rules-domain',
+      component: () => import('@/pages/RulesPage.vue'),
+      meta: { section: 'rules' },
+    },
     { path: '/members', name: 'members', component: () => import('@/pages/MembersPage.vue') },
     { path: '/settings', name: 'settings', redirect: { name: 'settings-tokens' } },
     {
