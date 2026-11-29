@@ -10,7 +10,7 @@ Read [docs/STATUS.md](docs/STATUS.md), then [docs/README.md](docs/README.md) and
 
 - Work from an assigned milestone or brief. Before editing, state the files you own, the interface you consume, the behavior you add and the check that proves it.
 - Stay inside your file ownership. Changes to shared files (protocol types, migrations, tokens, `en.json`) go to their owner as a request.
-- Regenerate generated files (`apps/web/src/generated/*.ts`, `crates/protocol/openapi.json`) with the export command once milestone 02 adds it. Never edit them by hand.
+- Regenerate generated files (`apps/web/src/generated/*.ts`, `crates/protocol/openapi.json`) with `cargo run -p apexssl-protocol --bin export-types`. Never edit them by hand.
 - Scope changes, relaxed targets and anything touching passkeys, tokens, certificates or personal data go to Mike. Routine choices inside the contract are yours.
 - Any write on ops02 goes through barkeep's rules and needs Mike's yes at the time.
 - A subagent in its own worktree commits its checked task to its task branch. Everything else waits until Mike asks for a commit.
