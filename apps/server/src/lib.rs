@@ -7,6 +7,7 @@ pub mod db;
 pub mod dns;
 pub mod domains;
 pub mod identity;
+pub mod import;
 pub mod projects;
 pub mod redirects;
 pub mod server;
