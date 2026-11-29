@@ -51,6 +51,13 @@ enum Command {
     /// Imports domains and rules from another redirect setup.
     #[command(subcommand)]
     Import(ImportFrom),
+    /// Writes a consistent copy of the database to a new file. Safe while `serve` runs.
+    Backup {
+        /// The file to write. The command refuses to overwrite it.
+        file: PathBuf,
+        #[command(flatten)]
+        data: DataDir,
+    },
     /// Writes a domain's default and rules as CSV, the format `PUT .../rules` takes.
     Export {
         /// The domain's name.
@@ -168,6 +175,12 @@ async fn main() -> anyhow::Result<()> {
             if summary.refused > 0 {
                 std::process::exit(1);
             }
+            Ok(())
+        }
+        Command::Backup { file, data } => {
+            let pool = db::open(&data.data_dir).await?;
+            db::backup(&pool, &file).await?;
+            eprintln!("wrote {}", file.display());
             Ok(())
         }
         Command::Export { domain, out, data } => {
