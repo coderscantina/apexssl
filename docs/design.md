@@ -50,6 +50,7 @@ Settled on 2026-11-29 in round 3 (Fuchsia 9 of 10 on every screen).
 - A large "Try a link" block on top answers in one line ("Goes to …"), with the reason below (which rule, whether the query is kept). The rule it used is highlighted in the list.
 - Rules read as sentences ("When someone opens /x, send them to y"; "When a link starts with /blog/, send it to … and keep the rest of the link"), busiest first, with visits. Filters use plain names: Single links, Whole sections, Patterns.
 - A toggle switches to the dense grid for bulk work: one row per rule, spreadsheet editing (Enter edits, Tab moves, Cmd+S saves), unsaved changes counted beside Discard and Save. The grid takes the bold palette.
+- Below 1024px the grid keeps all its columns and scrolls sideways inside its card; the page never does. The sentence list is the phone view (Mike, 2026-11-29).
 - "Links with no rule" sits beside the list, each path with a one-click "Rule".
 
 ### Members and invites
