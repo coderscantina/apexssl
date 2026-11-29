@@ -15,6 +15,7 @@ serde.workspace = true
 # preserve_order keeps the OpenAPI document in the order it is built, whatever else the build enables.
 serde_json = { workspace = true, features = ["preserve_order"] }
 ts-rs.workspace = true
+uuid.workspace = true
 
 [[bin]]
 name = "export-types"

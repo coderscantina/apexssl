@@ -1,5 +1,7 @@
 use apexssl_server::config::Config;
+use apexssl_server::identity;
 use apexssl_server::server::Server;
+use apexssl_server::state::{AppState, system_clock};
 use clap::{Parser, Subcommand};
 use tracing_subscriber::EnvFilter;
 
@@ -27,6 +29,21 @@ struct Cli {
 enum Command {
     /// Serves redirects, the admin UI and its API.
     Serve(Config),
+    /// Prints an invite link. On a fresh install this is how the first admin signs up.
+    Invite {
+        /// Invite an instance admin, the only kind of invite made on the host.
+        #[arg(long, required = true)]
+        admin: bool,
+        #[command(flatten)]
+        config: Config,
+    },
+    /// Prints a recovery link for a user who lost every passkey. It replaces their unused one.
+    Recover {
+        /// The user's email.
+        email: String,
+        #[command(flatten)]
+        config: Config,
+    },
 }
 
 #[tokio::main]
@@ -43,6 +60,26 @@ async fn main() -> anyhow::Result<()> {
             // Registered before the listeners bind, so a signal during startup still stops cleanly.
             let shutdown = shutdown_signal()?;
             Server::bind(config).await?.run(shutdown).await
+        }
+        Command::Invite { admin: _, config } => {
+            let state = AppState::open(config, system_clock()).await?;
+            let created = identity::create_admin_invite(&state).await?;
+            eprintln!(
+                "Open this link to register the admin's passkey. It works once, within {} days:",
+                state.config.invite_ttl_days
+            );
+            println!("{}", created.url);
+            Ok(())
+        }
+        Command::Recover { email, config } => {
+            let state = AppState::open(config, system_clock()).await?;
+            let link = identity::create_recovery_link(&state, &email).await?;
+            eprintln!(
+                "Open this link to add a passkey for {email}. It works once, within {} hours:",
+                state.config.recovery_ttl_hours
+            );
+            println!("{}", link.url);
+            Ok(())
         }
     }
 }

@@ -21,13 +21,22 @@ path = "src/main.rs"
 apexssl-protocol = { path = "../../crates/protocol" }
 anyhow = "1"
 axum.workspace = true
+base64.workspace = true
 clap.workspace = true
+getrandom.workspace = true
+serde.workspace = true
+serde_json.workspace = true
+sha2.workspace = true
 sqlx.workspace = true
 tokio = { workspace = true, features = ["net", "signal", "fs"] }
 tracing.workspace = true
 tracing-subscriber.workspace = true
+url.workspace = true
+uuid.workspace = true
+webauthn-rs.workspace = true
 
 [dev-dependencies]
-serde_json.workspace = true
+webauthn-authenticator-rs.workspace = true
 tempfile = "3"
 tokio = { workspace = true, features = ["io-util"] }
+tower = { version = "0.5", features = ["util"] }
