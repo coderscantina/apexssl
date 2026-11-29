@@ -427,7 +427,15 @@
       "expired": "The certificate expired.",
       "unknown": "The certificate check failed."
     },
-    "certLog": "Caddy's log has the reason, under tls.obtain and tls.issuance.acme.",
+    "certLog": "Caddy's log has the reason, under tls.obtain and tls.renew.",
+    "issuanceReasons": {
+      "caa": "A CAA record in the domain's DNS forbids the certificate authority to issue a certificate. Remove it or add the authority, then check again.",
+      "rate_limited": "The certificate authority's rate limit was hit. Caddy tries again on its own once the limit allows.",
+      "challenge_failed": "The certificate authority couldn't look up or reach the domain. Check that ports 80 and 443 are open and the DNS records are in.",
+      "unauthorized": "The certificate authority reached a server that didn't answer its challenge. Some DNS record still points somewhere else.",
+      "other": "Caddy couldn't get a certificate. Its message is below."
+    },
+    "caddySaid": "What Caddy logged at {time}",
     "activeLead": "Visitors reach your redirects over https.",
     "certificateUntil": "Certificate valid until {date}",
     "rules": "Rules",

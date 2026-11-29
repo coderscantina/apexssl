@@ -2,7 +2,7 @@ import { describe, expect, it } from 'vitest'
 
 import type { DnsRecord } from '@/generated'
 
-import { domainStatus, needsYou, recordAction, recordsToShow, relativeName } from './domains'
+import { certFailureKey, domainStatus, needsYou, recordAction, recordsToShow, relativeName } from './domains'
 
 const record = (over: Partial<DnsRecord>): DnsRecord => ({
   name: 'example.com',
@@ -50,5 +50,14 @@ describe('records', () => {
     const absentAaaa = record({ type: 'AAAA', expected: [], status: 'ok' })
     const done = record({ name: 'www.example.com', status: 'ok', found: ['203.0.113.7'] })
     expect(recordsToShow([wrong, absentAaaa, missing, done])).toEqual({ open: [missing, wrong], done: [done] })
+  })
+})
+
+describe('certFailureKey', () => {
+  it('prefers the reason Caddy logged over what the check found', () => {
+    const issuance_error = { reason: 'caa', message: 'HTTP 403 urn:ietf:params:acme:error:caa - CAA', failed_at: 0 } as const
+    expect(certFailureKey({ error: 'handshake_timeout', issuance_error })).toBe('domain.issuanceReasons.caa')
+    expect(certFailureKey({ error: 'handshake_timeout', issuance_error: null })).toBe('domain.certErrors.handshake_timeout')
+    expect(certFailureKey({ error: null, issuance_error: null })).toBe('domain.certErrors.unknown')
   })
 })
