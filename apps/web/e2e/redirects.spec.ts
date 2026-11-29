@@ -5,7 +5,7 @@ import { fileURLToPath } from 'node:url'
 
 import { expect, type Page, test } from '@playwright/test'
 
-import { pathOf, personWithDevice } from './support'
+import { pathOf, personWithDevice, sideways } from './support'
 
 /**
  * The redirect screens end to end: an admin adds a domain and sees its records, adds rules,
@@ -46,8 +46,8 @@ async function lookAt(page: Page, name: string): Promise<void> {
     for (const size of widths) {
       await page.setViewportSize(size)
       await page.waitForTimeout(150)
-      const overflow = await page.evaluate(() => document.documentElement.scrollWidth - window.innerWidth)
-      expect(overflow, `${name} scrolls sideways at ${size.width} px in ${colorScheme}`).toBeLessThanOrEqual(0)
+      const { overflow, past } = await sideways(page)
+      expect(overflow, `${name} scrolls sideways at ${size.width} px in ${colorScheme}: ${past}`).toBeLessThanOrEqual(0)
       if (dir) await page.screenshot({ path: join(dir, `redirect-${name}-${colorScheme}-${size.width}.png`), fullPage: true })
     }
   }
@@ -247,7 +247,7 @@ test('add a domain, see its records, maintain its rules, and a viewer only reads
     await admin.getByRole('button', { name: 'New project' }).click()
     await admin.getByLabel('Name').fill('Motormobil')
     await admin.getByRole('button', { name: 'Create project' }).click()
-    await expect(admin.getByTestId('project-row')).toHaveCount(2)
+    await expect(admin.getByRole('heading', { name: 'People in Motormobil' })).toBeVisible()
 
     await admin.getByTestId('search-open').click()
     await admin.getByPlaceholder('Jump to a domain, rule, project or person').fill('schlaf')
