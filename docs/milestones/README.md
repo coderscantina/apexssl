@@ -8,7 +8,7 @@ Milestone 01 is nearly complete; the workspace scaffolds of 02 and 04 are merged
 | --- | --- | --- | --- | --- |
 | 01 | [Contracts and fixtures](01-contracts-and-fixtures.md) | None | Integration | Complete: [evidence](../evidence/m01-contracts-and-fixtures.md) |
 | 02 | [Redirect engine and Caddy](02-redirect-engine-and-caddy.md) | 01 | Engine | In progress: workspace and engine merged |
-| 03 | [Identity, projects and access](03-identity-projects-and-access.md) | 01 | Identity | Pending |
+| 03 | [Identity, projects and access](03-identity-projects-and-access.md) | 01 | Identity | In progress: server merged, browser passkey journey waits for 04, [evidence](../evidence/m03-identity-projects-and-access.md) |
 | 04 | [Admin UI](04-admin-ui.md) | 01; integration needs 02 and 03 | Frontend | Pending |
 | 05 | [Release and ops02 cutover](05-release-and-ops02-cutover.md) | 02, 03, 04 | Integration | Pending |
 
