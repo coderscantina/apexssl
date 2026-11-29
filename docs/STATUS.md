@@ -4,27 +4,27 @@ Updated 2026-11-29. Read by agents at the start of a thread; rewrite it before h
 
 ## Branches
 
-- `main` on GitHub (`coderscantina/apexssl`, public): milestones 01 to 04 complete, 05 in progress. Latest release `v26.11.29.3-ea4edcd`. CI green.
+- `main` on GitHub (`coderscantina/apexssl`, public): milestones 01 to 04 complete, 05 in progress. Latest release `v26.11.29.4-06f3e92` (bare file names in the nginx import, the shield logo, anonymized journeys and screenshots, README animation). CI green.
 - `integration/first-release`: merged into `main` (local only, can be deleted).
 - No task branches, no worktrees.
 
 ## Uncommitted work
 
-The ops02 cutover, waiting for Mike's go to commit: `docs/operations/ops02-cutover.md` (runbook), `scripts/ops02-check.sh` (fixture against a live host), the cutover section in `docs/evidence/m05-release-and-ops02-cutover.md`, the milestone index row, this file.
+None.
 
 ## Running
 
-- ops02 is live on ApexSSL 26.11.29.3 since 2026-11-29 15:43 UTC: `caddy.service` on 80 and 443, `apexssl.service` on 127.0.0.1:8080 to 8083, data in `/var/lib/apexssl`. Admin UI at https://redirects.coderscantina.com. nginx and certbot.timer are disabled; rollback per the runbook until 2026-12-29.
+- ops02 is live on ApexSSL 26.11.29.3 (not yet upgraded to .4) since 2026-11-29 15:43 UTC: `caddy.service` on 80 and 443, `apexssl.service` on 127.0.0.1:8080 to 8083, data in `/var/lib/apexssl`. Admin UI at https://redirects.coderscantina.com. nginx and certbot.timer are disabled; rollback per the runbook until 2026-12-29.
 - Nothing runs locally.
 
 ## Waiting on Mike
 
-- Commit the cutover docs and script (above).
+- Upgrade ops02 to 26.11.29.4 per `docs/guide/upgrading.md`: a write on ops02, restarts apexssl for a second. Recommend yes, it brings the new mark to the admin UI.
 - Make the ghcr.io package public (github.com/orgs/coderscantina/packages/container/apexssl/settings, Change visibility). Until then the compose install fails for anyone else.
 - How to measure the targets on ops02 (item 7): recommend a `--max-rules` option for `apexssl-bench` and a 100,000-rule run on ops02, with the 1,000,000-rule run on a throwaway STARDUST1-S, since that data set needs about 600 MB, all the free memory ops02 has.
 
 ## Next
 
 1. Milestone 05 item 7: the targets on ops02, see [the milestone](milestones/05-release-and-ops02-cutover.md) and the evidence's "Not verified yet".
-2. Fix `apexssl import nginx` with a bare file name ("cannot make an empty path absolute").
+2. Real client names remain in unit tests (`useAuditText.test.ts`, `search.test.ts`) and in `docs/design.md`; swap them for made-up ones like the journeys.
 3. After 2026-12-29: purge nginx and certbot on ops02 per [the runbook](operations/ops02-cutover.md#after-the-cutover). That is a write on ops02, so it needs Mike's yes then.
