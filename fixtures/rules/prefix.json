@@ -28,15 +28,24 @@
   "cases": [
     { "url": "https://prefix.example/blog/post", "status": 301, "location": "https://target.example/news/post", "note": "Building the Location: a /* target appends the remainder after the matched prefix" },
     { "url": "https://prefix.example/blog/2026/11/post", "status": 301, "location": "https://target.example/news/2026/11/post", "note": "Building the Location: the remainder keeps its inner slashes" },
-    { "url": "https://prefix.example/blog/2026/post/", "status": 301, "location": "https://target.example/news/2026/post", "note": "Normalization 2: the remainder comes from the path without its trailing slash" },
+    { "url": "https://prefix.example/blog/2026/post/", "status": 301, "location": "https://target.example/news/2026/post", "note": "Building the Location and normalization 3: the remainder comes from the normalized path, without its trailing slash" },
     { "url": "https://prefix.example/blog", "status": 301, "location": "https://target.example/news/", "note": "Precedence 2: /blog/* matches /blog. The remainder is empty, so the result is the target without *" },
-    { "url": "https://prefix.example/blog/", "status": 301, "location": "https://target.example/news/", "note": "Precedence 2 and normalization 2: /blog/ normalizes to /blog and matches /blog/*" },
-    { "url": "https://prefix.example/blog/a%2Fb%20c/%7Ed", "status": 301, "location": "https://target.example/news/a%2Fb%20c/~d", "note": "Normalization 1: the remainder keeps reserved bytes encoded and has unreserved bytes decoded" },
+    { "url": "https://prefix.example/blog/", "status": 301, "location": "https://target.example/news/", "note": "Precedence 2 and normalization 3: /blog/ normalizes to /blog and matches /blog/*" },
+    { "url": "https://prefix.example/blog/a%2Fb%20c/%7Ed", "status": 301, "location": "https://target.example/news/a/b%20c/~d", "note": "Building the Location: the remainder is taken decoded and percent-encoded again, so %2F becomes / and the space stays %20" },
+    { "url": "https://prefix.example/blog/d%c3%bcsseldorf", "status": 301, "location": "https://target.example/news/d%C3%BCsseldorf", "note": "Building the Location: a non-ASCII remainder is percent-encoded as UTF-8" },
+    { "url": "https://prefix.example/blog/a&b=c", "status": 301, "location": "https://target.example/news/a%26b%3Dc", "note": "Building the Location: bytes other than unreserved ones and / are encoded in the remainder" },
+    { "url": "https://prefix.example/blog//x/../y", "status": 301, "location": "https://target.example/news/y", "note": "Normalization 2: the remainder comes from the path after merging slashes and resolving dot segments" },
+    { "url": "https://prefix.example/blog/..", "status": 302, "location": "https://target.example/default", "note": "Normalization 2: /blog/.. resolves to / before the prefix match, so /blog/* does not match" },
     { "url": "https://prefix.example/blogger", "status": 302, "location": "https://target.example/default", "note": "Precedence 2: /blog/* does not match a longer first segment" },
-    { "url": "https://prefix.example/Blog/post", "status": 302, "location": "https://target.example/default", "note": "Normalization 3: prefix matching is case-sensitive" },
+    { "url": "https://prefix.example/Blog/Post", "status": 301, "location": "https://target.example/news/Post", "note": "Normalization 4: prefix matching ignores ASCII case, the remainder keeps it" },
     { "url": "https://prefix.example/shop/cart/items", "status": 308, "location": "https://target.example/store", "note": "Building the Location: a prefix target without /* is used as is and the remainder is dropped" },
-    { "url": "https://prefix.example/Files/Report.PDF", "status": 307, "location": "https://files.example/Report.PDF", "note": "Building the Location and normalization 3: the remainder keeps its case" },
+    { "url": "https://prefix.example/Files/Report.PDF", "status": 307, "location": "https://files.example/Report.PDF", "note": "Building the Location and normalization 4: the remainder keeps its case" },
+    { "url": "https://prefix.example/files/x", "status": 307, "location": "https://files.example/x", "note": "Normalization 4 and 5: a source entered as /Files/* matches a lowercase request" },
     { "url": "https://catchall.example/a/b", "status": 301, "location": "https://new.example/a/b", "note": "Precedence 2: the prefix /* matches every path" },
     { "url": "https://catchall.example/", "status": 301, "location": "https://new.example/", "note": "Precedence 2: the prefix /* matches the root with an empty remainder" }
+  ],
+  "refused": [
+    { "domain": "prefix.example", "change": { "rules": [{ "kind": "prefix", "source": "/BLOG/*", "target": "https://target.example/other", "status": 301, "keep_query": false, "position": 0, "enabled": true }] }, "code": "rule_exists", "field": "rules[3].source", "note": "Normalization 4 and 5: /BLOG/* and /blog/* have the same key" },
+    { "domain": "prefix.example", "change": { "rules": [{ "kind": "prefix", "source": "/shop//*", "target": "https://target.example/other", "status": 301, "keep_query": false, "position": 0, "enabled": true }] }, "code": "rule_exists", "field": "rules[3].source", "note": "Normalization 2 and 5: /shop//* normalizes to the same prefix as /shop/*" }
   ]
 }

@@ -25,6 +25,7 @@
     { "url": "https://sub.known.example/", "status": 444, "location": null, "note": "Inputs and unknown hosts: only www and the apex belong to a record, other subdomains do not" },
     { "url": "https://www.www.known.example/", "status": 444, "location": null, "note": "Inputs and unknown hosts: only one www label belongs to the record" },
     { "url": "https://www.nowww.example/", "status": 444, "location": null, "note": "Inputs and unknown hosts: with include_www off, the www host is unknown" },
+    { "url": "https://WWW.Known.Example:443/", "status": 301, "location": "https://target.example/", "note": "Inputs: the www host is lowercased and its port dropped too" },
     { "url": "https://nowww.example/", "status": 301, "location": "https://target.example/nowww", "note": "Inputs: with include_www off, the name itself still answers" },
     { "method": "HEAD", "url": "https://known.example/", "status": 301, "location": "https://target.example/", "note": "Other methods: HEAD gets the redirect, with headers only" },
     { "method": "POST", "url": "https://known.example/form", "status": 301, "location": "https://target.example/", "note": "Other methods: POST gets the redirect" },
