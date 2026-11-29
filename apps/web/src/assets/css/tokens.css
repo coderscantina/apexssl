@@ -1,0 +1,194 @@
+/*
+ * ApexSSL colors, type and sizes. Settled in docs/design.md, "Direction: bold, task-first".
+ *
+ * Every color is `light-dark(light, dark)` and follows `color-scheme`: the system's by default,
+ * or `data-theme="light|dark"` on <html>. `data-accent="mint"` switches the palette; Electric
+ * Fuchsia is the default.
+ *
+ * WCAG 2.x contrast of every text and surface pair. AA needs 4.5.
+ *
+ *                              fuchsia          mint
+ *                              dark   light     dark   light
+ * primary on surface           16.40  17.69     16.88  18.41
+ * primary on card              14.33  15.93     15.15  16.77
+ * primary on popover           12.25  17.69     13.26  18.41
+ * primary on fill              12.25  14.39     13.26  15.25
+ * primary on fill-strong       10.76  13.07     11.72  13.97
+ * primary on accent-tint       14.48  15.45     12.89  16.99
+ * primary on problem-tint      13.44  16.33     14.83  16.31
+ * muted on surface              8.38   6.94      7.31   6.21
+ * muted on card                 7.32   6.25      6.56   5.66
+ * muted on popover              6.26   6.94      5.74   6.21
+ * muted on fill                 6.26   5.65      5.74   5.15
+ * muted on fill-strong          5.50   5.13      5.07   4.72
+ * muted on accent-tint          7.40   6.06      5.58   5.74
+ * muted on problem-tint         6.87   6.41      6.42   5.51
+ * accent-text on surface        5.33   6.39     11.96   6.13
+ * accent-text on card           4.66   5.75     10.74   5.59
+ * accent-text on accent-tint    4.71   5.58      9.13   5.66
+ * problem-text on surface      10.94   6.33      7.22   6.27
+ * problem-text on card          9.56   5.70      6.48   5.71
+ * problem-text on popover       8.17   6.33      5.67   6.27
+ * problem-text on fill          8.17   5.15      5.67   5.19
+ * problem-text on problem-tint  8.96   5.84      6.34   5.55
+ * accent-foreground on accent   5.33   5.33     11.96  11.96
+ *   and on accent-hover         6.32   6.32     13.06  13.06
+ * problem-foreground on problem 10.94 10.94      7.22   7.22
+ *   and on problem-hover        12.24 12.24      8.69   8.69
+ *
+ * Not a pair: accent-text on popover, fill or fill-strong. In fuchsia dark it only reaches 3.98
+ * and 3.50. Use `primary` there. Small fuchsia text on dark cards (4.66) is the tightest allowed
+ * pair, so keep it to short labels. White never sits on fuchsia or mint.
+ *
+ * The focus ring is accent-text, at least 3.50 (non-text AA is 3) on every surface above.
+ * `faint` is only for the dash of a missing value, which screen readers get as a word.
+ */
+
+:root {
+  color-scheme: light dark;
+}
+
+:root[data-theme='light'] {
+  color-scheme: light;
+}
+
+:root[data-theme='dark'] {
+  color-scheme: dark;
+}
+
+/* Midnight Navy and Electric Fuchsia, amber for problems. */
+:root,
+[data-accent='fuchsia'] {
+  --surface: light-dark(#ffffff, #011837);
+  --card: light-dark(#f0f3fa, #0a2448);
+  --popover: light-dark(#ffffff, #123058);
+  --fill: light-dark(#e2e8f4, #123058);
+  --fill-strong: light-dark(#d6deec, #1a3963);
+  --line: light-dark(#d6deec, #1a3963);
+  --primary: light-dark(#011837, #f4f6ff);
+  --muted: light-dark(#4a5a78, #a5b3cf);
+
+  --accent: #fe36ab;
+  --accent-hover: #ff5cbb;
+  --accent-foreground: #011837;
+  --accent-text: light-dark(#b5136f, #fe36ab);
+  --accent-tint: light-dark(#ffeaf5, #2a1a4a);
+
+  --problem: #ffc14d;
+  --problem-hover: #ffd075;
+  --problem-foreground: #011837;
+  --problem-text: light-dark(#8a5300, #ffc14d);
+  --problem-tint: light-dark(#fff5e0, #1d2a3c);
+}
+
+/* Carbon and Mint, coral for problems. */
+[data-accent='mint'] {
+  --surface: light-dark(#ffffff, #101516);
+  --card: light-dark(#f1f5f6, #192022);
+  --popover: light-dark(#ffffff, #222b2d);
+  --fill: light-dark(#e4ebec, #222b2d);
+  --fill-strong: light-dark(#d9e2e3, #2a3436);
+  --line: light-dark(#d9e2e3, #2a3436);
+  --primary: light-dark(#101516, #f1f6f6);
+  --muted: light-dark(#55636a, #97a6a8);
+
+  --accent: #54e6d4;
+  --accent-hover: #7cecdd;
+  --accent-foreground: #101516;
+  --accent-text: light-dark(#0b6e63, #54e6d4);
+  --accent-tint: light-dark(#e6faf7, #15302e);
+
+  --problem: #ff7a68;
+  --problem-hover: #ff958a;
+  --problem-foreground: #101516;
+  --problem-text: light-dark(#b42e1f, #ff7a68);
+  --problem-tint: light-dark(#fdeeeb, #2c1d1b);
+}
+
+/* `inline`, so each utility reads the variable where it is used and follows a nested accent. */
+@theme inline {
+  --color-surface: var(--surface);
+  --color-card: var(--card);
+  --color-popover: var(--popover);
+  --color-fill: var(--fill);
+  --color-fill-strong: var(--fill-strong);
+  --color-primary: var(--primary);
+  --color-muted: var(--muted);
+  --color-faint: color-mix(in srgb, var(--muted) 55%, transparent);
+
+  /* One hairline tone for card edges, dividers and field borders. */
+  --color-hairline: var(--line);
+
+  --color-accent: var(--accent);
+  --color-accent-hover: var(--accent-hover);
+  --color-accent-foreground: var(--accent-foreground);
+  --color-accent-text: var(--accent-text);
+  --color-accent-tint: var(--accent-tint);
+  --color-ring: var(--accent-text);
+
+  --color-problem: var(--problem);
+  --color-problem-hover: var(--problem-hover);
+  --color-problem-foreground: var(--problem-foreground);
+  --color-problem-text: var(--problem-text);
+  --color-problem-tint: var(--problem-tint);
+}
+
+@theme {
+  --color-overlay: rgb(1 10 24 / 0.6);
+
+  --font-sans: ui-sans-serif, system-ui, sans-serif, 'Apple Color Emoji', 'Segoe UI Emoji';
+  --font-heading: 'Bricolage Grotesque Variable', ui-sans-serif, system-ui, sans-serif;
+  --font-mono: 'Apex Mono', ui-monospace, monospace;
+
+  /* 15px body. `lg` is navigation and buttons, `display` and `hero` are page titles. */
+  --text-xs: 0.8125rem;
+  --text-xs--line-height: 1.125rem;
+  --text-sm: 0.9375rem;
+  --text-sm--line-height: 1.375rem;
+  --text-base: 0.9375rem;
+  --text-base--line-height: 1.375rem;
+  --text-lg: 1.0625rem;
+  --text-lg--line-height: 1.625rem;
+  --text-xl: 1.1875rem;
+  --text-xl--line-height: 1.75rem;
+  --text-title: 1.5rem;
+  --text-title--line-height: 1.2;
+  --text-display: 2.5rem;
+  --text-display--line-height: 1.05;
+  --text-hero: 4rem;
+  --text-hero--line-height: 1;
+
+  --radius-sm: 0.375rem;
+  --radius-md: 0.5rem;
+  --radius-lg: 0.625rem;
+  --radius-control: 0.75rem;
+  --radius-panel: 1.25rem;
+
+  --spacing-control-sm: 2.25rem;
+  --spacing-control: 3rem;
+  --spacing-control-lg: 4rem;
+  --spacing-header: 5rem;
+  --spacing-table-head: 2.75rem;
+  --spacing-table-row: 3.5rem;
+  --spacing-table-row-stacked: 4rem;
+  --container-page: 80rem;
+
+  /* Only floating layers and the active segment cast a shadow. */
+  --shadow-segment: 0 1px 3px rgb(1 10 24 / 0.18);
+  --shadow-float: 0 4px 12px rgb(1 10 24 / 0.14), 0 16px 40px rgb(1 10 24 / 0.2);
+
+  --animate-view-in: view-in 90ms ease-out both;
+
+  @keyframes view-in {
+    from {
+      opacity: 0.4;
+    }
+  }
+}
+
+/* The system mono runs wide, so it is scaled to sit beside 15px text. */
+@font-face {
+  font-family: 'Apex Mono';
+  src: local('SFMono-Regular'), local('SF Mono'), local('Menlo-Regular'), local('Menlo');
+  size-adjust: 90%;
+}

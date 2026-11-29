@@ -1,0 +1,29 @@
+{
+  "app": {
+    "name": "ApexSSL"
+  },
+  "actions": {
+    "close": "Close"
+  },
+  "states": {
+    "none": "None"
+  },
+  "nav": {
+    "main": "Main",
+    "menu": "Menu",
+    "home": "Home",
+    "domains": "Domains",
+    "rules": "Rules",
+    "members": "Members",
+    "settings": "Settings",
+    "account": "Account"
+  },
+  "projects": {
+    "label": "Project",
+    "all": "All projects"
+  },
+  "pages": {
+    "signIn": "Sign in to ApexSSL",
+    "join": "Join a project"
+  }
+}
