@@ -46,7 +46,6 @@ webauthn-rs = { version = "=0.6.2", default-features = false, features = ["condi
 webauthn-authenticator-rs = { version = "=0.6.2", features = ["softpasskey"] }
 x509-parser = "0.18"
 
-# `tower-http` is declared ahead of its first user, the admin UI file service.
 [workspace.lints.cargo]
 unused_workspace_dependencies = "allow"
 
