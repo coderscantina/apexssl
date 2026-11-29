@@ -1,4 +1,5 @@
-import type { DnsRecord, DomainState, DomainSummary } from '@/generated'
+import type { DnsRecord, DomainCertificate, DomainState, DomainSummary } from '@/generated'
+import type { MessageKey } from '@/plugins/i18n'
 
 /**
  * How a domain is doing, in the words of docs/design.md. `setup` is a step the owner still has
@@ -62,3 +63,12 @@ export function recordsToShow(records: DnsRecord[]): { open: DnsRecord[]; done: 
 /** The instance has no public IPv4 yet, so no A record can be named and no check can pass. */
 export const missingAddress = (records: DnsRecord[]): boolean =>
   records.some((record) => record.type === 'A' && record.expected.length === 0 && record.status !== 'unexpected')
+
+/**
+ * The sentence that explains a failed certificate: the reason Caddy logged when there is one,
+ * otherwise what ApexSSL's own check found.
+ */
+export function certFailureKey({ error, issuance_error }: Pick<DomainCertificate, 'error' | 'issuance_error'>): MessageKey {
+  if (issuance_error) return `domain.issuanceReasons.${issuance_error.reason}`
+  return `domain.certErrors.${error ?? 'unknown'}`
+}

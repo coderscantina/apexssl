@@ -1,16 +1,15 @@
 //! The domain and transfer answers of the API, read from SQLite.
 
 use apexssl_protocol::{
-    CertError, Domain, DomainCertificate, DomainDns, DomainState, DomainSummary, Transfer,
-    TransferDirection,
+    CertError, Domain, DomainCertificate, DomainDns, DomainState, DomainSummary, IssuanceError,
+    IssuanceReason, Page, Transfer, TransferDirection,
 };
 use sqlx::{FromRow, QueryBuilder, Sqlite};
 use uuid::Uuid;
 
-use crate::access::ApiError;
+use crate::access::{ApiError, Paging};
 use crate::dns::{self, Answers, Expected, Lookups};
 use crate::domains::settings::{self, Addresses};
-use crate::redirects::query::Paging;
 use crate::state::AppState;
 use crate::stats;
 
@@ -21,6 +20,7 @@ macro_rules! domain_select {
      d.state_changed_at, d.created_at, d.updated_at, \
      c.dns_ok, c.dns_checked_at, c.dns_next_check_at, c.dns_records, \
      c.cert_checked_at, c.cert_not_after, c.cert_issuer, c.cert_error, \
+     c.issuance_reason, c.issuance_message, c.issuance_failed_at, \
      (SELECT count(*) FROM rules r WHERE r.domain_id = d.id) AS rule_count, \
      EXISTS (SELECT 1 FROM domain_transfers t WHERE t.domain_id = d.id) AS transfer_pending \
      FROM domains d JOIN projects p ON p.id = d.project_id \
@@ -51,6 +51,9 @@ struct DomainRow {
     cert_not_after: Option<i64>,
     cert_issuer: Option<String>,
     cert_error: Option<String>,
+    issuance_reason: Option<String>,
+    issuance_message: Option<String>,
+    issuance_failed_at: Option<i64>,
     rule_count: i64,
     transfer_pending: bool,
 }
@@ -73,8 +76,23 @@ impl DomainRow {
             ipv6: addresses.ipv6.as_deref(),
         };
         let records = dns::evaluate(&expected, &lookups).records;
+        let state = self.state();
+        let issuance_error = match (
+            self.issuance_reason
+                .as_deref()
+                .and_then(IssuanceReason::from_name),
+            self.issuance_message,
+            self.issuance_failed_at,
+        ) {
+            (Some(reason), Some(message), Some(failed_at)) => Some(IssuanceError {
+                reason,
+                message,
+                failed_at,
+            }),
+            _ => None,
+        };
         Domain {
-            state: self.state(),
+            state,
             id: self.id,
             project_id: self.project_id,
             project_name: self.project_name,
@@ -98,6 +116,7 @@ impl DomainRow {
                 not_after: self.cert_not_after,
                 issuer: self.cert_issuer,
                 error: self.cert_error.as_deref().and_then(CertError::from_name),
+                issuance_error,
             },
             transfer_pending: self.transfer_pending,
             updated_at: self.updated_at,
@@ -140,12 +159,17 @@ pub struct Filter<'a> {
     pub state: Option<DomainState>,
 }
 
+/// The sort key of a domain: whether it is calm (active with DNS in order), its name and id.
+pub type DomainKey = (bool, String, Uuid);
+
+const KEY: &str = "(d.state = 'active' AND c.dns_ok = 1), d.name, d.id";
+
 /// A page of domains, those that need attention first, then by name.
 pub async fn list(
     state: &AppState,
     filter: Filter<'_>,
-    paging: Paging,
-) -> Result<(Vec<DomainSummary>, Option<String>), ApiError> {
+    paging: Paging<DomainKey>,
+) -> Result<Page<DomainSummary>, ApiError> {
     let mut query = QueryBuilder::<Sqlite>::new(domain_select!());
     query.push(" WHERE 1 = 1");
     if let Some(project) = filter.project {
@@ -170,13 +194,30 @@ pub async fn list(
             .push(" AND d.state = ")
             .push_bind(domain_state.as_str());
     }
+    if let Some((calm, name, id)) = &paging.after {
+        query
+            .push(format!(" AND ({KEY}) > ("))
+            .push_bind(*calm)
+            .push(", ")
+            .push_bind(name.clone())
+            .push(", ")
+            .push_bind(*id)
+            .push(")");
+    }
     query
-        .push(" ORDER BY (d.state <> 'active' OR c.dns_ok = 0) DESC, d.name LIMIT ")
-        .push_bind(paging.limit + 1)
-        .push(" OFFSET ")
-        .push_bind(paging.offset);
+        .push(format!(" ORDER BY {KEY} LIMIT "))
+        .push_bind(paging.fetch());
     let rows: Vec<DomainRow> = query.build_query_as().fetch_all(&state.db).await?;
-    let (rows, next) = paging.finish(rows);
+    let Page {
+        items: rows,
+        next_cursor,
+    } = paging.page(rows, |row| {
+        (
+            row.state == "active" && row.dns_ok,
+            row.name.clone(),
+            row.id,
+        )
+    });
 
     let today = stats::day_of(state.now());
     let mut items = Vec::with_capacity(rows.len());
@@ -198,7 +239,7 @@ pub async fn list(
             created_at: row.created_at,
         });
     }
-    Ok((items, next))
+    Ok(Page { items, next_cursor })
 }
 
 #[derive(FromRow)]

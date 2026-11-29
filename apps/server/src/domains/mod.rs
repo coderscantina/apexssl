@@ -3,6 +3,7 @@
 
 pub(crate) mod api;
 pub mod ask;
+pub mod caddy_log;
 pub mod cert;
 pub mod lifecycle;
 pub(crate) mod name;

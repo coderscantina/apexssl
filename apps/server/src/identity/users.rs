@@ -39,7 +39,7 @@ async fn list(
 ) -> Result<Json<Page<AdminUser>>, ApiError> {
     principal.admin()?;
     let query: ListQuery = access::query(&uri)?;
-    let paging = Paging::new(query.limit, query.cursor.as_deref())?;
+    let paging: Paging<Uuid> = Paging::new("users", query.limit, query.cursor.as_deref())?;
     let rows: Vec<Row> = sqlx::query_as(AssertSqlSafe(format!(
         "{SELECT} WHERE (?1 IS NULL OR u.email LIKE ?1 ESCAPE '\\' OR u.name LIKE ?1 ESCAPE '\\')
            AND (?2 IS NULL OR u.id > ?2)

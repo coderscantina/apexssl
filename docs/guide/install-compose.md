@@ -1,6 +1,6 @@
 # Install with Docker compose
 
-The compose file runs the official Caddy image and the ApexSSL image. The `apexssl` container joins Caddy's network namespace, so Caddy reaches ApexSSL on `127.0.0.1` and ApexSSL checks certificates against Caddy on `127.0.0.1:443`, the same as on a single host.
+The compose file runs the official Caddy image and the ApexSSL image. The `apexssl` container joins Caddy's network namespace, so Caddy reaches ApexSSL on `127.0.0.1`, including the certificate errors it sends to port 8083, and ApexSSL checks certificates against Caddy on `127.0.0.1:443`, the same as on a single host.
 
 Before you start:
 

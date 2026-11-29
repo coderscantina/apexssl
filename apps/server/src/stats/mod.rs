@@ -204,6 +204,26 @@ pub async fn prune(db: &SqlitePool, today: i64) -> sqlx::Result<u64> {
     Ok(deleted)
 }
 
+/// Deletes sessions, ceremony challenges, invites and recovery links that expired at or before
+/// `now`. Used and revoked invites go with their expiry, so a dead link can say why until then.
+/// Challenges of a deleted invite or link go through the cascade.
+pub async fn prune_expired(db: &SqlitePool, now: i64) -> sqlx::Result<u64> {
+    let mut deleted = 0;
+    for sql in [
+        "DELETE FROM sessions WHERE expires_at <= ?",
+        "DELETE FROM webauthn_challenges WHERE expires_at <= ?",
+        "DELETE FROM invites WHERE expires_at <= ?",
+        "DELETE FROM recovery_links WHERE expires_at <= ?",
+    ] {
+        deleted += sqlx::query(sql)
+            .bind(now)
+            .execute(db)
+            .await?
+            .rows_affected();
+    }
+    Ok(deleted)
+}
+
 /// Flushes every 5 seconds and prunes once per day, the first time right at start, until
 /// `stopped` turns true. The final flush at shutdown is the caller's, after the redirect
 /// listener has drained.
@@ -219,12 +239,18 @@ pub async fn run(state: AppState, mut stopped: watch::Receiver<bool>) {
         flush(&state).await;
         let today = day_of(state.now());
         if pruned != Some(today) {
-            match prune(&state.db, today).await {
-                Ok(deleted) => {
-                    tracing::info!(deleted, "pruned hit counters");
+            let result = async {
+                Ok::<_, sqlx::Error>((
+                    prune(&state.db, today).await?,
+                    prune_expired(&state.db, state.now()).await?,
+                ))
+            };
+            match result.await {
+                Ok((counters, expired)) => {
+                    tracing::info!(counters, expired, "pruned old rows");
                     pruned = Some(today);
                 }
-                Err(error) => tracing::error!(%error, "prune hit counters"),
+                Err(error) => tracing::error!(%error, "prune old rows"),
             }
         }
     }

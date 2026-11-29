@@ -5,15 +5,15 @@ Two things hold state:
 - **ApexSSL's database**, `apexssl.sqlite` in the data directory: users, passkeys, projects, domains, rules, stats and activity. Losing it loses everything.
 - **Caddy's data directory**: the certificates and the ACME account. Losing it is not fatal, Caddy gets new certificates, but with many domains that can run into Let's Encrypt's rate limits. Back it up too.
 
-The database can be copied while ApexSSL runs. `VACUUM INTO` writes a consistent, compact copy in one file. Don't copy `apexssl.sqlite` with `cp` while the service runs: recent writes are still in `apexssl.sqlite-wal` beside it.
+The database can be copied while ApexSSL runs. `apexssl backup <file>` writes a consistent, compact copy in one file and refuses to overwrite an existing one. Don't copy `apexssl.sqlite` with `cp` while the service runs: recent writes are still in `apexssl.sqlite-wal` beside it.
 
 ## With systemd
 
-Install the SQLite shell once with `sudo apt install sqlite3`. Then:
+Install the SQLite shell once with `sudo apt install sqlite3`, which the restore needs. Then:
 
 ```bash
 backup=apexssl-$(date +%F-%H%M).sqlite
-sudo -u apexssl sqlite3 /var/lib/apexssl/apexssl.sqlite "VACUUM INTO '/var/lib/apexssl/$backup'"
+sudo -u apexssl sh -c 'set -a; . /etc/apexssl/apexssl.env; exec apexssl backup "/var/lib/apexssl/$0"' "$backup"
 sudo install -d -m 0700 /var/backups/apexssl
 sudo mv "/var/lib/apexssl/$backup" /var/backups/apexssl/
 sudo tar -czf "/var/backups/apexssl/caddy-$(date +%F-%H%M).tar.gz" -C /var/lib/caddy .local/share/caddy
@@ -46,7 +46,7 @@ The image carries the SQLite shell. Run these in the directory of `compose.yml`:
 
 ```bash
 backup=apexssl-$(date +%F-%H%M).sqlite
-docker compose exec apexssl sqlite3 /data/apexssl.sqlite "VACUUM INTO '/tmp/$backup'"
+docker compose exec apexssl apexssl backup "/tmp/$backup"
 docker compose cp "apexssl:/tmp/$backup" .
 docker compose exec apexssl rm "/tmp/$backup"
 docker compose cp caddy:/data "./caddy-$(date +%F-%H%M)"

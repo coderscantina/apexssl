@@ -2127,7 +2127,7 @@
               "string",
               "null"
             ],
-            "description": "Pass as `cursor` for the next page. null on the last page."
+            "description": "Opaque: pass it back unchanged as `cursor` for the next page. null on the last page."
           }
         },
         "required": [
@@ -2220,7 +2220,7 @@
               "string",
               "null"
             ],
-            "description": "Pass as `cursor` for the next page. null on the last page."
+            "description": "Opaque: pass it back unchanged as `cursor` for the next page. null on the last page."
           }
         },
         "required": [
@@ -2302,7 +2302,7 @@
               "string",
               "null"
             ],
-            "description": "Pass as `cursor` for the next page. null on the last page."
+            "description": "Opaque: pass it back unchanged as `cursor` for the next page. null on the last page."
           }
         },
         "required": [
@@ -2574,7 +2574,7 @@
               "string",
               "null"
             ],
-            "description": "Pass as `cursor` for the next page. null on the last page."
+            "description": "Opaque: pass it back unchanged as `cursor` for the next page. null on the last page."
           }
         },
         "required": [
@@ -2649,7 +2649,7 @@
               "string",
               "null"
             ],
-            "description": "Pass as `cursor` for the next page. null on the last page."
+            "description": "Opaque: pass it back unchanged as `cursor` for the next page. null on the last page."
           }
         },
         "required": [
@@ -2724,7 +2724,7 @@
               "string",
               "null"
             ],
-            "description": "Pass as `cursor` for the next page. null on the last page."
+            "description": "Opaque: pass it back unchanged as `cursor` for the next page. null on the last page."
           }
         },
         "required": [
@@ -2778,7 +2778,7 @@
               "string",
               "null"
             ],
-            "description": "Pass as `cursor` for the next page. null on the last page."
+            "description": "Opaque: pass it back unchanged as `cursor` for the next page. null on the last page."
           }
         },
         "required": [
@@ -2899,7 +2899,7 @@
               "string",
               "null"
             ],
-            "description": "Pass as `cursor` for the next page. null on the last page."
+            "description": "Opaque: pass it back unchanged as `cursor` for the next page. null on the last page."
           }
         },
         "required": [
@@ -3001,7 +3001,7 @@
               "string",
               "null"
             ],
-            "description": "Pass as `cursor` for the next page. null on the last page."
+            "description": "Opaque: pass it back unchanged as `cursor` for the next page. null on the last page."
           }
         },
         "required": [
@@ -3062,7 +3062,7 @@
               "string",
               "null"
             ],
-            "description": "Pass as `cursor` for the next page. null on the last page."
+            "description": "Opaque: pass it back unchanged as `cursor` for the next page. null on the last page."
           }
         },
         "required": [
@@ -3446,6 +3446,17 @@
                 "type": "null"
               }
             ]
+          },
+          "issuance_error": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/IssuanceError"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "The last error Caddy logged while it tried to get a certificate. Cleared when the\ndomain turns `active`."
           }
         }
       },
@@ -3473,6 +3484,58 @@
           }
         ],
         "description": "What the certificate check found when it failed."
+      },
+      "IssuanceError": {
+        "type": "object",
+        "properties": {
+          "reason": {
+            "$ref": "#/components/schemas/IssuanceReason"
+          },
+          "message": {
+            "type": "string",
+            "description": "Caddy's message as it logged it."
+          },
+          "failed_at": {
+            "type": "integer",
+            "format": "int64"
+          }
+        },
+        "required": [
+          "reason",
+          "message",
+          "failed_at"
+        ],
+        "description": "One failed attempt of Caddy to get a certificate, read from its `tls.obtain` or `tls.renew`\nlog."
+      },
+      "IssuanceReason": {
+        "oneOf": [
+          {
+            "type": "string",
+            "const": "caa",
+            "description": "A CAA record forbids the certificate authority to issue (`caa`)."
+          },
+          {
+            "type": "string",
+            "const": "rate_limited",
+            "description": "The certificate authority's rate limit was hit (`rateLimited`)."
+          },
+          {
+            "type": "string",
+            "const": "challenge_failed",
+            "description": "The certificate authority could not look up or reach the domain (`dns`, `connection`,\n`tls`, `incorrectResponse`)."
+          },
+          {
+            "type": "string",
+            "const": "unauthorized",
+            "description": "The challenge reached a server that did not answer it (`unauthorized`)."
+          },
+          {
+            "type": "string",
+            "const": "other",
+            "description": "Any other problem, or a message without one."
+          }
+        ],
+        "description": "Why the certificate authority refused, from the ACME problem type in Caddy's message."
       },
       "Transfer": {
         "type": "object",
@@ -3661,7 +3724,7 @@
               "string",
               "null"
             ],
-            "description": "Pass as `cursor` for the next page. null on the last page."
+            "description": "Opaque: pass it back unchanged as `cursor` for the next page. null on the last page."
           }
         },
         "required": [
@@ -3683,7 +3746,7 @@
               "string",
               "null"
             ],
-            "description": "Pass as `cursor` for the next page. null on the last page."
+            "description": "Opaque: pass it back unchanged as `cursor` for the next page. null on the last page."
           }
         },
         "required": [
@@ -4201,7 +4264,7 @@
               "string",
               "null"
             ],
-            "description": "Pass as `cursor` for the next page. null on the last page."
+            "description": "Opaque: pass it back unchanged as `cursor` for the next page. null on the last page."
           }
         },
         "required": [

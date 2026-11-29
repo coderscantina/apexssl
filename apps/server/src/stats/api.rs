@@ -11,8 +11,8 @@ use axum::{Json, Router};
 use uuid::Uuid;
 
 use super::days::{fill, format_day};
-use crate::access::{ApiError, Principal};
-use crate::redirects::query::{Paging, day_range};
+use crate::access::{ApiError, Paging, Principal};
+use crate::redirects::query::day_range;
 use crate::redirects::{authz, parse_id};
 use crate::state::AppState;
 
@@ -119,20 +119,27 @@ async fn unmatched(
     Query(query): Params,
 ) -> Result<Json<Page<UnmatchedPath>>, ApiError> {
     let (domain_id, from, to) = viewed(&state, &principal, &domain_id, &query).await?;
-    let paging = Paging::from_query(&query)?;
+    // Most hits first, then by path, which names the row. The key holds the hits negated.
+    let paging: Paging<(i64, String)> = Paging::from_query("unmatched", &query)?;
+    let (after_hits, after_path) = paging.after.clone().unzip();
     let rows: Vec<(String, i64, i64)> = sqlx::query_as(
         "SELECT path, sum(hits) AS total, max(day) FROM unmatched_paths
-         WHERE domain_id = ? AND day BETWEEN ? AND ?
-         GROUP BY path ORDER BY total DESC, path LIMIT ? OFFSET ?",
+         WHERE domain_id = ?1 AND day BETWEEN ?2 AND ?3
+         GROUP BY path HAVING ?4 IS NULL OR (-sum(hits), path) > (?4, ?5)
+         ORDER BY -sum(hits), path LIMIT ?6",
     )
     .bind(domain_id)
     .bind(from)
     .bind(to)
-    .bind(paging.limit + 1)
-    .bind(paging.offset)
+    .bind(after_hits)
+    .bind(after_path)
+    .bind(paging.fetch())
     .fetch_all(&state.db)
     .await?;
-    let (rows, next_cursor) = paging.finish(rows);
+    let Page {
+        items: rows,
+        next_cursor,
+    } = paging.page(rows, |(path, total, _)| (-total, path.clone()));
     let items = rows
         .into_iter()
         .map(|(path, total, last_day)| UnmatchedPath {

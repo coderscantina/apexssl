@@ -2,6 +2,21 @@
 	on_demand_tls {
 		permission http http://127.0.0.1:8082/internal/tls-allowed
 	}
+
+	# Certificate errors go to apexssl, which shows them on the domain page. soft_start
+	# keeps Caddy running while apexssl is down; it retries and logs to stderr meanwhile.
+	log apexssl {
+		include tls.obtain tls.renew
+		output net 127.0.0.1:8083 {
+			soft_start
+		}
+		format json
+	}
+
+	# An include takes these loggers out of the default log, so this keeps them there too.
+	log certificates {
+		include tls.obtain tls.renew
+	}
 }
 
 # Admin UI and API. Caddy manages this certificate from the start, not on demand.

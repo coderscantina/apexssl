@@ -1,4 +1,4 @@
-//! The three listeners of the service: admin, redirect and internal.
+//! The four listeners of the service: admin, redirect, internal and Caddy's log.
 
 use std::future::IntoFuture;
 use std::net::SocketAddr;
@@ -27,6 +27,7 @@ pub struct Server {
     admin: TcpListener,
     redirect: TcpListener,
     internal: TcpListener,
+    caddy_log: TcpListener,
 }
 
 impl Server {
@@ -40,11 +41,13 @@ impl Server {
         let admin = listen("admin", config.admin_addr).await?;
         let redirect = listen("redirect", config.redirect_addr).await?;
         let internal = listen("internal", config.internal_addr).await?;
+        let caddy_log = listen("caddy log", config.caddy_log_addr).await?;
         Ok(Self {
             state: AppState::open(config, services).await?,
             admin,
             redirect,
             internal,
+            caddy_log,
         })
     }
 
@@ -59,6 +62,10 @@ impl Server {
 
     pub fn internal_addr(&self) -> std::io::Result<SocketAddr> {
         self.internal.local_addr()
+    }
+
+    pub fn caddy_log_addr(&self) -> std::io::Result<SocketAddr> {
+        self.caddy_log.local_addr()
     }
 
     /// The shared state, for tests that drive the lifecycle directly.
@@ -89,11 +96,17 @@ impl Server {
             admin = %self.admin.local_addr()?,
             redirect = %self.redirect.local_addr()?,
             internal = %self.internal.local_addr()?,
+            caddy_log = %self.caddy_log.local_addr()?,
             version = env!("APEXSSL_VERSION"),
             "apexssl listening"
         );
         let worker = tokio::spawn(domains::lifecycle::run(self.state.clone(), stopped.clone()));
         let flusher = tokio::spawn(stats::run(self.state.clone(), stopped.clone()));
+        let caddy_log = tokio::spawn(domains::caddy_log::serve(
+            self.caddy_log,
+            self.state.clone(),
+            stopped.clone(),
+        ));
         let redirect =
             redirects::listener::serve(self.redirect, self.state.clone(), stopped.clone());
         let (served, ()) = tokio::join!(
@@ -108,6 +121,7 @@ impl Server {
         served?;
         worker.await?;
         flusher.await?;
+        caddy_log.await?;
         // The redirect listener has drained, so this flush holds every counted hit.
         stats::flush(&self.state).await;
         self.state.db.close().await;

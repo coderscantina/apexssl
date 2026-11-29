@@ -85,13 +85,14 @@ async fn counters_survive_a_graceful_restart_and_read_per_day() {
         .await
         .json();
     assert_eq!(
-        unmatched,
-        json!({ "items": [{ "path": "/missing", "hits": 2, "last_day": "2026-11-29" }], "next_cursor": "1" })
+        unmatched["items"],
+        json!([{ "path": "/missing", "hits": 2, "last_day": "2026-11-29" }])
     );
+    let cursor = unmatched["next_cursor"].as_str().unwrap();
     let next = app
         .api(
             "GET",
-            &format!("/api/v1/domains/{domain}/unmatched?limit=1&cursor=1"),
+            &format!("/api/v1/domains/{domain}/unmatched?limit=1&cursor={cursor}"),
             None,
         )
         .await
@@ -233,6 +234,136 @@ async fn pruning_drops_days_older_than_thirteen_months() {
             ("path".to_owned(), first_kept + 1),
             ("domain".to_owned(), first_kept),
         ]
+    );
+    app.stop().await;
+}
+
+/// Ids a `SELECT id` leaves, to compare with the ones a test kept.
+async fn ids(db: &sqlx::SqlitePool, sql: &'static str) -> Vec<Uuid> {
+    sqlx::query_scalar(sql).fetch_all(db).await.unwrap()
+}
+
+#[tokio::test]
+async fn prune_expired_deletes_expired_sessions() {
+    let app = TestApp::start().await;
+    let db = &app.state.db;
+    let now = app.clock.now() + DAY_MS; // ahead of the clock, so the startup job leaves these rows
+    let live = ids(db, "SELECT id FROM sessions ORDER BY id").await;
+    let (user, passkey): (Uuid, Uuid) = sqlx::query_as("SELECT user_id, passkey_id FROM sessions")
+        .fetch_one(db)
+        .await
+        .unwrap();
+    sqlx::query(
+        "INSERT INTO sessions (id, token_hash, user_id, passkey_id, created_at, last_seen_at, expires_at)
+         VALUES (?, randomblob(32), ?, ?, 0, 0, ?)",
+    )
+    .bind(Uuid::now_v7())
+    .bind(user)
+    .bind(passkey)
+    .bind(now)
+    .execute(db)
+    .await
+    .unwrap();
+
+    assert_eq!(stats::prune_expired(db, now).await.unwrap(), 1);
+    assert_eq!(ids(db, "SELECT id FROM sessions ORDER BY id").await, live);
+    app.stop().await;
+}
+
+#[tokio::test]
+async fn prune_expired_deletes_expired_challenges() {
+    let app = TestApp::start().await;
+    let db = &app.state.db;
+    let now = app.clock.now() + DAY_MS; // ahead of the clock, so the startup job leaves these rows
+    for expires_at in [now - 1, now + 1] {
+        sqlx::query(
+            "INSERT INTO webauthn_challenges (id, purpose, state, created_at, expires_at)
+             VALUES (?, 'sign_in', '{}', 0, ?)",
+        )
+        .bind(Uuid::now_v7())
+        .bind(expires_at)
+        .execute(db)
+        .await
+        .unwrap();
+    }
+
+    assert_eq!(stats::prune_expired(db, now).await.unwrap(), 1);
+    let left: Vec<i64> = sqlx::query_scalar("SELECT expires_at FROM webauthn_challenges")
+        .fetch_all(db)
+        .await
+        .unwrap();
+    assert_eq!(left, [now + 1]);
+    app.stop().await;
+}
+
+#[tokio::test]
+async fn prune_expired_keeps_used_invites_until_they_expire() {
+    let app = TestApp::start().await;
+    let db = &app.state.db;
+    let now = app.clock.now() + DAY_MS; // ahead of the clock, so the startup job leaves these rows
+    let mut kept = Vec::new();
+    // (expires_at, used_at, revoked_at): the first two are past their expiry.
+    for (expires_at, used_at, revoked_at) in [
+        (now, None, None),
+        (now - 1, Some(1), None),
+        (now + 1, Some(1), None),
+        (now + 1, None, Some(1)),
+    ] {
+        let id = Uuid::now_v7();
+        sqlx::query(
+            "INSERT INTO invites (id, token_hash, role, created_at, expires_at, used_at, revoked_at)
+             VALUES (?, randomblob(32), 'admin', 0, ?, ?, ?)",
+        )
+        .bind(id)
+        .bind(expires_at)
+        .bind(used_at)
+        .bind(revoked_at)
+        .execute(db)
+        .await
+        .unwrap();
+        if expires_at > now {
+            kept.push(id);
+        }
+    }
+
+    assert_eq!(stats::prune_expired(db, now).await.unwrap(), 2);
+    kept.sort();
+    assert_eq!(ids(db, "SELECT id FROM invites ORDER BY id").await, kept);
+    app.stop().await;
+}
+
+#[tokio::test]
+async fn prune_expired_deletes_expired_recovery_links() {
+    let app = TestApp::start().await;
+    let db = &app.state.db;
+    let now = app.clock.now() + DAY_MS; // ahead of the clock, so the startup job leaves these rows
+    let user: Uuid = sqlx::query_scalar("SELECT id FROM users")
+        .fetch_one(db)
+        .await
+        .unwrap();
+    let mut kept = None;
+    for (expires_at, used_at) in [(now - 1, None), (now - 1, Some(1)), (now + 1, None)] {
+        let id = Uuid::now_v7();
+        sqlx::query(
+            "INSERT INTO recovery_links (id, token_hash, user_id, created_at, expires_at, used_at)
+             VALUES (?, randomblob(32), ?, 0, ?, ?)",
+        )
+        .bind(id)
+        .bind(user)
+        .bind(expires_at)
+        .bind(used_at)
+        .execute(db)
+        .await
+        .unwrap();
+        if expires_at > now {
+            kept = Some(id);
+        }
+    }
+
+    assert_eq!(stats::prune_expired(db, now).await.unwrap(), 2);
+    assert_eq!(
+        ids(db, "SELECT id FROM recovery_links ORDER BY id").await,
+        [kept.unwrap()]
     );
     app.stop().await;
 }

@@ -20,17 +20,19 @@ pub mod secret;
 pub use error::ApiError;
 pub use principal::{Principal, SESSION_COOKIE, SessionUser, TOKEN_PREFIX, TokenPrincipal};
 
+use std::collections::HashMap;
+
 use apexssl_protocol::{ErrorCode, Page, Role, TokenRole};
 use axum::body::Bytes;
 use axum::extract::{FromRequest, FromRequestParts, Path, Query, Request, State};
 use axum::http::request::Parts;
-use axum::http::{HeaderMap, Method, StatusCode, Uri, header};
+use axum::http::{Method, StatusCode, Uri, header};
 use axum::middleware::Next;
 use axum::response::{IntoResponse, Response};
 use base64::Engine;
 use base64::engine::general_purpose::URL_SAFE_NO_PAD;
+use serde::Serialize;
 use serde::de::DeserializeOwned;
-use uuid::Uuid;
 
 use crate::state::AppState;
 
@@ -82,15 +84,16 @@ where
 
 /// A request body, read but not yet parsed, so that the access check runs first.
 pub struct Body {
-    bytes: Bytes,
-    json: bool,
+    /// The media type without parameters, lowercased.
+    pub media_type: Option<String>,
+    pub bytes: Bytes,
 }
 
 impl Body {
     /// Parses the body as JSON: 400 `bad_request` for a wrong content type or malformed JSON,
     /// 422 `validation` for JSON of the wrong shape, unknown fields included.
     pub fn json<T: DeserializeOwned>(&self) -> Result<T, ApiError> {
-        if !self.json {
+        if self.media_type.as_deref() != Some("application/json") {
             return Err(ApiError::bad_request("send the body as application/json"));
         }
         serde_json::from_slice(&self.bytes).map_err(|error| match error.classify() {
@@ -106,7 +109,12 @@ impl<S: Send + Sync> FromRequest<S> for Body {
     type Rejection = ApiError;
 
     async fn from_request(request: Request, state: &S) -> Result<Self, ApiError> {
-        let json = is_json(request.headers());
+        let media_type = request
+            .headers()
+            .get(header::CONTENT_TYPE)
+            .and_then(|value| value.to_str().ok())
+            .and_then(|value| value.split(';').next())
+            .map(|value| value.trim().to_ascii_lowercase());
         let bytes = Bytes::from_request(request, state)
             .await
             .map_err(|rejection| {
@@ -116,16 +124,8 @@ impl<S: Send + Sync> FromRequest<S> for Body {
                     ApiError::bad_request("the body could not be read")
                 }
             })?;
-        Ok(Self { bytes, json })
+        Ok(Self { media_type, bytes })
     }
-}
-
-fn is_json(headers: &HeaderMap) -> bool {
-    headers
-        .get(header::CONTENT_TYPE)
-        .and_then(|value| value.to_str().ok())
-        .and_then(|value| value.split(';').next())
-        .is_some_and(|mime| mime.trim().eq_ignore_ascii_case("application/json"))
 }
 
 /// Parses the query string after the access check: 400 `bad_request` on any problem.
@@ -135,32 +135,55 @@ pub fn query<T: DeserializeOwned>(uri: &Uri) -> Result<T, ApiError> {
         .map_err(|error| ApiError::bad_request(error.body_text()))
 }
 
-/// `limit` and `cursor` of a paged list, ordered by id.
-pub struct Paging {
+/// `limit` and `cursor` of a paged list. Each list sorts by a key that ends in the row id, so no
+/// two rows share a key, and a page starts after the key of the last row of the page before.
+/// The cursor is the sort's name and that key as JSON in base64url, for example
+/// `["rules.hits",[-40,0,"/a","0193..."]]`, so a cursor of another list or sort is refused.
+///
+/// Queries order by the key and seek with a row value, `WHERE (sort, id) > (?, ?)`. Unlike an
+/// offset, the boundary holds while other rows are added, removed or change their hits.
+pub struct Paging<K> {
+    sort: &'static str,
     pub limit: u32,
-    /// The id of the last item of the page before.
-    pub after: Option<Uuid>,
+    /// The key of the last row of the page before.
+    pub after: Option<K>,
 }
 
 const DEFAULT_LIMIT: u32 = 100;
 const MAX_LIMIT: u32 = 1_000;
 
-impl Paging {
-    pub fn new(limit: Option<u32>, cursor: Option<&str>) -> Result<Self, ApiError> {
+impl<K: Serialize + DeserializeOwned> Paging<K> {
+    /// 400 `bad_request` for a limit outside 1 to 1000 and for a cursor that is malformed or
+    /// was made for another `sort`.
+    pub fn new(
+        sort: &'static str,
+        limit: Option<u32>,
+        cursor: Option<&str>,
+    ) -> Result<Self, ApiError> {
         let limit = limit.unwrap_or(DEFAULT_LIMIT);
         if !(1..=MAX_LIMIT).contains(&limit) {
             return Err(ApiError::bad_request("limit is 1 to 1000"));
         }
         let after = cursor
-            .map(|cursor| {
-                URL_SAFE_NO_PAD
-                    .decode(cursor)
-                    .ok()
-                    .and_then(|bytes| Uuid::from_slice(&bytes).ok())
-                    .ok_or_else(|| ApiError::bad_request("bad cursor"))
+            .map(|cursor| decode(sort, cursor).ok_or_else(|| ApiError::bad_request("bad cursor")))
+            .transpose()?;
+        Ok(Self { sort, limit, after })
+    }
+
+    /// [`new`](Self::new) with `limit` and `cursor` from an untyped query string.
+    pub fn from_query(
+        sort: &'static str,
+        query: &HashMap<String, String>,
+    ) -> Result<Self, ApiError> {
+        let limit = query
+            .get("limit")
+            .map(|limit| {
+                limit
+                    .parse()
+                    .map_err(|_| ApiError::bad_request("limit is 1 to 1000"))
             })
             .transpose()?;
-        Ok(Self { limit, after })
+        Self::new(sort, limit, query.get("cursor").map(String::as_str))
     }
 
     /// Rows to fetch: one more than the page, to know whether another page follows.
@@ -168,21 +191,29 @@ impl Paging {
         i64::from(self.limit) + 1
     }
 
-    /// The page of `rows`, fetched with [`fetch`](Self::fetch) in id order.
-    pub fn page<T>(&self, mut rows: Vec<T>, id: impl Fn(&T) -> Uuid) -> Page<T> {
+    /// The page of `rows`, fetched with [`fetch`](Self::fetch) in key order.
+    pub fn page<T>(&self, mut rows: Vec<T>, key: impl Fn(&T) -> K) -> Page<T> {
         let more = rows.len() > self.limit as usize;
         rows.truncate(self.limit as usize);
         let next_cursor = more
-            .then(|| {
-                rows.last()
-                    .map(|last| URL_SAFE_NO_PAD.encode(id(last).as_bytes()))
-            })
+            .then(|| rows.last().map(|last| encode(self.sort, &key(last))))
             .flatten();
         Page {
             items: rows,
             next_cursor,
         }
     }
+}
+
+fn encode(sort: &str, key: &impl Serialize) -> String {
+    let json = serde_json::to_vec(&(sort, key)).expect("a key of plain values serializes");
+    URL_SAFE_NO_PAD.encode(json)
+}
+
+fn decode<K: DeserializeOwned>(sort: &str, cursor: &str) -> Option<K> {
+    let json = URL_SAFE_NO_PAD.decode(cursor).ok()?;
+    let (named, key): (String, K) = serde_json::from_slice(&json).ok()?;
+    (named == sort).then_some(key)
 }
 
 /// A list that is not paged.
