@@ -15,6 +15,7 @@ import type {
   SettingsUpdate,
   TestResult,
   Transfer,
+  UnmatchedPath,
 } from '@/generated'
 
 import { api } from './index'
@@ -54,6 +55,7 @@ export const domains = {
   test: (id: string, url: string, signal?: AbortSignal) =>
     api.request<TestResult>('POST', `/domains/${id}/test`, { body: { url }, signal }),
 
+  unmatched: (id: string) => api.request<Page<UnmatchedPath>>('GET', `/domains/${id}/unmatched`),
   transfers: (projectId: string) => api.request<Page<Transfer>>('GET', `/projects/${projectId}/transfers`),
   checkTransfer: (projectId: string, id: string) =>
     api.request<DomainOrTransfer>('POST', `/projects/${projectId}/transfers/${id}/check`),
