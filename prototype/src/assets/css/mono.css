@@ -1,0 +1,61 @@
+/* Round 2 look: V1Per's tokens pushed toward a near-monochrome, high-contrast feel. Scoped to
+   `data-look="mono"` on <html>, which round 2 routes set, so round 1 routes render as rated.
+
+   What changes against `tokens.css`:
+   - the gray ramp loses its blue tint (chroma 0) and the dark end drops about 1.5 points of L
+   - light: white frame and cards on a gray-25 canvas, a lighter hairline (gray-125)
+   - dark: the canvas joins the frame tone, cards lift one rung, hairlines get stronger (gray-825)
+   - chart series draw in ink, not accent: the accent is left for the primary action
+   - the scrim is lighter, and no longer blurs (see `overlay.ts`)
+   The accent presets are unchanged. */
+
+:root[data-look='mono'] {
+  --color-gray-25: oklch(98.5% 0 0);
+  --color-gray-50: oklch(97% 0 0);
+  --color-gray-75: oklch(95.5% 0 0);
+  --color-gray-100: oklch(94% 0 0);
+  --color-gray-125: oklch(92.5% 0 0);
+  --color-gray-150: oklch(91% 0 0);
+  --color-gray-175: oklch(89.5% 0 0);
+  --color-gray-200: oklch(87.5% 0 0);
+  --color-gray-250: oklch(81% 0 0);
+  --color-gray-300: oklch(74% 0 0);
+  --color-gray-400: oklch(65% 0 0);
+  --color-gray-500: oklch(56% 0 0);
+  --color-gray-600: oklch(50% 0 0);
+  --color-gray-700: oklch(37% 0 0);
+  --color-gray-750: oklch(32% 0 0);
+  --color-gray-800: oklch(29% 0 0);
+  --color-gray-825: oklch(26.5% 0 0);
+  --color-gray-850: oklch(24% 0 0);
+  --color-gray-875: oklch(21.5% 0 0);
+  --color-gray-900: oklch(19% 0 0);
+  --color-gray-925: oklch(16.5% 0 0);
+  --color-gray-950: oklch(14% 0 0);
+
+  --sidebar: var(--color-white);
+  --surface: var(--color-gray-25);
+  --card: var(--color-white);
+  --border: var(--color-gray-125);
+  --hairline: var(--color-gray-125);
+  --fill: var(--color-gray-75);
+  --fill-strong: var(--color-gray-125);
+  --input-border: var(--color-gray-150);
+  --overlay: oklch(0% 0 0 / 0.14);
+  --series-primary: var(--primary);
+}
+
+:root[data-look='mono'].dark {
+  --sidebar: var(--color-gray-950);
+  --surface: var(--color-gray-950);
+  --card: var(--color-gray-925);
+  --popover: var(--color-gray-900);
+  --border: var(--color-gray-825);
+  --hairline: var(--color-gray-825);
+  --popover-border: var(--color-gray-800);
+  --fill: var(--color-gray-900);
+  --fill-strong: var(--color-gray-850);
+  --input: var(--color-gray-925);
+  --input-border: var(--color-gray-800);
+  --overlay: oklch(0% 0 0 / 0.5);
+}

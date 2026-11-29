@@ -1,0 +1,41 @@
+/* The prototype's stylesheet: Tailwind over V1Per's tokens (`tokens.css`, copied unchanged). */
+
+@import 'tailwindcss';
+@import 'tw-animate-css';
+@import './tokens.css';
+@import './mono.css';
+@import './bold.css';
+
+/* ApexSSL reads at 15px: body, table text, hints and values share `text-sm`, labels use `text-xs`. */
+@theme {
+  --text-sm: 15px;
+  --text-sm--line-height: 22px;
+  --text-xs: 13px;
+  --text-xs--line-height: 18px;
+  --font-mono: 'Apex Mono', ui-monospace, monospace;
+}
+
+/* Monospace only for real paths, URLs and DNS values. The system mono runs wide, so it is scaled
+   to sit beside 15px text without a size class on every use. */
+@font-face {
+  font-family: 'Apex Mono';
+  src: local('SFMono-Regular'), local('SF Mono'), local('Menlo-Regular'), local('Menlo');
+  size-adjust: 88%;
+}
+
+/* Desktop feel: chrome does not highlight; fields, code and monospace data stay selectable. */
+@layer base {
+  body {
+    @apply select-none;
+  }
+
+  input,
+  textarea,
+  [contenteditable],
+  code,
+  pre,
+  dd,
+  .font-mono {
+    @apply select-text;
+  }
+}
