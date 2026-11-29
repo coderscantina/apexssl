@@ -1,0 +1,9 @@
+/target/
+node_modules/
+dist/
+.demo/
+.claude/worktrees/
+.sources/
+*.sqlite
+*.sqlite-*
+.DS_Store

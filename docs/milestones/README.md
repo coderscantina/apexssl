@@ -1,0 +1,24 @@
+# Implementation milestones
+
+No milestone has started. Mark a milestone complete only after its acceptance criteria pass and an evidence report is linked here. The [technical briefing](../technical-briefing.md) owns product scope. The [workflow](../development-workflow.md) defines ownership and handoffs.
+
+## Sequence and gates
+
+| ID | Milestone | Dependencies | Owner | Status |
+| --- | --- | --- | --- | --- |
+| 01 | [Contracts and fixtures](01-contracts-and-fixtures.md) | None | Integration | Pending |
+| 02 | [Redirect engine and Caddy](02-redirect-engine-and-caddy.md) | 01 | Engine | Pending |
+| 03 | [Identity, projects and access](03-identity-projects-and-access.md) | 01 | Identity | Pending |
+| 04 | [Admin UI](04-admin-ui.md) | 01; integration needs 02 and 03 | Frontend | Pending |
+| 05 | [Release and ops02 cutover](05-release-and-ops02-cutover.md) | 02, 03, 04 | Integration | Pending |
+
+02 and 03 run in parallel once 01 lands. 04 starts with the design review and the app shell on generated types right after 01, and wires each screen as its API from 02 or 03 lands. 05 is the integrated release gate.
+
+## Open decisions
+
+Waiting for Mike. None right now.
+
+
+## Known gaps
+
+Found by agents and waiting for a task. Remove a line when it's fixed.

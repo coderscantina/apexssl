@@ -1,0 +1,26 @@
+{
+  "checkout_dir": ".sources",
+  "sources": [
+    {
+      "name": "holocron",
+      "repository": "https://github.com/coderscantina/holocron",
+      "revision": "b606ff381c119728e55f51c01baa500949b1cbb2",
+      "license": "MIT",
+      "contributes": "Workspace layout, sessions and invites, generated ts-rs and OpenAPI contracts with drift check, release.sh, CI, docs workflow"
+    },
+    {
+      "name": "v1per",
+      "repository": "https://github.com/coderscantina/v1per",
+      "revision": "fc5aadc46dd807476046ab8f400f3f1477bf0df4",
+      "license": "AGPL-3.0",
+      "contributes": "Design rules (docs/design.md) as a reference only. AGPL: copy no code from it; the same primitives come from holocron"
+    },
+    {
+      "name": "caddy",
+      "repository": "https://github.com/caddyserver/caddy",
+      "revision": "to be pinned in milestone 01",
+      "license": "Apache-2.0",
+      "contributes": "TLS termination, on-demand certificates with the ask hook, admin API for certificate state"
+    }
+  ]
+}
