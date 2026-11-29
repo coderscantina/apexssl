@@ -52,10 +52,11 @@ fn typescript_in(dir: &Path) -> io::Result<BTreeMap<String, String>> {
     let config = ts_rs::Config::new()
         .with_out_dir(dir)
         .with_large_int("number");
-    for route in routes::ALL {
-        for info in route.request.iter().chain([&route.response]) {
-            (info.export)(&config).map_err(io::Error::other)?;
-        }
+    let route_types = routes::ALL
+        .iter()
+        .flat_map(|route| route.request.iter().chain(&route.response));
+    for info in route_types.chain(routes::SHARED) {
+        (info.export)(&config).map_err(io::Error::other)?;
     }
     let mut files = read_ts_files(dir)?;
 
@@ -94,15 +95,21 @@ fn openapi(routes: &[Route]) -> String {
             let schema = (request.schema)(&mut generator);
             operation["requestBody"] = json!({ "required": true, "content": { "application/json": { "schema": schema } } });
         }
-        let schema = (route.response.schema)(&mut generator);
-        operation["responses"] = json!({
-            "200": { "description": "Success", "content": { "application/json": { "schema": schema } } },
-        });
+        let mut success = json!({ "description": "Success" });
+        if let Some(response) = route.response {
+            let schema = (response.schema)(&mut generator);
+            success["content"] = json!({ "application/json": { "schema": schema } });
+        }
+        operation["responses"] = json!({ route.status.to_string(): success });
 
         let item = paths
             .entry(route.path)
             .or_insert_with(|| Value::Object(Map::new()));
         item[route.method.openapi_key()] = operation;
+    }
+
+    for info in routes::SHARED {
+        (info.schema)(&mut generator);
     }
 
     let document = json!({
