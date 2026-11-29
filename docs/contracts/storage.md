@@ -22,8 +22,9 @@ The engine role integrates the migrations ([workflow](../development-workflow.md
 | `0001` | Engine | Reserved for the workspace scaffold's baseline. No table of this contract |
 | `0002_identity.sql` | Identity | `users`, `projects`, `passkeys`, `sessions`, `memberships`, `invites`, `recovery_links`, `webauthn_challenges`, `api_tokens`, `audit_log` |
 | `0003_redirects.sql` | Engine | `instance_settings`, `domains`, `domain_checks`, `domain_transfers`, `rules`, `rule_hits`, `domain_hits`, `unmatched_paths` |
+| `0004_issuance_error.sql` | Engine | Adds the last issuance error to `domain_checks` |
 
-`0003` references `projects` and `users` of `0002`, so it runs second. Both create tables only and need no data step.
+`0003` references `projects` and `users` of `0002`, so it runs second. Both create tables only and need no data step. `0004` adds nullable columns and a trigger, so it runs on live data.
 
 ## 0002_identity.sql
 
@@ -308,6 +309,30 @@ CREATE INDEX domain_transfers_due ON domain_transfers (next_check_at);
 - The certificate columns are filled by the handshake check of the [Caddy integration](domain-lifecycle.md#certificate-state). `cert_not_after` is the earlier expiry of the apex and `www` certificates.
 - A transfer token is stored in plain text, because its holder publishes it in DNS.
 - A finished or cancelled transfer deletes its row. An admin's move deletes every transfer of the domain.
+
+## 0004_issuance_error.sql
+
+The last error Caddy logged for a domain ([0009](../decisions/0009-caddy-certificate-errors.md), [failure reason](domain-lifecycle.md#failure-reason)).
+
+```sql
+ALTER TABLE domain_checks ADD COLUMN issuance_reason TEXT
+    CHECK (issuance_reason IN ('caa', 'rate_limited', 'challenge_failed', 'unauthorized', 'other'));
+ALTER TABLE domain_checks ADD COLUMN issuance_message TEXT;
+ALTER TABLE domain_checks ADD COLUMN issuance_failed_at INTEGER;
+
+CREATE TRIGGER domains_active_clears_issuance_error
+AFTER UPDATE OF state ON domains
+WHEN NEW.state = 'active' AND OLD.state <> 'active'
+BEGIN
+    UPDATE domain_checks
+    SET issuance_reason = NULL, issuance_message = NULL, issuance_failed_at = NULL
+    WHERE domain_id = NEW.id;
+END;
+```
+
+- The columns live in `domain_checks` with the other check state, so a log entry never touches the rows the redirect snapshot is built from.
+- The three columns are set together by the Caddy log listener and cleared together. `issuance_message` is Caddy's `error` field, cut to 2000 characters. `issuance_failed_at` is when the entry arrived.
+- The trigger clears them when the domain turns `active`, whichever code path changes the state.
 
 ### Rules
 

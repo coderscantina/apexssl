@@ -7,8 +7,8 @@
 #   scripts/e2e.sh [--keep] [playwright args...]    e.g. scripts/e2e.sh e2e/identity.spec.ts
 #
 # --keep leaves the temporary directory (data, logs) in place.
-# APEXSSL_E2E_PORT sets the admin port the browser opens (default 8095). The redirect and internal
-# listeners take the next two ports. APEXSSL_E2E_SHOTS=<dir> saves screenshots of every screen the
+# APEXSSL_E2E_PORT sets the admin port the browser opens (default 8095). The redirect, internal and
+# Caddy log listeners take the next three ports. APEXSSL_E2E_SHOTS=<dir> saves screenshots of every screen the
 # journeys look at. Set CARGO_TARGET_DIR to build elsewhere.
 #
 # The server serves the built UI from APEXSSL_WEB_DIR next to the API, as in production.
@@ -46,6 +46,7 @@ export APEXSSL_ALLOW_HTTP_LOCALHOST=true
 export APEXSSL_ADMIN_ADDR="127.0.0.1:$port"
 export APEXSSL_REDIRECT_ADDR="127.0.0.1:$((port + 1))"
 export APEXSSL_INTERNAL_ADDR="127.0.0.1:$((port + 2))"
+export APEXSSL_CADDY_LOG_ADDR="127.0.0.1:$((port + 3))"
 export APEXSSL_WEB_DIR="$root/apps/web/dist"
 mkdir -p "$APEXSSL_DATA_DIR"
 

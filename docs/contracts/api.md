@@ -295,6 +295,13 @@ type Domain = Omit<DomainSummary, 'hits_today' | 'hits_30d'> & {
     not_after: number | null
     issuer: string | null
     error: 'handshake_failed' | 'handshake_timeout' | 'name_mismatch' | 'expired' | null
+    /** The last error Caddy logged while it tried to get a certificate, see the lifecycle contract's failure reason. Cleared when the domain turns active. */
+    issuance_error: {
+      reason: 'caa' | 'rate_limited' | 'challenge_failed' | 'unauthorized' | 'other'
+      /** Caddy's message as it logged it. */
+      message: string
+      failed_at: number
+    } | null
   }
   /** true while another project claims this domain. */
   transfer_pending: boolean

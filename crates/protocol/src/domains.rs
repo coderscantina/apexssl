@@ -106,6 +106,61 @@ pub struct DomainCertificate {
     pub not_after: Option<i64>,
     pub issuer: Option<String>,
     pub error: Option<CertError>,
+    /// The last error Caddy logged while it tried to get a certificate. Cleared when the
+    /// domain turns `active`.
+    pub issuance_error: Option<IssuanceError>,
+}
+
+/// One failed attempt of Caddy to get a certificate, read from its `tls.obtain` or `tls.renew`
+/// log.
+#[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize, TS, JsonSchema)]
+pub struct IssuanceError {
+    pub reason: IssuanceReason,
+    /// Caddy's message as it logged it.
+    pub message: String,
+    pub failed_at: i64,
+}
+
+/// Why the certificate authority refused, from the ACME problem type in Caddy's message.
+#[derive(Debug, Clone, Copy, PartialEq, Eq, Serialize, Deserialize, TS, JsonSchema)]
+#[serde(rename_all = "snake_case")]
+pub enum IssuanceReason {
+    /// A CAA record forbids the certificate authority to issue (`caa`).
+    Caa,
+    /// The certificate authority's rate limit was hit (`rateLimited`).
+    RateLimited,
+    /// The certificate authority could not look up or reach the domain (`dns`, `connection`,
+    /// `tls`, `incorrectResponse`).
+    ChallengeFailed,
+    /// The challenge reached a server that did not answer it (`unauthorized`).
+    Unauthorized,
+    /// Any other problem, or a message without one.
+    Other,
+}
+
+impl IssuanceReason {
+    /// The value in the `issuance_reason` column and on the wire.
+    pub fn as_str(self) -> &'static str {
+        match self {
+            Self::Caa => "caa",
+            Self::RateLimited => "rate_limited",
+            Self::ChallengeFailed => "challenge_failed",
+            Self::Unauthorized => "unauthorized",
+            Self::Other => "other",
+        }
+    }
+
+    pub fn from_name(name: &str) -> Option<Self> {
+        [
+            Self::Caa,
+            Self::RateLimited,
+            Self::ChallengeFailed,
+            Self::Unauthorized,
+            Self::Other,
+        ]
+        .into_iter()
+        .find(|reason| reason.as_str() == name)
+    }
 }
 
 /// What the certificate check found when it failed.

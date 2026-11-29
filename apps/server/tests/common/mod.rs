@@ -56,6 +56,7 @@ pub fn config(data_dir: &Path) -> Config {
         admin_addr: any_port,
         redirect_addr: any_port,
         internal_addr: any_port,
+        caddy_log_addr: any_port,
         caddy_tls_addr: any_port,
         dns_resolvers: vec!["1.1.1.1".parse().unwrap(), "8.8.8.8".parse().unwrap()],
         invite_ttl_days: 7,
@@ -480,6 +481,8 @@ pub struct TestApp {
     pub admin: SocketAddr,
     pub redirect: SocketAddr,
     pub internal: SocketAddr,
+    /// Where Caddy's log entries go.
+    pub caddy_log: SocketAddr,
     pub state: AppState,
     pub dns: Arc<FakeDns>,
     pub certs: Arc<FakeCerts>,
@@ -558,6 +561,7 @@ impl TestApp {
         let admin = server.admin_addr().unwrap();
         let redirect = server.redirect_addr().unwrap();
         let internal = server.internal_addr().unwrap();
+        let caddy_log = server.caddy_log_addr().unwrap();
         let state = server.state();
         let running = tokio::spawn(server.run(async {
             let _ = stopped.await;
@@ -566,6 +570,7 @@ impl TestApp {
             admin,
             redirect,
             internal,
+            caddy_log,
             state,
             dns,
             certs,
