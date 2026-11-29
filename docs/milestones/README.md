@@ -1,6 +1,6 @@
 # Implementation milestones
 
-Milestone 01 is nearly complete; the workspace scaffolds of 02 and 04 are merged. Mark a milestone complete only after its acceptance criteria pass and an evidence report is linked here. The [technical briefing](../technical-briefing.md) owns product scope. The [workflow](../development-workflow.md) defines ownership and handoffs.
+Mark a milestone complete only after its acceptance criteria pass and an evidence report is linked here. The [technical briefing](../technical-briefing.md) owns product scope. The [workflow](../development-workflow.md) defines ownership and handoffs.
 
 ## Sequence and gates
 
@@ -10,7 +10,7 @@ Milestone 01 is nearly complete; the workspace scaffolds of 02 and 04 are merged
 | 02 | [Redirect engine and Caddy](02-redirect-engine-and-caddy.md) | 01 | Engine | Complete: [evidence](../evidence/m02-redirect-engine-and-caddy.md) |
 | 03 | [Identity, projects and access](03-identity-projects-and-access.md) | 01 | Identity | Complete: [evidence](../evidence/m03-identity-projects-and-access.md) |
 | 04 | [Admin UI](04-admin-ui.md) | 01; integration needs 02 and 03 | Frontend | Complete: [evidence](../evidence/m04-admin-ui.md) |
-| 05 | [Release and ops02 cutover](05-release-and-ops02-cutover.md) | 02, 03, 04 | Integration | In progress: packaging, CI, release script, community files and guide merged; push, first release, fresh-host test and ops02 cutover wait for Mike |
+| 05 | [Release and ops02 cutover](05-release-and-ops02-cutover.md) | 02, 03, 04 | Integration | In progress: public repo, releases 26.11.29.2 and .3, fresh-host test passed ([evidence](../evidence/m05-release-and-ops02-cutover.md)); ops02 cutover and its targets next |
 
 02 and 03 run in parallel once 01 lands. 04 starts with the design review and the app shell on generated types right after 01, and wires each screen as its API from 02 or 03 lands. 05 is the integrated release gate.
 
@@ -26,3 +26,4 @@ Found by agents and waiting for a task. Remove a line when it's fixed.
 - A counter flush that fails on a database error drops those seconds of counts with an error log, the same loss 0006 accepts for a crash.
 - Two domain tests (`wrong_records_misconfigure_and_disagreeing_resolvers_change_nothing`, `a_failed_handshake_turns_the_domain_cert_failed_and_a_stopped_caddy_changes_nothing`) depend on timing: they fail when the fake resolver yields once.
 - The admin's users and projects pages load one page of 1,000 and ignore `next_cursor`, so they stop at 1,000 rows.
+- `apexssl --version` and `/health` print `26.11.29-2` for release 26.11.29.2 (Cargo's spelling of a same-day release).

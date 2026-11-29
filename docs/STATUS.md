@@ -4,33 +4,26 @@ Updated 2026-11-29. Read by agents at the start of a thread; rewrite it before h
 
 ## Branches
 
-- `main`: the kickoff docs and the design prototype.
-- `integration/first-release`: milestones 01, 02 and 03 complete, 04 built and its round 4 settled, 05 packaging merged. 71 Rust tests (Caddy and ops02 replay included), 44 web tests, both Playwright journeys and all 450 access fixture rows pass. Waiting for Mike's go to merge into `main`.
+- `main` on GitHub (`coderscantina/apexssl`, public): milestones 01 to 04 complete, 05 in progress. Latest release `v26.11.29.3-ea4edcd`. 85 Rust tests, 46 web tests and both Playwright journeys pass, CI green.
+- `integration/first-release`: same as `main` (local only, can be deleted).
 - No task branches, no worktrees.
 
 ## Uncommitted work
 
-On `integration/first-release`, checked and waiting for Mike's go to commit:
-
-- Round 4 applied: losing variants and `apps/web/src/lib/reviewVariant.ts` deleted, winners renamed (`StatsOverview`, `InstanceLog`, `ProjectPicker`, `SearchDialog`, `MoveSheet`), their strings and the move sheet's member lookups removed. Search ranking moved to `apps/web/src/lib/search.ts`.
-- Tests for `useAuditText`, `byDay`, `lastDays` and search ranking.
-- The journeys look at Stats, search, picker, move and instance activity, and the identity journey checks 1024 and 768 px too.
-- The zero form of the Stats heading reads "Links with no rule".
-- Round 4 rules in `docs/design.md`, evidence in `docs/evidence/m04-admin-ui.md` with new screenshots, `prototype/` deleted.
+None.
 
 ## Running
 
-None.
+None. The fresh-host test VM on Scaleway is deleted, b10cks.dev is back on Namecheap parking.
 
 ## Waiting on Mike
 
-- Commit the work above, then merge `integration/first-release` into `main`. Recommendation: yes to both.
-- Close milestone 04 without an owner invite or a domain reaching "Working" in the browser journeys (see the [milestone index](milestones/README.md#open-decisions)). Recommendation: close it.
-- Milestone 05 steps that leave this machine: create `coderscantina/apexssl` and push, run `./release.sh` for the first release, a throwaway VM for the fresh-host test, and the ops02 cutover (barkeep rules, a yes for each write).
-- Open decisions in the [milestone index](milestones/README.md): user email, certificate failure reason.
+- Make the ghcr.io package public (github.com/orgs/coderscantina/packages/container/apexssl/settings, Change visibility). Until then the compose install fails for anyone else.
+- Keyset paging: a rule whose hits rise past the page boundary between two requests is not shown in that walk (no row repeats, unchanged rows are never skipped). Recommendation: accept, the API contract says so.
+- The ops02 cutover evening (decision 0008, a yes for each write on ops02).
+- Two open dependabot PRs (actions group, web group).
 
 ## Next
 
-1. Once Mike answers, mark 04 complete in the milestone index.
-2. Known gaps in the milestone index (expired session and link cleanup, one cursor style, sequential DNS rechecks).
-3. Milestone 05 items 5 to 7 with Mike ([05](milestones/05-release-and-ops02-cutover.md)).
+1. ops02 cutover per [0008](decisions/0008-ops02-cutover.md): write `docs/operations/ops02-cutover.md`, rehearse the rollback, run `fixtures/ops02/expectations.csv` against the live host, then measure the targets (milestone 05 items 6 and 7).
+2. Known gaps in the [milestone index](milestones/README.md).
