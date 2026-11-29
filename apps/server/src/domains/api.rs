@@ -107,12 +107,8 @@ async fn create(
     let input: DomainCreate = body.json()?;
     let name =
         name::clean(&input.name).ok_or_else(|| ApiError::validation("name", "not a hostname"))?;
-    let admin_host = name::origin_host(&state.config.public_url);
-    if admin_host.is_some_and(|host| host == name || host.strip_prefix("www.") == Some(&name)) {
-        return Err(ApiError::validation(
-            "name",
-            "the admin host cannot redirect",
-        ));
+    if is_admin_host(&state.config.public_url, &name) {
+        return Err(ApiError::validation("name", ADMIN_HOST_REFUSED));
     }
 
     let mut tx = store::begin_write(&state.db).await?;
@@ -290,6 +286,14 @@ pub(crate) async fn www_conflict(
     .bind(except)
     .fetch_one(conn)
     .await
+}
+
+pub(crate) const ADMIN_HOST_REFUSED: &str = "the admin host cannot redirect";
+
+/// Whether `name` is the host of `public_url` or the name whose `www` it is.
+pub(crate) fn is_admin_host(public_url: &str, name: &str) -> bool {
+    name::origin_host(public_url)
+        .is_some_and(|host| host == name || host.strip_prefix("www.") == Some(name))
 }
 
 pub(crate) fn conflict_error() -> ApiError {

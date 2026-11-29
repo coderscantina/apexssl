@@ -2,10 +2,11 @@
 
 use std::collections::HashMap;
 
-use regex::{Captures, Regex, RegexSet};
+use regex_automata::util::captures::Captures;
 use uuid::Uuid;
 
 use crate::path::{GroupRef, exact_key, fold, next_capture, prefix_key, push_encoded};
+use crate::pattern::{Pattern, Set};
 use crate::{BuildError, DomainRecord, Matched, RuleKind};
 
 pub(crate) struct Domain {
@@ -31,7 +32,7 @@ struct PrefixAnswer {
 }
 
 struct RegexRules {
-    set: RegexSet,
+    set: Set,
     /// In `position` order, index for index with the set's patterns.
     rules: Vec<RegexRule>,
 }
@@ -40,7 +41,7 @@ struct RegexRule {
     id: Uuid,
     status: u16,
     keep_query: bool,
-    regex: Regex,
+    pattern: Pattern,
     target: Vec<Part>,
 }
 
@@ -69,7 +70,7 @@ struct DefaultAnswer {
 enum Hit<'d, 'p> {
     Exact(&'d Answer),
     Prefix(&'d PrefixAnswer, &'p str),
-    Regex(&'d RegexRule, Captures<'p>),
+    Regex(&'d RegexRule, Captures),
     Default,
 }
 
@@ -126,22 +127,18 @@ impl Domain {
                 domain: record.id,
                 error,
             };
-            let patterns: Vec<String> = regex
-                .iter()
-                .map(|r| format!(r"\A(?:{})\z", r.source))
-                .collect();
-            let set = RegexSet::new(&patterns).map_err(compile_error)?;
+            let set =
+                Set::compile(regex.iter().map(|r| r.source.as_str())).map_err(compile_error)?;
             let rules = regex
                 .iter()
-                .zip(&patterns)
-                .map(|(rule, pattern)| {
-                    let regex = Regex::new(pattern).map_err(compile_error)?;
+                .map(|rule| {
+                    let pattern = Pattern::compile(&rule.source).map_err(compile_error)?;
                     Ok(RegexRule {
                         id: rule.id,
                         status: rule.status,
                         keep_query: rule.keep_query,
-                        target: parse_target(&rule.target, &regex),
-                        regex,
+                        target: parse_target(&rule.target, &pattern),
+                        pattern,
                     })
                 })
                 .collect::<Result<_, _>>()?;
@@ -212,8 +209,8 @@ impl Domain {
                     match part {
                         Part::Text(text) => location.push_str(text),
                         Part::Group(i) => {
-                            if let Some(group) = captures.get(*i) {
-                                push_encoded(&mut location, group.as_str());
+                            if let Some(span) = captures.get_group(*i) {
+                                push_encoded(&mut location, &path[span]);
                             }
                         }
                     }
@@ -259,8 +256,8 @@ impl Domain {
         }
         if let Some(regex) = &self.regex {
             for i in regex.set.matches(path).iter() {
-                let rule = &regex.rules[i];
-                if let Some(captures) = rule.regex.captures(path) {
+                let rule = &regex.rules[i.as_usize()];
+                if let Some(captures) = rule.pattern.captures(path) {
                     return Hit::Regex(rule, captures);
                 }
             }
@@ -290,7 +287,7 @@ impl Domain {
 
 /// Splits a regex target into text and groups. A name that is no group of the
 /// pattern is left out, so it inserts nothing, like a group that did not match.
-fn parse_target(target: &str, regex: &Regex) -> Vec<Part> {
+fn parse_target(target: &str, pattern: &Pattern) -> Vec<Part> {
     let mut parts = Vec::new();
     let mut rest = target;
     while let Some((start, end, group)) = next_capture(rest) {
@@ -299,7 +296,7 @@ fn parse_target(target: &str, regex: &Regex) -> Vec<Part> {
         }
         let index = match group {
             GroupRef::Index(i) => Some(i),
-            GroupRef::Name(name) => regex.capture_names().position(|n| n == Some(name)),
+            GroupRef::Name(name) => pattern.group(name),
         };
         parts.extend(index.map(Part::Group));
         rest = &rest[end..];

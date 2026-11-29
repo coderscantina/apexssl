@@ -177,6 +177,7 @@ async fn ops02_answers_every_expectation_through_caddy_after_the_import() {
         .args(["--project", &project.to_string(), "--data-dir"])
         .arg(&data_dir)
         .env("APEXSSL_LOG", "warn")
+        .env("APEXSSL_PUBLIC_URL", common::PUBLIC_URL)
         .output()
         .unwrap();
     let printed = String::from_utf8_lossy(&import.stdout);

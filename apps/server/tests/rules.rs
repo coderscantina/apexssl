@@ -227,6 +227,30 @@ async fn lists_rules_by_kind_then_source_with_filters_and_pages() {
     app.stop().await;
 }
 
+#[tokio::test]
+async fn a_replace_that_changes_nothing_writes_no_audit_entry() {
+    let app = TestApp::start().await;
+    let domain = app.add_domain("example.com").await;
+    let path = format!("/api/v1/domains/{domain}/rules");
+    let set = json!({ "rules": [{ "kind": "regex", "source": "/p/(\\d+)", "target": "https://t.example/$1" }] });
+    let replaces = async || -> i64 {
+        sqlx::query_scalar("SELECT count(*) FROM audit_log WHERE action = 'rule.replace'")
+            .fetch_one(&app.state.db)
+            .await
+            .unwrap()
+    };
+
+    let first = app.api("PUT", &path, Some(set.clone())).await.json();
+    assert_eq!(first["added"], 1);
+    let again = app.api("PUT", &path, Some(set)).await.json();
+    assert_eq!(
+        (again["unchanged"].clone(), again["added"].clone()),
+        (json!(1), json!(0))
+    );
+    assert_eq!(replaces().await, 1);
+    app.stop().await;
+}
+
 const CSV: &str = "type,source,target,status,keep_path,keep_query,enabled
 default,,https://t.example/home,302,false,true,
 exact,/old,https://t.example/new,,,,

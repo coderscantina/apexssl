@@ -3,18 +3,17 @@
 use std::collections::HashSet;
 use std::fmt;
 
-use regex::Regex;
-
 use crate::domain::Domain;
 use crate::path::{
     Url, clean_target, exact_key, has_query, next_capture, normalize_path, prefix_key,
 };
+use crate::pattern::{self, Pattern, Set};
 use crate::{DomainRecord, RuleKind, RuleRecord};
 
 /// The longest `source`, `target` and `default_target` in bytes.
 pub const MAX_URL_LEN: usize = 2048;
 /// The longest regex `source` in bytes. It bounds the work of compiling a
-/// pattern; the regex crate's own size limit bounds the compiled program.
+/// pattern; a size limit bounds the compiled program.
 pub const MAX_REGEX_LEN: usize = 1024;
 
 #[derive(Debug, Clone, PartialEq, Eq)]
@@ -35,6 +34,9 @@ pub enum ValidationCode {
     /// `default_keep_path` with a query in `default_target`.
     KeepPathWithQuery,
     InvalidRegex,
+    /// The enabled regex rules of the domain compile too large together. Named on the rule,
+    /// in `position` order, that crosses the limit.
+    RegexSetTooLarge,
     TooLong,
     /// Not 301, 302, 307 or 308.
     BadStatus,
@@ -53,6 +55,7 @@ impl ValidationCode {
             ValidationCode::CaptureInHost => "capture_in_host",
             ValidationCode::KeepPathWithQuery => "keep_path_with_query",
             ValidationCode::InvalidRegex => "invalid_regex",
+            ValidationCode::RegexSetTooLarge => "regex_set_too_large",
             ValidationCode::TooLong => "too_long",
             ValidationCode::BadStatus => "bad_status",
             ValidationCode::BadTarget => "bad_target",
@@ -77,6 +80,9 @@ impl fmt::Display for ValidationCode {
             ValidationCode::CaptureInHost => "captures may only appear after the target's host",
             ValidationCode::KeepPathWithQuery => "keep path needs a default target without a query",
             ValidationCode::InvalidRegex => "the pattern does not compile",
+            ValidationCode::RegexSetTooLarge => {
+                "with this rule, the domain's regex rules are too large to compile together"
+            }
             ValidationCode::TooLong => "the value is too long",
             ValidationCode::BadStatus => "the status must be 301, 302, 307 or 308",
             ValidationCode::BadTarget => "the target must be an absolute http or https URL",
@@ -149,6 +155,10 @@ pub fn validate_domain(domain: &DomainRecord) -> Result<(), Vec<ValidationError>
         }
     }
 
+    if let Some((i, code)) = regex_set_error(domain) {
+        fail(format!("rules[{i}].source"), code);
+    }
+
     if errors.is_empty() && default_loops(domain) {
         errors.push(ValidationError {
             field: "default_target".into(),
@@ -183,12 +193,47 @@ fn source_key(rule: &RuleRecord) -> Result<String, ValidationCode> {
             Ok(prefix_key(source))
         }
         RuleKind::Exact | RuleKind::Prefix => Err(ValidationCode::BadSource),
-        // On its own, so a pattern like `a)|(b` cannot escape the engine's anchors.
-        RuleKind::Regex => match Regex::new(source) {
-            Ok(_) => Ok(source.clone()),
-            Err(_) => Err(ValidationCode::InvalidRegex),
-        },
+        RuleKind::Regex if pattern::parses(source) => Ok(source.clone()),
+        RuleKind::Regex => Err(ValidationCode::InvalidRegex),
     }
+}
+
+/// Compiles the enabled regex rules as the engine does and names the first rule that does
+/// not compile, alone or together with the rules before it. Sources that do not parse are
+/// refused on their own.
+fn regex_set_error(domain: &DomainRecord) -> Option<(usize, ValidationCode)> {
+    let mut regex: Vec<(usize, &RuleRecord)> = domain
+        .rules
+        .iter()
+        .enumerate()
+        .filter(|(_, r)| r.enabled && r.kind == RuleKind::Regex)
+        .collect();
+    if regex.iter().any(|(_, r)| !pattern::parses(&r.source)) {
+        return None;
+    }
+    regex.sort_by_key(|(_, r)| r.position);
+    if let Some((i, _)) = regex
+        .iter()
+        .find(|(_, r)| Pattern::compile(&r.source).is_err())
+    {
+        return Some((*i, ValidationCode::InvalidRegex));
+    }
+    let fails = |n: usize| Set::compile(regex[..n].iter().map(|(_, r)| r.source.as_str())).is_err();
+    if regex.is_empty() || !fails(regex.len()) {
+        return None;
+    }
+    // Adding a pattern never makes a set smaller, so the shortest failing run of rules ends
+    // with the one that crosses the limit.
+    let (mut ok, mut failing) = (0, regex.len());
+    while failing - ok > 1 {
+        let mid = ok + (failing - ok) / 2;
+        if fails(mid) {
+            failing = mid;
+        } else {
+            ok = mid;
+        }
+    }
+    Some((regex[failing - 1].0, ValidationCode::RegexSetTooLarge))
 }
 
 fn check_target(target: &str, captures: bool) -> Result<(), ValidationCode> {

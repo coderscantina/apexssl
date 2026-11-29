@@ -1,8 +1,8 @@
 //! The milestone 02 benchmark. It generates 10,000 domains with 1,000,000 rules, measures the
 //! engine (snapshot build, memory, `Snapshot::resolve` on one and on all cores), then runs the
 //! service on that data and on 100,000 rules (startup, memory, HTTP latency at a fixed rate on
-//! the redirect listener), and finds how many regex rules one domain can hold before its
-//! `RegexSet` hits the regex crate's size limit. It prints a report and writes it to
+//! the redirect listener), and finds how many regex rules one domain can hold before their set
+//! hits the engine's size limit. It prints a report and writes it to
 //! `docs/evidence/m02-benchmark.md`.
 //!
 //! Run it in release mode: `cargo run --release -p apexssl-bench`.
@@ -17,7 +17,9 @@ use std::sync::Arc;
 use std::time::{Duration, Instant};
 
 use anyhow::{Context, bail};
-use apexssl_engine::{DomainRecord, Outcome, Request, RuleKind, RuleRecord, Snapshot};
+use apexssl_engine::{
+    DomainRecord, Outcome, Request, RuleKind, RuleRecord, Snapshot, validate_domain,
+};
 use apexssl_server::config::Config;
 use apexssl_server::server::Server;
 use bytes::Bytes;
@@ -393,7 +395,8 @@ fn engine(report: &mut Report) {
     let rss_records = rss_kib(me);
 
     let start = Instant::now();
-    let snapshot = Snapshot::build(&domains).expect("generated records build");
+    let (snapshot, skipped) = Snapshot::build(&domains);
+    assert!(skipped.is_empty(), "generated records build: {skipped:?}");
     let build = start.elapsed();
     let rss_built = rss_kib(me);
     let requests = requests(&domains, ENGINE_REQUESTS, true);
@@ -797,7 +800,7 @@ async fn service_in(
     let loading = started.elapsed();
     let records: Vec<DomainRecord> = stored.into_iter().map(|d| d.record).collect();
     let started = Instant::now();
-    drop(Snapshot::build(&records)?);
+    drop(Snapshot::build(&records));
     let building = started.elapsed();
     drop(records);
     pool.close().await;
@@ -928,10 +931,10 @@ fn regex_limits(report: &mut Report) {
             };
             eprintln!("building one domain with {n} regex rules of {label}");
             let start = Instant::now();
-            let built = Snapshot::build(std::slice::from_ref(&domain));
+            let (snapshot, skipped) = Snapshot::build(std::slice::from_ref(&domain));
             let took = start.elapsed();
-            match built {
-                Ok(snapshot) => {
+            match skipped.first() {
+                None => {
                     let miss = |path: &str| {
                         let mut latencies: Vec<u64> = (0..200)
                             .map(|_| {
@@ -966,10 +969,19 @@ fn regex_limits(report: &mut Report) {
                         break;
                     }
                 }
-                Err(error) => {
+                Some(error) => {
+                    let refused = validate_domain(&domain)
+                        .err()
+                        .and_then(|errors| errors.into_iter().next())
+                        .map_or("passes".into(), |e| {
+                            format!("refuses `{}` on {}", e.code.as_str(), e.field)
+                        });
                     rows.push([
                         format!("{label}, {n} rules"),
-                        format!("fails after {:.2} s: {error}", took.as_secs_f64()),
+                        format!(
+                            "skipped after {:.2} s: {error}. `validate_domain` {refused}",
+                            took.as_secs_f64()
+                        ),
                     ]);
                     break;
                 }
@@ -977,7 +989,7 @@ fn regex_limits(report: &mut Report) {
         }
         report.notes.push(match largest_ok {
             Some(n) if n == *counts.last().expect("counts") => format!("{label}: one domain holds 100,000 regex rules, the per-domain rule limit, without hitting the regex size limit."),
-            Some(n) => format!("{label}: the largest tried regex rule count that builds is {n}. Above it `Snapshot::build` fails for the whole snapshot, so one such domain stops the service from starting."),
+            Some(n) => format!("{label}: the largest tried regex rule count that builds is {n}. Above it `validate_domain` refuses the rules, and `Snapshot::build` leaves out a stored domain like it and builds the others."),
             None => format!("{label}: even 100 regex rules fail to build."),
         });
     }

@@ -38,7 +38,7 @@ use std::path::{Component, Path, PathBuf};
 use apexssl_engine::{DomainRecord, RuleKind, RuleRecord, clean_domain, validate_domain};
 use uuid::Uuid;
 
-use crate::domains::name;
+use crate::domains::{api as domains, name};
 
 /// Includes deeper than this are refused, so an include loop ends.
 const MAX_INCLUDE_DEPTH: usize = 16;
@@ -97,6 +97,23 @@ fn problem(at: &Origin, message: impl Into<String>) -> Problem {
     Problem {
         at: at.clone(),
         message: message.into(),
+    }
+}
+
+impl Import {
+    /// Refuses the host of `public_url`, the admin host, which cannot redirect.
+    pub fn refuse_admin_host(&mut self, public_url: &str) {
+        let (admin, rest) = std::mem::take(&mut self.domains)
+            .into_iter()
+            .partition(|d| domains::is_admin_host(public_url, &d.record.name));
+        self.domains = rest;
+        for domain in admin {
+            self.refused.push(Refused {
+                problems: vec![problem(&domain.at, domains::ADMIN_HOST_REFUSED)],
+                name: domain.record.name,
+            });
+        }
+        self.refused.sort_by(|a, b| a.name.cmp(&b.name));
     }
 }
 
@@ -1318,6 +1335,21 @@ server {
         );
         assert!(r.default_keep_path && r.default_keep_query && r.rules.is_empty());
         assert_eq!(domain.at.to_string(), "a.example.conf:1");
+    }
+
+    #[test]
+    fn refuses_the_admin_host() {
+        let conf = |name| format!("server {{ server_name {name}; return 301 https://t.example; }}");
+        let mut import = import(&[
+            ("a.conf", &conf("redirects.example")),
+            ("b.conf", &conf("b.example")),
+        ]);
+        import.refuse_admin_host("https://redirects.example");
+        assert_eq!(
+            messages(&import),
+            ["redirects.example: a.conf:1: the admin host cannot redirect"]
+        );
+        assert_eq!(import.domains.len(), 1);
     }
 
     #[test]

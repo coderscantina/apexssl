@@ -126,7 +126,8 @@ fn run(path: &Path) -> (Vec<String>, usize, usize) {
         }
         records.push(domain);
     }
-    let snapshot = Snapshot::build(&records).expect("snapshot");
+    let (snapshot, skipped) = Snapshot::build(&records);
+    failures.extend(skipped.iter().map(|error| format!("not built: {error}")));
 
     for case in &fixture.cases {
         let got = match snapshot.resolve(&request(&case.url)) {

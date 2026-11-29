@@ -664,6 +664,9 @@ async fn replace(
     if let Some(problem) = problems.into_iter().next() {
         return Err(problem);
     }
+    if plan.changes_nothing(&before) {
+        return Ok(Json(plan.result));
+    }
     apply_replace(
         &mut tx,
         project_id,

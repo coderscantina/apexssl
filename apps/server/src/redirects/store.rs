@@ -2,6 +2,7 @@
 
 use apexssl_engine::{DomainRecord, RuleKind, RuleRecord};
 use apexssl_protocol::DomainState;
+use futures_util::TryStreamExt;
 use sqlx::{FromRow, SqliteConnection, SqlitePool};
 use uuid::Uuid;
 
@@ -89,8 +90,9 @@ fn status(value: i64) -> u16 {
     u16::try_from(value).expect("status columns are checked")
 }
 
-/// Every domain with its rules, for the snapshot at start.
-pub async fn load_all(db: &SqlitePool) -> sqlx::Result<Vec<StoredDomain>> {
+/// Every domain with its rules, in id order, for the snapshot at start. Only one domain's rules
+/// are in memory at a time, so startup leaves little freed memory behind between the snapshot's.
+pub async fn load_each(db: &SqlitePool, mut each: impl FnMut(StoredDomain)) -> sqlx::Result<()> {
     let domains: Vec<DomainRow> = sqlx::query_as(concat!(
         "SELECT ",
         domain_columns!(),
@@ -98,28 +100,33 @@ pub async fn load_all(db: &SqlitePool) -> sqlx::Result<Vec<StoredDomain>> {
     ))
     .fetch_all(db)
     .await?;
-    let rules: Vec<RuleRow> = sqlx::query_as(concat!(
+    let mut rules = sqlx::query_as::<_, RuleRow>(concat!(
         "SELECT ",
         rule_columns!(),
         " FROM rules ORDER BY domain_id"
     ))
-    .fetch_all(db)
-    .await?;
+    .fetch(db);
 
-    let mut rules = rules.into_iter().peekable();
-    let mut stored = Vec::with_capacity(domains.len());
+    let mut next = rules.try_next().await?;
     for domain in domains {
-        // Rows of domains without a row in `domains` cannot exist, the foreign key cascades.
-        while rules.peek().is_some_and(|rule| rule.domain_id < domain.id) {
-            rules.next();
-        }
         let mut own = Vec::new();
-        while let Some(rule) = rules.next_if(|rule| rule.domain_id == domain.id) {
-            own.push(rule.record());
+        while let Some(rule) = next.take_if(|rule| rule.domain_id <= domain.id) {
+            // Rows of domains without a row in `domains` cannot exist, the foreign key cascades.
+            if rule.domain_id == domain.id {
+                own.push(rule.record());
+            }
+            next = rules.try_next().await?;
         }
-        stored.push(domain.into_stored(own));
+        each(domain.into_stored(own));
     }
-    Ok(stored)
+    Ok(())
+}
+
+/// Every domain with its rules, in id order.
+pub async fn load_all(db: &SqlitePool) -> sqlx::Result<Vec<StoredDomain>> {
+    let mut all = Vec::new();
+    load_each(db, |stored| all.push(stored)).await?;
+    Ok(all)
 }
 
 /// One domain with its rules, or None when it does not exist.
