@@ -3,7 +3,7 @@
 
 use std::collections::{HashMap, HashSet};
 
-use apexssl_engine::{DomainRecord, RuleRecord, clean_domain, validate_domain};
+use apexssl_engine::{DomainRecord, RuleRecord, ValidationError, clean_domain, validate_domain};
 use apexssl_protocol::{
     AccessRole, ChangeKind, ErrorCode, Page, ReplaceResult, Rule, RuleChange, RuleInput,
     RuleKind as WireKind, RuleOrder, RulePatch, RuleSet, RuleSetDefault, RuleValues, routes,
@@ -20,7 +20,7 @@ use sqlx::{FromRow, QueryBuilder, Sqlite, SqliteConnection};
 use uuid::Uuid;
 
 use crate::access::{ApiError, Principal};
-use crate::audit::{self, Entry};
+use crate::audit::{self, Actor, Entry};
 use crate::redirects::authz;
 use crate::redirects::query::{Paging, day_range, flag};
 use crate::redirects::{RequestBody, csv, parse_id, store};
@@ -29,7 +29,7 @@ use crate::state::AppState;
 use apexssl_engine::RuleKind;
 
 /// Rules per domain.
-const MAX_RULES: usize = 100_000;
+pub(crate) const MAX_RULES: usize = 100_000;
 /// Body limit of `PUT .../rules`.
 const REPLACE_BODY_LIMIT: usize = 32 << 20;
 const MAX_CHANGES: usize = 1000;
@@ -642,23 +642,94 @@ async fn replace(
 
     let mut tx = store::begin_write(&state.db).await?;
     let before = load(&mut tx, domain_id).await?;
+    let mut plan = plan_replace(&before, input.default.as_ref(), &input.rules, dry_run);
+    let mut problems = std::mem::take(&mut input.problems);
+    problems.extend(
+        plan.errors
+            .iter()
+            .map(|error| ApiError::from(error.clone()).map_field(|field| input.field(field))),
+    );
+
+    if dry_run {
+        plan.result.errors = problems
+            .iter()
+            .take(MAX_PROBLEMS)
+            .map(|problem| apexssl_protocol::FieldProblem {
+                field: problem.field().unwrap_or_default().to_owned(),
+                message: problem.message().to_owned(),
+            })
+            .collect();
+        return Ok(Json(plan.result));
+    }
+    if let Some(problem) = problems.into_iter().next() {
+        return Err(problem);
+    }
+    apply_replace(
+        &mut tx,
+        project_id,
+        &before,
+        &plan,
+        &principal.actor(),
+        state.now(),
+    )
+    .await?;
+    tx.commit().await?;
+    state.live.refresh(&state.db, domain_id).await?;
+    Ok(Json(plan.result))
+}
+
+/// A replace of a domain's default and rule set, worked out against the stored record. The
+/// dry run answers its `result`; [`apply_replace`] writes it.
+pub(crate) struct Plan {
+    pub after: DomainRecord,
+    pub result: ReplaceResult,
+    /// The engine's problems, with fields as it names them: `rules[3].source`.
+    pub errors: Vec<ValidationError>,
+}
+
+impl Plan {
+    /// Whether writing the plan would change no stored value.
+    pub fn changes_nothing(&self, before: &DomainRecord) -> bool {
+        let r = &self.result;
+        let positions = |record: &DomainRecord| {
+            let mut positions: Vec<(Uuid, i64)> =
+                record.rules.iter().map(|r| (r.id, r.position)).collect();
+            positions.sort_unstable();
+            positions
+        };
+        r.added == 0
+            && r.changed == 0
+            && r.removed == 0
+            && !r.default_changed
+            && positions(before) == positions(&self.after)
+    }
+}
+
+/// Matches `rules` to the rules of `before` by kind and source, cleans and validates the
+/// result. A matched rule keeps its id. Regex rules take their positions from their order.
+pub(crate) fn plan_replace(
+    before: &DomainRecord,
+    default: Option<&RuleSetDefault>,
+    rules: &[RuleInput],
+    dry_run: bool,
+) -> Plan {
     let existing: HashMap<(RuleKind, &str), &RuleRecord> = before
         .rules
         .iter()
         .map(|rule| ((rule.kind, rule.source.as_str()), rule))
         .collect();
     let mut after = DomainRecord {
-        rules: Vec::with_capacity(input.rules.len()),
+        rules: Vec::with_capacity(rules.len()),
         ..before.clone()
     };
-    if let Some(default) = &input.default {
+    if let Some(default) = default {
         after.default_target = default.target.clone();
         after.default_status = default.status;
         after.default_keep_path = default.keep_path;
         after.default_keep_query = default.keep_query;
     }
     let mut regex_position = 0;
-    for rule in &input.rules {
+    for rule in rules {
         let kind = engine_kind(rule.kind);
         let position = if kind == RuleKind::Regex {
             regex_position += 1;
@@ -681,14 +752,7 @@ async fn replace(
         });
     }
     clean_domain(&mut after);
-    let mut problems = std::mem::take(&mut input.problems);
-    if let Err(errors) = validate_domain(&after) {
-        problems.extend(
-            errors
-                .into_iter()
-                .map(|error| ApiError::from(error).map_field(|field| input.field(field))),
-        );
-    }
+    let errors = validate_domain(&after).err().unwrap_or_default();
 
     let old: HashMap<Uuid, &RuleRecord> = before.rules.iter().map(|r| (r.id, r)).collect();
     let kept: HashSet<Uuid> = after.rules.iter().map(|r| r.id).collect();
@@ -713,100 +777,83 @@ async fn replace(
         changes_truncated: false,
         errors: Vec::new(),
     };
-    let change = |result: &mut ReplaceResult, change: RuleChange| {
+    let change = |result: &mut ReplaceResult, change, rule: &RuleRecord, before, after| {
         if result.changes.len() < MAX_CHANGES {
-            result.changes.push(change);
+            result.changes.push(RuleChange {
+                change,
+                kind: wire_kind(rule.kind),
+                source: rule.source.clone(),
+                before,
+                after,
+            });
         } else {
             result.changes_truncated = true;
         }
     };
-    let mut added = Vec::new();
-    let mut changed = Vec::new();
     for rule in &after.rules {
-        let (kind, source) = (wire_kind(rule.kind), rule.source.clone());
         match old.get(&rule.id) {
             None => {
                 result.added += 1;
-                added.push(rule);
-                let after = Some(values(rule));
                 change(
                     &mut result,
-                    RuleChange {
-                        change: ChangeKind::Added,
-                        kind,
-                        source,
-                        before: None,
-                        after,
-                    },
+                    ChangeKind::Added,
+                    rule,
+                    None,
+                    Some(values(rule)),
                 );
             }
             Some(old) if values(old) != values(rule) => {
                 result.changed += 1;
-                changed.push(rule);
                 let (before, after) = (Some(values(old)), Some(values(rule)));
-                change(
-                    &mut result,
-                    RuleChange {
-                        change: ChangeKind::Changed,
-                        kind,
-                        source,
-                        before,
-                        after,
-                    },
-                );
+                change(&mut result, ChangeKind::Changed, rule, before, after);
             }
             Some(_) => result.unchanged += 1,
         }
     }
-    let removed: Vec<&RuleRecord> = before
-        .rules
-        .iter()
-        .filter(|r| !kept.contains(&r.id))
-        .collect();
-    for rule in &removed {
+    for rule in before.rules.iter().filter(|r| !kept.contains(&r.id)) {
         result.removed += 1;
-        let (kind, source) = (wire_kind(rule.kind), rule.source.clone());
         change(
             &mut result,
-            RuleChange {
-                change: ChangeKind::Removed,
-                kind,
-                source,
-                before: Some(values(rule)),
-                after: None,
-            },
+            ChangeKind::Removed,
+            rule,
+            Some(values(rule)),
+            None,
         );
     }
-
-    if dry_run {
-        result.errors = problems
-            .iter()
-            .take(MAX_PROBLEMS)
-            .map(|problem| apexssl_protocol::FieldProblem {
-                field: problem.field().unwrap_or_default().to_owned(),
-                message: problem.message().to_owned(),
-            })
-            .collect();
-        return Ok(Json(result));
+    Plan {
+        after,
+        result,
+        errors,
     }
-    if let Some(problem) = problems.into_iter().next() {
-        return Err(problem);
-    }
+}
 
-    let now = state.now();
-    for rule in &removed {
+/// Writes a plan without errors in `conn` and records one `rule.replace` entry. The caller
+/// commits and refreshes the live snapshot.
+pub(crate) async fn apply_replace(
+    conn: &mut SqliteConnection,
+    project_id: Uuid,
+    before: &DomainRecord,
+    plan: &Plan,
+    actor: &Actor,
+    now: i64,
+) -> Result<(), ApiError> {
+    let (after, result) = (&plan.after, &plan.result);
+    let old: HashMap<Uuid, &RuleRecord> = before.rules.iter().map(|r| (r.id, r)).collect();
+    let kept: HashSet<Uuid> = after.rules.iter().map(|r| r.id).collect();
+    for rule in before.rules.iter().filter(|r| !kept.contains(&r.id)) {
         sqlx::query("DELETE FROM rules WHERE id = ?")
             .bind(rule.id)
-            .execute(&mut *tx)
+            .execute(&mut *conn)
             .await?;
     }
-    for rule in &changed {
-        update_rule(&mut tx, rule, now).await?;
+    for rule in &after.rules {
+        match old.get(&rule.id) {
+            None => insert_rule(conn, after.id, rule, now).await?,
+            Some(old) if values(old) != values(rule) => update_rule(conn, rule, now).await?,
+            Some(_) => {}
+        }
     }
-    for rule in &added {
-        insert_rule(&mut tx, domain_id, rule, now).await?;
-    }
-    write_positions(&mut tx, &before.rules, &after.rules).await?;
+    write_positions(conn, &before.rules, &after.rules).await?;
     if result.default_changed {
         sqlx::query(
             "UPDATE domains SET default_target = ?, default_status = ?, default_keep_path = ?, \
@@ -817,18 +864,18 @@ async fn replace(
         .bind(after.default_keep_path)
         .bind(after.default_keep_query)
         .bind(now)
-        .bind(domain_id)
-        .execute(&mut *tx)
+        .bind(after.id)
+        .execute(&mut *conn)
         .await?;
     }
     let entry = Entry::project(
         project_id,
         "rule.replace",
         "domain",
-        Some(domain_id),
+        Some(after.id),
         &after.name,
     )
-    .domain(domain_id)
+    .domain(after.id)
     .after(json!({
             "added": result.added,
             "changed": result.changed,
@@ -837,8 +884,6 @@ async fn replace(
             "default_changed": result.default_changed,
             "changes": &result.changes[..result.changes.len().min(AUDIT_CHANGES)],
     }));
-    audit::record(&mut tx, now, &principal.actor(), entry).await?;
-    tx.commit().await?;
-    state.live.refresh(&state.db, domain_id).await?;
-    Ok(Json(result))
+    audit::record(conn, now, actor, entry).await?;
+    Ok(())
 }

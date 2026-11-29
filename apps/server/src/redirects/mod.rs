@@ -3,11 +3,11 @@
 
 pub mod authz;
 mod body;
-mod csv;
+pub mod csv;
 pub mod listener;
 mod live;
 pub mod query;
-mod rules;
+pub(crate) mod rules;
 pub mod store;
 
 use uuid::Uuid;
