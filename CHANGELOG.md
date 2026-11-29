@@ -3,6 +3,29 @@
 All notable changes to ApexSSL are documented here.
 Commits follow the [Gitmoji](https://gitmoji.dev/) convention.
 
+## 26.11.29.4
+
+`apexssl import nginx` now takes a bare file name, such as `apexssl import nginx example.com.conf` run from the nginx directory. The admin UI has the new shield logo as its mark and favicon. Dependencies are updated.
+
+### Fixes
+
+- 🐛 read a bare file name in the nginx import
+
+### Interface
+
+- 💄 use the shield logo for the mark and the favicon
+
+### Other changes
+
+- 📝 record the release and the fresh-host install test
+- 🔧 keep dependabot on typescript 5 until vue's compiler supports 7
+- Bump the cargo group across 1 directory with 7 updates (#3)
+- Bump the actions group across 1 directory with 2 updates (#1)
+- Bump the web group in /apps/web with 17 updates (#4)
+- 🙈 use made-up client names in the browser journeys and their screenshots
+- 📝 show the logo and a demo animation in the readme
+- 📝 record the ops02 cutover
+
 ## 26.11.29.3
 
 Fixes the domain page for a fresh install whose DNS already points at the server: it now asks to confirm the server address instead of asking to delete the right records.
