@@ -10,7 +10,7 @@ Mark a milestone complete only after its acceptance criteria pass and an evidenc
 | 02 | [Redirect engine and Caddy](02-redirect-engine-and-caddy.md) | 01 | Engine | Complete: [evidence](../evidence/m02-redirect-engine-and-caddy.md) |
 | 03 | [Identity, projects and access](03-identity-projects-and-access.md) | 01 | Identity | Complete: [evidence](../evidence/m03-identity-projects-and-access.md) |
 | 04 | [Admin UI](04-admin-ui.md) | 01; integration needs 02 and 03 | Frontend | Complete: [evidence](../evidence/m04-admin-ui.md) |
-| 05 | [Release and ops02 cutover](05-release-and-ops02-cutover.md) | 02, 03, 04 | Integration | In progress: public repo, releases 26.11.29.2 and .3, fresh-host test passed ([evidence](../evidence/m05-release-and-ops02-cutover.md)); ops02 cutover and its targets next |
+| 05 | [Release and ops02 cutover](05-release-and-ops02-cutover.md) | 02, 03, 04 | Integration | In progress: public repo, releases 26.11.29.2 and .3, fresh-host test passed, ops02 cut over on 2026-11-29 ([evidence](../evidence/m05-release-and-ops02-cutover.md)); targets on ops02 next |
 
 02 and 03 run in parallel once 01 lands. 04 starts with the design review and the app shell on generated types right after 01, and wires each screen as its API from 02 or 03 lands. 05 is the integrated release gate.
 

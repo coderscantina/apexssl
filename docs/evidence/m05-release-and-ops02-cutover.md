@@ -1,6 +1,6 @@
 # Milestone 05 evidence: release and ops02 cutover
 
-In progress. Items 1 to 5 are done; the ops02 cutover (6) and the targets on ops02 (7) are next.
+In progress. Items 1 to 6 are done; the targets on ops02 (7) are next.
 
 ## Release
 
@@ -41,7 +41,34 @@ From outside, `http://b10cks.dev/`, `https://b10cks.dev/some/path`, `https://www
 - The ghcr.io image is private, as new packages are; anonymous pulls fail, so the compose install does not work for strangers until the package is made public.
 - The compose install was not tested on the host.
 
+## ops02 cutover
+
+2026-11-29, release 26.11.29.3 (`ea4edcd`), Caddy 2.11.9, ops02 (STARDUST1-S, 1 vCPU, 1 GB, Ubuntu 24.04.5, amd64), following [the runbook](../operations/ops02-cutover.md). Checks ran with `scripts/ops02-check.sh` (curl 8.7.1 from a developer machine, one request every 150 ms) against `fixtures/ops02/expectations.csv`, 4,082 rows.
+
+| Step | Result |
+| --- | --- |
+| Before: nginx, from outside | 4,082 as recorded, 0 failed. The check script agrees with the fixture capture |
+| Admin host | `redirects.coderscantina.com`, CNAME to `ops02.coderscantina.com` at Namecheap, served by a temporary nginx vhost until the cutover |
+| Import, 6 files into 4 projects | 9 new domains, 675 rules on schlafteq.ch, 138 on slaapteq.nl, 0 refused |
+| Fixture against `127.0.0.1:8081` on the host | 4,046 as recorded, 28 in one hop, 8 without a bare `?`, 0 failed |
+| Address confirmed in the UI | All 9 domains `active` within a second (the certificate check saw nginx's certbot certificates on 127.0.0.1:443) |
+| Cutover at 15:43:38 UTC | nginx stopped, Caddy started in about a second. First https request per host took 5 to 10 s while Caddy got its certificate, Let's Encrypt YE2 for all 14 names |
+| After: ApexSSL, from outside | 4,046 as recorded, 28 in one hop, 8 without a bare `?`, 0 failed |
+| Unknown host | https: TLS alert internal error; http: connection closed; `/.well-known/acme-challenge/x`: 404 |
+| Rollback rehearsal, 16:03:34 | Caddy stopped, nginx answering 2 s later. The fixture ran against nginx until 16:14:03, when Mike needed the admin UI back and Caddy took over again. 4,081 rows as recorded, 1 connection refused during that switch. A follow-up check of the 70 certbot-domain rows on Caddy: 34 as recorded, 28 in one hop, 8 without a bare `?`, 0 failed |
+| Memory after cutover | apexssl 15 MB, Caddy 55 MB resident, about 600 MB available |
+
+nginx and certbot.timer are disabled. The earliest certbot certificate (fahrzeuge.motormobil.at) expires 2026-12-29, so the rollback works over https until then.
+
+### Found
+
+- `apexssl import nginx <file>` with a bare file name fails with "cannot make an empty path absolute". Absolute paths work.
+- The runbook's first vhost used `http2 on`, which nginx 1.24 doesn't know. `nginx -t` caught it and the running nginx kept its config.
+- Confirming the address is on the domain page only. Opening the domain list doesn't offer it, and until it is confirmed every domain waits in `pending_dns` and Caddy would get no certificates.
+- The admin UI is offline while a rollback is in place, because only Caddy serves it.
+- Bots requested the admin host's sign-in page minutes after its certificate reached the CT logs.
+
 ## Not verified yet
 
-- The 1 GB memory budget on a 1 GB host: measured on ops02 in item 7.
-- Rollback rehearsal and the ops02 fixture against the live host (item 6).
+- The targets on ops02 (item 7). `apexssl-bench` always builds the 1,000,000-rule data set, which used 470 to 620 MB on the developer machine, too close to the 600 MB free on ops02 with no swap to run next to the live services.
+- IPv6 from outside: the developer machine had no IPv6 route. Caddy listens on `[::]` and `redirects.coderscantina.com` has an AAAA through its CNAME.

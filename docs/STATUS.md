@@ -4,24 +4,27 @@ Updated 2026-11-29. Read by agents at the start of a thread; rewrite it before h
 
 ## Branches
 
-- `main` on GitHub (`coderscantina/apexssl`, public): milestones 01 to 04 complete, 05 in progress. Latest release `v26.11.29.3-ea4edcd`. 85 Rust tests, 46 web tests and both Playwright journeys pass, CI green.
-- `integration/first-release`: same as `main` (local only, can be deleted).
+- `main` on GitHub (`coderscantina/apexssl`, public): milestones 01 to 04 complete, 05 in progress. Latest release `v26.11.29.3-ea4edcd`. CI green.
+- `integration/first-release`: merged into `main` (local only, can be deleted).
 - No task branches, no worktrees.
 
 ## Uncommitted work
 
-None.
+The ops02 cutover, waiting for Mike's go to commit: `docs/operations/ops02-cutover.md` (runbook), `scripts/ops02-check.sh` (fixture against a live host), the cutover section in `docs/evidence/m05-release-and-ops02-cutover.md`, the milestone index row, this file.
 
 ## Running
 
-None. The fresh-host test VM on Scaleway is deleted, b10cks.dev is back on Namecheap parking.
+- ops02 is live on ApexSSL 26.11.29.3 since 2026-11-29 15:43 UTC: `caddy.service` on 80 and 443, `apexssl.service` on 127.0.0.1:8080 to 8083, data in `/var/lib/apexssl`. Admin UI at https://redirects.coderscantina.com. nginx and certbot.timer are disabled; rollback per the runbook until 2026-12-29.
+- Nothing runs locally.
 
 ## Waiting on Mike
 
+- Commit the cutover docs and script (above).
 - Make the ghcr.io package public (github.com/orgs/coderscantina/packages/container/apexssl/settings, Change visibility). Until then the compose install fails for anyone else.
-- The ops02 cutover evening (decision 0008, a yes for each write on ops02).
+- How to measure the targets on ops02 (item 7): recommend a `--max-rules` option for `apexssl-bench` and a 100,000-rule run on ops02, with the 1,000,000-rule run on a throwaway STARDUST1-S, since that data set needs about 600 MB, all the free memory ops02 has.
 
 ## Next
 
-1. ops02 cutover per [0008](decisions/0008-ops02-cutover.md): write `docs/operations/ops02-cutover.md`, rehearse the rollback, run `fixtures/ops02/expectations.csv` against the live host, then measure the targets (milestone 05 items 6 and 7).
-2. Known gaps in the [milestone index](milestones/README.md).
+1. Milestone 05 item 7: the targets on ops02, see [the milestone](milestones/05-release-and-ops02-cutover.md) and the evidence's "Not verified yet".
+2. Fix `apexssl import nginx` with a bare file name ("cannot make an empty path absolute").
+3. After 2026-12-29: purge nginx and certbot on ops02 per [the runbook](operations/ops02-cutover.md#after-the-cutover). That is a write on ops02, so it needs Mike's yes then.
