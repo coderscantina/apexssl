@@ -1,0 +1,34 @@
+{
+	on_demand_tls {
+		permission http http://127.0.0.1:8082/internal/tls-allowed
+	}
+}
+
+# Admin UI and API. Caddy manages this certificate from the start, not on demand.
+{$APEXSSL_PUBLIC_URL} {
+	reverse_proxy 127.0.0.1:8080
+}
+
+# Every other host is a redirect domain. The redirect listener closes the connection
+# for hosts it does not know, and abort passes that on instead of answering 502.
+(redirects) {
+	@acme path /.well-known/acme-challenge/*
+	respond @acme 404
+	reverse_proxy 127.0.0.1:8081
+	handle_errors {
+		abort
+	}
+}
+
+# http is answered in one hop, never upgraded to https first.
+http:// {
+	import redirects
+}
+
+# https gets its certificate on demand, once the ask endpoint says yes.
+https:// {
+	tls {
+		on_demand
+	}
+	import redirects
+}
