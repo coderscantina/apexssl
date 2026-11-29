@@ -8,6 +8,7 @@
 
 mod domain;
 mod path;
+mod pattern;
 mod validate;
 
 use std::borrow::Cow;
@@ -187,7 +188,10 @@ impl Snapshot {
 #[derive(Debug)]
 pub enum BuildError {
     /// A regex rule, or the set of a domain's regex rules, did not compile.
-    Regex { domain: Uuid, error: regex::Error },
+    Regex {
+        domain: Uuid,
+        error: Box<dyn std::error::Error + Send + Sync>,
+    },
     /// Two enabled rules of one kind have the same normalized source.
     DuplicateSource { domain: Uuid, rule: Uuid },
     /// Two domain records answer for the same host, directly or through `www`.
@@ -198,7 +202,14 @@ impl fmt::Display for BuildError {
     fn fmt(&self, f: &mut fmt::Formatter<'_>) -> fmt::Result {
         match self {
             BuildError::Regex { domain, error } => {
-                write!(f, "domain {domain}: regex rules do not compile: {error}")
+                write!(f, "domain {domain}: regex rules do not compile: {error}")?;
+                // `regex-automata` names the cause, such as the size limit, in its sources.
+                let mut cause = error.source();
+                while let Some(error) = cause {
+                    write!(f, ": {error}")?;
+                    cause = error.source();
+                }
+                Ok(())
             }
             BuildError::DuplicateSource { domain, rule } => {
                 write!(
@@ -213,14 +224,8 @@ impl fmt::Display for BuildError {
     }
 }
 
-impl std::error::Error for BuildError {
-    fn source(&self) -> Option<&(dyn std::error::Error + 'static)> {
-        match self {
-            BuildError::Regex { error, .. } => Some(error),
-            _ => None,
-        }
-    }
-}
+/// The message includes the regex error's causes, so there is no source.
+impl std::error::Error for BuildError {}
 
 #[cfg(test)]
 mod tests {
@@ -249,6 +254,14 @@ mod tests {
             keep_query: false,
             position: 0,
             enabled: true,
+        }
+    }
+
+    fn regex(id: u128, source: &str, target: &str, position: i64) -> RuleRecord {
+        RuleRecord {
+            kind: RuleKind::Regex,
+            position,
+            ..exact(id, source, target)
         }
     }
 
@@ -285,6 +298,31 @@ mod tests {
             panic!("known host");
         };
         assert_eq!(miss.matched, Matched::Default);
+    }
+
+    #[test]
+    fn regex_rules_answer_in_position_order_with_their_captures() {
+        // More rules than the PikeVM-only set takes, so the lazy DFA finds them.
+        let mut rules: Vec<RuleRecord> = (0..12)
+            .map(|i| {
+                regex(
+                    100 + i,
+                    &format!("/x{i}"),
+                    "https://t.example/x",
+                    i as i64 + 10,
+                )
+            })
+            .collect();
+        rules.push(regex(1, "/a/(.*)", "https://t.example/late/$1", 30));
+        rules.push(regex(2, r"/a/(?<n>\d+)", "https://t.example/n/${n}", 20));
+        let snapshot = Snapshot::build(&[domain(1, "a.example", rules)]).unwrap();
+        let location = |path| match resolve(&snapshot, "a.example", path) {
+            Outcome::Redirect(r) => r.location,
+            Outcome::UnknownHost => panic!("known host"),
+        };
+        assert_eq!(location("/a/42"), "https://t.example/n/42");
+        assert_eq!(location("/a/b c"), "https://t.example/late/b%20c");
+        assert_eq!(location("/x11"), "https://t.example/x");
     }
 
     #[test]

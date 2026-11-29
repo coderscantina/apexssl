@@ -11,7 +11,7 @@ workspace = true
 
 [dependencies]
 percent-encoding.workspace = true
-regex.workspace = true
+regex-automata.workspace = true
 uuid.workspace = true
 
 [dev-dependencies]

@@ -25,7 +25,7 @@ hyper-util = { version = "0.1.21", features = ["tokio", "http1", "server-gracefu
 idna = "1.1"
 percent-encoding = "2.3"
 rcgen = "0.14"
-regex = "1.13.2"
+regex-automata = { version = "0.4.19", default-features = false, features = ["std", "syntax", "meta", "nfa-pikevm", "nfa-backtrack", "hybrid", "perf-inline", "perf-literal", "unicode"] }
 schemars = { version = "1.2", features = ["uuid1"] }
 serde = { version = "1", features = ["derive"] }
 serde_json = "1"

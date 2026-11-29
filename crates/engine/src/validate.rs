@@ -3,18 +3,17 @@
 use std::collections::HashSet;
 use std::fmt;
 
-use regex::Regex;
-
 use crate::domain::Domain;
 use crate::path::{
     Url, clean_target, exact_key, has_query, next_capture, normalize_path, prefix_key,
 };
+use crate::pattern;
 use crate::{DomainRecord, RuleKind, RuleRecord};
 
 /// The longest `source`, `target` and `default_target` in bytes.
 pub const MAX_URL_LEN: usize = 2048;
 /// The longest regex `source` in bytes. It bounds the work of compiling a
-/// pattern; the regex crate's own size limit bounds the compiled program.
+/// pattern; a size limit bounds the compiled program.
 pub const MAX_REGEX_LEN: usize = 1024;
 
 #[derive(Debug, Clone, PartialEq, Eq)]
@@ -183,11 +182,8 @@ fn source_key(rule: &RuleRecord) -> Result<String, ValidationCode> {
             Ok(prefix_key(source))
         }
         RuleKind::Exact | RuleKind::Prefix => Err(ValidationCode::BadSource),
-        // On its own, so a pattern like `a)|(b` cannot escape the engine's anchors.
-        RuleKind::Regex => match Regex::new(source) {
-            Ok(_) => Ok(source.clone()),
-            Err(_) => Err(ValidationCode::InvalidRegex),
-        },
+        RuleKind::Regex if pattern::parses(source) => Ok(source.clone()),
+        RuleKind::Regex => Err(ValidationCode::InvalidRegex),
     }
 }
 
