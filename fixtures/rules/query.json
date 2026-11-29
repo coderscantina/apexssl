@@ -12,6 +12,7 @@
         { "kind": "exact", "source": "/exact-q", "target": "https://target.example/e?from=old", "status": 301, "keep_query": true, "position": 0, "enabled": true },
         { "kind": "exact", "source": "/drop", "target": "https://target.example/d", "status": 301, "keep_query": false, "position": 0, "enabled": true },
         { "kind": "exact", "source": "/drop-q", "target": "https://target.example/d?from=old", "status": 301, "keep_query": false, "position": 0, "enabled": true },
+        { "kind": "exact", "source": "/bare", "target": "https://target.example/b?", "status": 301, "keep_query": true, "position": 0, "enabled": true },
         { "kind": "prefix", "source": "/pre/*", "target": "https://target.example/new/*", "status": 308, "keep_query": true, "position": 0, "enabled": true },
         { "kind": "prefix", "source": "/pre-q/*", "target": "https://target.example/new?from=old", "status": 308, "keep_query": true, "position": 0, "enabled": true },
         { "kind": "regex", "source": "/re/([0-9]+)", "target": "https://target.example/r/$1", "status": 307, "keep_query": true, "position": 1, "enabled": true },
@@ -44,28 +45,55 @@
       "default_keep_path": true,
       "default_keep_query": false,
       "rules": []
+    },
+    {
+      "name": "stock.example",
+      "include_www": true,
+      "default_target": "https://target.example/lagernde-fahrzeuge/?",
+      "default_status": 301,
+      "default_keep_path": false,
+      "default_keep_query": true,
+      "rules": []
+    },
+    {
+      "name": "bare-keep-path.example",
+      "include_www": true,
+      "default_target": "https://target.example/l?",
+      "default_status": 301,
+      "default_keep_path": true,
+      "default_keep_query": false,
+      "rules": []
     }
   ],
   "cases": [
     { "url": "https://keep.example/exact?a=1&b=2", "status": 301, "location": "https://target.example/e?a=1&b=2", "note": "Building the Location: exact with keep_query appends ?query" },
     { "url": "https://keep.example/exact-q?a=1", "status": 301, "location": "https://target.example/e?from=old&a=1", "note": "Building the Location: exact appends &query when the target holds a query" },
     { "url": "https://keep.example/exact", "status": 301, "location": "https://target.example/e", "note": "Building the Location: without a request query nothing is appended" },
+    { "url": "https://keep.example/exact?", "status": 301, "location": "https://target.example/e", "note": "Building the Location: an empty query counts as no query" },
+    { "url": "https://keep.example/exact-q?", "status": 301, "location": "https://target.example/e?from=old", "note": "Building the Location: an empty query appends no &" },
     { "url": "https://keep.example/exact?q=a%20b%7E&next=/x/", "status": 301, "location": "https://target.example/e?q=a%20b%7E&next=/x/", "note": "Building the Location: the query is appended as received, path normalization does not touch it" },
     { "url": "https://keep.example/drop?a=1", "status": 301, "location": "https://target.example/d", "note": "Building the Location: keep_query off drops the request query" },
     { "url": "https://keep.example/drop-q?a=1", "status": 301, "location": "https://target.example/d?from=old", "note": "Building the Location: keep_query off leaves the target's own query unchanged" },
+    { "url": "https://keep.example/bare?a=1", "status": 301, "location": "https://target.example/b?a=1", "note": "Building the Location: a target saved with a bare ? is saved without it, so the query is appended with ?" },
+    { "url": "https://keep.example/bare", "status": 301, "location": "https://target.example/b", "note": "Building the Location: a target saved with a bare ? redirects without it" },
     { "url": "https://keep.example/pre/x/y/?a=1", "status": 308, "location": "https://target.example/new/x/y?a=1", "note": "Building the Location: prefix remainder first, then ?query" },
     { "url": "https://keep.example/pre?a=1", "status": 308, "location": "https://target.example/new/?a=1", "note": "Building the Location: an empty prefix remainder with a kept query" },
     { "url": "https://keep.example/pre-q/x?a=1", "status": 308, "location": "https://target.example/new?from=old&a=1", "note": "Building the Location: prefix appends &query when the target holds a query" },
     { "url": "https://keep.example/re/7?a=1", "status": 307, "location": "https://target.example/r/7?a=1", "note": "Building the Location: regex captures, then ?query" },
     { "url": "https://keep.example/re-q/7?a=1", "status": 307, "location": "https://target.example/r?id=7&a=1", "note": "Building the Location: regex appends &query when the target holds a query" },
-    { "url": "https://keep.example/some/page", "status": 302, "location": "https://target.example/base/some/page", "note": "Building the Location: default keep_path drops the target's trailing slash and appends the normalized path" },
-    { "url": "https://keep.example/some/page/?a=1", "status": 302, "location": "https://target.example/base/some/page?a=1", "note": "Building the Location: default with keep_path and keep_query" },
+    { "url": "https://keep.example/some/page", "status": 302, "location": "https://target.example/base/some/page", "note": "Building the Location: default keep_path drops the target's trailing slash and appends the request path" },
+    { "url": "https://keep.example/some/page/?a=1", "status": 302, "location": "https://target.example/base/some/page/?a=1", "note": "Building the Location: default with keep_path and keep_query, the path keeps its trailing slash" },
+    { "url": "https://keep.example/Some%20Page//", "status": 302, "location": "https://target.example/base/Some%20Page//", "note": "Building the Location: keep_path appends the path exactly as received, encoding, case and slashes unchanged" },
+    { "url": "https://keep.example/some/page?", "status": 302, "location": "https://target.example/base/some/page", "note": "Building the Location: an empty query is not kept on the default either" },
     { "url": "https://keep.example/", "status": 302, "location": "https://target.example/base/", "note": "Building the Location: default keep_path on the root appends /" },
     { "url": "https://keep.example/?a=1", "status": 302, "location": "https://target.example/base/?a=1", "note": "Building the Location: default keep_path on the root with a kept query" },
     { "url": "https://fixed.example/some/page?a=1", "status": 301, "location": "https://target.example/landing/", "note": "Building the Location: default without keep_path and keep_query is the target exactly, trailing slash included" },
     { "url": "https://fixed-query.example/some/page?a=1", "status": 307, "location": "https://target.example/landing?from=old&a=1", "note": "Building the Location: default appends &query when the target holds a query" },
     { "url": "https://fixed-query.example/some/page", "status": 307, "location": "https://target.example/landing?from=old", "note": "Building the Location: default keep_query without a request query adds nothing" },
     { "url": "https://bare.example/a/b?x=1", "status": 308, "location": "https://www.bare-target.example/a/b", "note": "Building the Location: default keep_path on a target without a path gives one absolute URL, query dropped" },
-    { "url": "https://bare.example/", "status": 308, "location": "https://www.bare-target.example/", "note": "Building the Location: default keep_path on the root of a target without a path" }
+    { "url": "https://bare.example/", "status": 308, "location": "https://www.bare-target.example/", "note": "Building the Location: default keep_path on the root of a target without a path" },
+    { "url": "https://stock.example/", "status": 301, "location": "https://target.example/lagernde-fahrzeuge/", "note": "Building the Location: a default target saved with a bare ? is saved without it" },
+    { "url": "https://stock.example/?typ=pkw", "status": 301, "location": "https://target.example/lagernde-fahrzeuge/?typ=pkw", "note": "Building the Location: a kept query goes after the cleaned default target with ?" },
+    { "url": "https://bare-keep-path.example/a/b", "status": 301, "location": "https://target.example/l/a/b", "note": "Building the Location: a bare ? is no query, so keep_path is allowed and the path follows the cleaned target" }
   ]
 }

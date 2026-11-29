@@ -8,7 +8,9 @@
       "default_keep_path": false,
       "default_keep_query": false,
       "rules": [
-        { "kind": "exact", "source": "/old", "target": "https://loop.example/new", "status": 301, "keep_query": false, "position": 0, "enabled": true }
+        { "kind": "exact", "source": "/old", "target": "https://loop.example/new", "status": 301, "keep_query": false, "position": 0, "enabled": true },
+        { "kind": "prefix", "source": "/p/*", "target": "https://loop.example/p/*", "status": 301, "keep_query": false, "position": 0, "enabled": true },
+        { "kind": "regex", "source": "/r/(.*)", "target": "https://www.loop.example/r/$1", "status": 301, "keep_query": false, "position": 1, "enabled": true }
       ]
     },
     {
@@ -19,15 +21,34 @@
       "default_keep_path": true,
       "default_keep_query": false,
       "rules": []
+    },
+    {
+      "name": "home.example",
+      "include_www": true,
+      "default_target": "https://home.example/home",
+      "default_status": 302,
+      "default_keep_path": false,
+      "default_keep_query": false,
+      "rules": [
+        { "kind": "exact", "source": "/home", "target": "https://target.example/home", "status": 301, "keep_query": false, "position": 0, "enabled": true }
+      ]
     }
   ],
   "cases": [
     { "url": "https://loop.example/old", "status": 301, "location": "https://loop.example/new", "note": "Building the Location: a target on the same domain record with another path is allowed" },
-    { "url": "https://apex-only.example/page", "status": 301, "location": "https://www.apex-only.example/page", "note": "Building the Location: with include_www off, www is not the same domain record, so apex to www with the same path is allowed" }
+    { "url": "https://loop.example/p/x", "status": 301, "location": "https://loop.example/p/x", "note": "Building the Location: prefix targets are not checked for self-redirects" },
+    { "url": "https://loop.example/r/x", "status": 301, "location": "https://www.loop.example/r/x", "note": "Building the Location: regex targets are not checked for self-redirects" },
+    { "url": "https://apex-only.example/page", "status": 301, "location": "https://www.apex-only.example/page", "note": "Building the Location: with include_www off, www is not the same domain record, so apex to www with the same path is allowed" },
+    { "url": "https://home.example/other", "status": 302, "location": "https://home.example/home", "note": "Building the Location: a default pointing at its own record is allowed while a rule answers its path" },
+    { "url": "https://home.example/home", "status": 301, "location": "https://target.example/home", "note": "Precedence 1: the exact rule answers the default's path, so the default never redirects to itself" }
   ],
   "refused": [
-    { "domain": "loop.example", "change": { "rules": [{ "kind": "exact", "source": "/same", "target": "https://loop.example/same", "status": 301, "keep_query": false, "position": 0, "enabled": true }] }, "note": "Building the Location: a rule target with the same host and path is refused at save time" },
-    { "domain": "loop.example", "change": { "rules": [{ "kind": "exact", "source": "/same", "target": "https://www.loop.example/same", "status": 301, "keep_query": false, "position": 0, "enabled": true }] }, "note": "Building the Location: www resolves to the same domain record when include_www is on" },
-    { "domain": "loop.example", "change": { "default_target": "https://www.loop.example/", "default_keep_path": true }, "note": "Building the Location: a keep-path default pointing at its own record keeps every path and is refused" }
+    { "domain": "loop.example", "change": { "rules": [{ "kind": "exact", "source": "/same", "target": "https://loop.example/same", "status": 301, "keep_query": false, "position": 0, "enabled": true }] }, "code": "self_redirect", "field": "rules[3].target", "note": "Building the Location: an exact rule target with the same host and path is refused at save time" },
+    { "domain": "loop.example", "change": { "rules": [{ "kind": "exact", "source": "/same", "target": "https://www.loop.example/same", "status": 301, "keep_query": false, "position": 0, "enabled": true }] }, "code": "self_redirect", "field": "rules[3].target", "note": "Building the Location: www resolves to the same domain record when include_www is on" },
+    { "domain": "loop.example", "change": { "rules": [{ "kind": "exact", "source": "/Same/", "target": "https://LOOP.example/s%61me?x=1", "status": 301, "keep_query": false, "position": 0, "enabled": true }] }, "code": "self_redirect", "field": "rules[3].target", "note": "Building the Location: source and target path are compared normalized and case-folded, the host lowercased, the query ignored" },
+    { "domain": "loop.example", "change": { "rules": [{ "kind": "exact", "source": "/same", "target": "https://loop.example/same", "status": 301, "keep_query": false, "position": 0, "enabled": false }] }, "code": "self_redirect", "field": "rules[3].target", "note": "Building the Location: a disabled exact rule is checked too, it loops once enabled" },
+    { "domain": "loop.example", "change": { "default_target": "https://www.loop.example/", "default_keep_path": true }, "code": "self_redirect", "field": "default_target", "note": "Building the Location: a keep-path default pointing at its own record keeps every path and is refused" },
+    { "domain": "loop.example", "change": { "default_target": "https://loop.example/landing" }, "code": "self_redirect", "field": "default_target", "note": "Building the Location: /landing reaches the default, which answers with /landing on the same record" },
+    { "domain": "home.example", "change": { "default_target": "https://www.home.example/Other/" }, "code": "self_redirect", "field": "default_target", "note": "Building the Location: no rule answers /other, so the default would answer /other with itself; the target path is normalized and case-folded" }
   ]
 }
