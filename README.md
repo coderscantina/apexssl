@@ -1,5 +1,7 @@
 <div align="center">
 
+<img alt="" src="apps/web/public/favicon.svg" width="88">
+
 # ApexSSL
 
 **Self-hosted redirect manager for apex domains.**
@@ -19,6 +21,8 @@ Point a domain at your server, and ApexSSL gets it a certificate and sends every
 ## What it does
 
 You add a domain in the admin UI, and it shows the DNS records to set and checks them until they are right. Once DNS points at your server, Caddy gets a certificate on demand, but only for domains ApexSSL knows, so nobody can make your server request certificates for names it doesn't hold. Every request then gets one redirect straight to its final URL, from a rule set held in memory.
+
+<img alt="Adding a domain in ApexSSL, adding a rule for a single link and one for a whole section, then trying a link" src="docs/media/demo.gif">
 
 ## Install
 

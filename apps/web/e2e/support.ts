@@ -1,14 +1,14 @@
 import { mkdirSync } from 'node:fs'
 import { join } from 'node:path'
 
-import { type Browser, expect, type Page } from '@playwright/test'
+import { type Browser, type BrowserContextOptions, expect, type Page } from '@playwright/test'
 
 /**
  * A page with its own virtual passkey authenticator, like a person with their own device. Uses
  * Chrome's WebAuthn domain over CDP: resident keys and user verification, answered at once.
  */
-export async function personWithDevice(browser: Browser): Promise<Page> {
-  const context = await browser.newContext()
+export async function personWithDevice(browser: Browser, options?: BrowserContextOptions): Promise<Page> {
+  const context = await browser.newContext(options)
   const page = await context.newPage()
   const cdp = await context.newCDPSession(page)
   await cdp.send('WebAuthn.enable')
