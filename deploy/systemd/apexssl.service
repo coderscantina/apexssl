@@ -1,0 +1,52 @@
+# ApexSSL behind Caddy on the same host. See docs/guide/install-systemd.md.
+#
+# Expects the apexssl user, the binary in /usr/local/bin, the web UI in
+# /usr/local/share/apexssl/web and the settings in /etc/apexssl/apexssl.env.
+[Unit]
+Description=ApexSSL redirect manager
+Documentation=https://github.com/coderscantina/apexssl/tree/main/docs/guide
+After=network-online.target
+Wants=network-online.target
+
+[Service]
+Type=exec
+User=apexssl
+Group=apexssl
+EnvironmentFile=/etc/apexssl/apexssl.env
+ExecStart=/usr/local/bin/apexssl serve
+Restart=on-failure
+RestartSec=2s
+TimeoutStopSec=30s
+
+# /var/lib/apexssl, owned by the service user. The database lives here.
+StateDirectory=apexssl
+StateDirectoryMode=0750
+ReadWritePaths=/var/lib/apexssl
+UMask=0027
+
+NoNewPrivileges=true
+CapabilityBoundingSet=
+AmbientCapabilities=
+ProtectSystem=strict
+ProtectHome=true
+PrivateTmp=true
+PrivateDevices=true
+ProtectClock=true
+ProtectHostname=true
+ProtectKernelTunables=true
+ProtectKernelModules=true
+ProtectKernelLogs=true
+ProtectControlGroups=true
+ProtectProc=invisible
+RestrictAddressFamilies=AF_INET AF_INET6 AF_UNIX
+RestrictNamespaces=true
+RestrictRealtime=true
+RestrictSUIDSGID=true
+LockPersonality=true
+MemoryDenyWriteExecute=true
+SystemCallArchitectures=native
+SystemCallFilter=@system-service
+SystemCallFilter=~@privileged @resources
+
+[Install]
+WantedBy=multi-user.target
