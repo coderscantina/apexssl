@@ -10,7 +10,7 @@ Requires 01 for generated types. Screens wire to the APIs of 02 and 03 as they l
 
 ## Work
 
-1. The design review is done: build to the settled rules in [design.md](../design.md), using the `/v/<surface>/f` routes in `prototype/` as the reference (run it with `bun run dev` in `prototype/`). Screens the review did not cover (Domains list, Stats, Settings, Tokens, Audit, the admin's users and projects, the scope picker and Cmd+K) follow the same rules and go through one `design-variants` round of their own. `prototype/` is deleted when this milestone closes.
+1. The design review is done: build to the settled rules in [design.md](../design.md). Screens the review did not cover (Domains list, Stats, Settings, Tokens, Audit, the admin's users and projects, the scope picker and Cmd+K) follow the same rules and go through one `design-variants` round of their own. The design prototype was deleted when this milestone closed.
 2. Scaffold `apps/web` like holocron and v1per: Vite, Tailwind 4 tokens, UI primitives copied from holocron (MIT, see [design.md](../design.md)), Bricolage Grotesque via @fontsource, vue-router, Vue Query on generated types, vue-i18n with one `en.json`.
 3. Sign-in, invite acceptance and recovery screens with WebAuthn.
 4. Shell: project switcher, navigation, account menu, Appearance page (theme, accent).

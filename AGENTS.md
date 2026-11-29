@@ -29,10 +29,6 @@ Documentation names a command only after the code adds it.
 
 Filled in once the app runs. The data source is the real ops02 config from `fixtures/ops02`, imported with `apexssl import nginx`.
 
-## Gotchas
-
-- `prototype/` is a throwaway design prototype for milestone 04's review. Don't build on it; it is deleted when 04 closes.
-
 ## Writing
 
 Plain words, sentence case headings, straight quotes, no em dashes. Gitmoji commits with a lowercase plain-language subject, for example `✨ answer prefix rules with their remainder`.
