@@ -1,7 +1,7 @@
 use apexssl_server::config::Config;
 use apexssl_server::identity;
 use apexssl_server::server::Server;
-use apexssl_server::state::{AppState, system_clock};
+use apexssl_server::state::{AppState, Services};
 use clap::{Parser, Subcommand};
 use tracing_subscriber::EnvFilter;
 
@@ -62,7 +62,8 @@ async fn main() -> anyhow::Result<()> {
             Server::bind(config).await?.run(shutdown).await
         }
         Command::Invite { admin: _, config } => {
-            let state = AppState::open(config, system_clock()).await?;
+            let services = Services::system(&config)?;
+            let state = AppState::open(config, services).await?;
             let created = identity::create_admin_invite(&state).await?;
             eprintln!(
                 "Open this link to register the admin's passkey. It works once, within {} days:",
@@ -72,7 +73,8 @@ async fn main() -> anyhow::Result<()> {
             Ok(())
         }
         Command::Recover { email, config } => {
-            let state = AppState::open(config, system_clock()).await?;
+            let services = Services::system(&config)?;
+            let state = AppState::open(config, services).await?;
             let link = identity::create_recovery_link(&state, &email).await?;
             eprintln!(
                 "Open this link to add a passkey for {email}. It works once, within {} hours:",

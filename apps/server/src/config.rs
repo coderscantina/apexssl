@@ -1,6 +1,6 @@
 //! Runtime settings, from command-line flags or `APEXSSL_*` environment variables.
 
-use std::net::SocketAddr;
+use std::net::{IpAddr, SocketAddr};
 use std::path::PathBuf;
 
 use clap::Args;
@@ -42,6 +42,19 @@ pub struct Config {
     /// Address of the internal listener for Caddy's ask requests. Keep it on localhost.
     #[arg(long, env = "APEXSSL_INTERNAL_ADDR", default_value = "127.0.0.1:8082")]
     pub internal_addr: SocketAddr,
+
+    /// Where Caddy terminates TLS, for the certificate check's handshake.
+    #[arg(long, env = "APEXSSL_CADDY_TLS_ADDR", default_value = "127.0.0.1:443")]
+    pub caddy_tls_addr: SocketAddr,
+
+    /// Public resolvers the DNS check asks, comma separated. All of them must agree.
+    #[arg(
+        long,
+        env = "APEXSSL_DNS_RESOLVERS",
+        default_value = "1.1.1.1,8.8.8.8",
+        value_delimiter = ','
+    )]
+    pub dns_resolvers: Vec<IpAddr>,
 
     /// Directory of the built admin UI.
     #[arg(long, env = "APEXSSL_WEB_DIR")]

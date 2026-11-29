@@ -40,6 +40,11 @@ impl Actor {
     pub fn cli(command: &str) -> Self {
         Self::new(ActorKind::Cli, None, command)
     }
+
+    /// The domain lifecycle worker.
+    pub fn system() -> Self {
+        Self::new(ActorKind::System, None, "lifecycle worker")
+    }
 }
 
 /// One entry to [`record`]. Build it with [`Entry::project`] or [`Entry::instance`].

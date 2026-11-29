@@ -339,6 +339,168 @@ pub const ADMIN_PROJECTS_LIST: Route = Route::get(
 )
 .returns::<Page<AdminProject>>(200);
 
+pub const DOMAINS_LIST: Route = Route::get(
+    "/api/v1/domains",
+    "domainsList",
+    "The domains of every project the caller sees, those that need attention first.",
+)
+.returns::<Page<DomainSummary>>(200);
+
+pub const PROJECT_DOMAINS_LIST: Route = Route::get(
+    "/api/v1/projects/{project_id}/domains",
+    "projectDomainsList",
+    "The domains of one project, those that need attention first.",
+)
+.returns::<Page<DomainSummary>>(200);
+
+pub const PROJECT_DOMAINS_CREATE: Route = Route::post(
+    "/api/v1/projects/{project_id}/domains",
+    "projectDomainsCreate",
+    "Adds a domain, or starts a transfer when another project holds it.",
+)
+.takes::<DomainCreate>()
+.returns::<DomainOrTransfer>(201);
+
+pub const DOMAINS_GET: Route = Route::get(
+    "/api/v1/domains/{domain_id}",
+    "domainsGet",
+    "One domain with its DNS and certificate state.",
+)
+.returns::<Domain>(200);
+
+pub const DOMAINS_UPDATE: Route = Route::patch(
+    "/api/v1/domains/{domain_id}",
+    "domainsUpdate",
+    "Changes a domain's default target or its www setting.",
+)
+.takes::<DomainUpdate>()
+.returns::<Domain>(200);
+
+pub const DOMAINS_REMOVE: Route = Route::delete(
+    "/api/v1/domains/{domain_id}",
+    "domainsRemove",
+    "Removes a domain with its rules, counters and transfers.",
+)
+.no_content();
+
+pub const DOMAINS_CHECK: Route = Route::post(
+    "/api/v1/domains/{domain_id}/check",
+    "domainsCheck",
+    "Runs one DNS check, and one certificate check once DNS passed.",
+)
+.returns::<Domain>(200);
+
+pub const DOMAINS_MOVE: Route = Route::post(
+    "/api/v1/domains/{domain_id}/move",
+    "domainsMove",
+    "Moves a domain to another project.",
+)
+.takes::<DomainMove>()
+.returns::<Domain>(200);
+
+pub const DOMAINS_TEST: Route = Route::post(
+    "/api/v1/domains/{domain_id}/test",
+    "domainsTest",
+    "Answers a URL from the live snapshot without counting a hit.",
+)
+.takes::<TestRequest>()
+.returns::<TestResult>(200);
+
+pub const TRANSFERS_LIST: Route = Route::get(
+    "/api/v1/projects/{project_id}/transfers",
+    "transfersList",
+    "Transfers the project started and transfers of its domains.",
+)
+.returns::<Page<Transfer>>(200);
+
+pub const TRANSFERS_CHECK: Route = Route::post(
+    "/api/v1/projects/{project_id}/transfers/{transfer_id}/check",
+    "transfersCheck",
+    "Checks the TXT record of a transfer and moves the domain once it resolves.",
+)
+.returns::<DomainOrTransfer>(200);
+
+pub const TRANSFERS_CANCEL: Route = Route::delete(
+    "/api/v1/projects/{project_id}/transfers/{transfer_id}",
+    "transfersCancel",
+    "Cancels a transfer.",
+)
+.no_content();
+
+pub const RULES_LIST: Route = Route::get(
+    "/api/v1/domains/{domain_id}/rules",
+    "rulesList",
+    "The rules of a domain.",
+)
+.returns::<Page<Rule>>(200);
+
+pub const RULES_CREATE: Route = Route::post(
+    "/api/v1/domains/{domain_id}/rules",
+    "rulesCreate",
+    "Adds a rule. A regex rule goes last.",
+)
+.takes::<RuleInput>()
+.returns::<Rule>(201);
+
+pub const RULES_REPLACE: Route = Route::put(
+    "/api/v1/domains/{domain_id}/rules",
+    "rulesReplace",
+    "Replaces the whole rule set, from JSON or CSV. Query dry_run previews it.",
+)
+.takes::<RuleSet>()
+.returns::<ReplaceResult>(200);
+
+pub const RULES_EXPORT: Route = Route::get(
+    "/api/v1/domains/{domain_id}/rules.csv",
+    "rulesExport",
+    "The rules and default of a domain as CSV.",
+);
+
+pub const RULES_ORDER: Route = Route::put(
+    "/api/v1/domains/{domain_id}/rules/order",
+    "rulesOrder",
+    "Sets the order of the regex rules.",
+)
+.takes::<RuleOrder>()
+.no_content();
+
+pub const RULES_GET: Route = Route::get(
+    "/api/v1/domains/{domain_id}/rules/{rule_id}",
+    "rulesGet",
+    "One rule.",
+)
+.returns::<Rule>(200);
+
+pub const RULES_UPDATE: Route = Route::patch(
+    "/api/v1/domains/{domain_id}/rules/{rule_id}",
+    "rulesUpdate",
+    "Changes a rule.",
+)
+.takes::<RulePatch>()
+.returns::<Rule>(200);
+
+pub const RULES_DELETE: Route = Route::delete(
+    "/api/v1/domains/{domain_id}/rules/{rule_id}",
+    "rulesDelete",
+    "Deletes a rule.",
+)
+.no_content();
+
+pub const ADMIN_SETTINGS_GET: Route = Route::get(
+    "/api/v1/admin/settings",
+    "adminSettingsGet",
+    "The instance settings.",
+)
+.returns::<Settings>(200);
+
+pub const ADMIN_SETTINGS_UPDATE: Route = Route::patch(
+    "/api/v1/admin/settings",
+    "adminSettingsUpdate",
+    "Sets the public addresses DNS checks expect.",
+)
+.takes::<SettingsUpdate>()
+.returns::<Settings>(200);
+
 pub const ALL: &[Route] = &[
     HEALTH,
     SESSION_START,
@@ -385,6 +547,28 @@ pub const ALL: &[Route] = &[
     ADMIN_USERS_UPDATE,
     ADMIN_USERS_REMOVE,
     ADMIN_PROJECTS_LIST,
+    DOMAINS_LIST,
+    PROJECT_DOMAINS_LIST,
+    PROJECT_DOMAINS_CREATE,
+    DOMAINS_GET,
+    DOMAINS_UPDATE,
+    DOMAINS_REMOVE,
+    DOMAINS_CHECK,
+    DOMAINS_MOVE,
+    DOMAINS_TEST,
+    TRANSFERS_LIST,
+    TRANSFERS_CHECK,
+    TRANSFERS_CANCEL,
+    RULES_LIST,
+    RULES_CREATE,
+    RULES_REPLACE,
+    RULES_EXPORT,
+    RULES_ORDER,
+    RULES_GET,
+    RULES_UPDATE,
+    RULES_DELETE,
+    ADMIN_SETTINGS_GET,
+    ADMIN_SETTINGS_UPDATE,
 ];
 
 /// Types every client needs that no route names, such as the error body.

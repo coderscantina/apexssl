@@ -1,6 +1,7 @@
 use std::borrow::Cow;
 use std::fmt;
 
+use apexssl_engine::{ValidationCode, ValidationError};
 use apexssl_protocol::{AccessRole, ErrorBody, ErrorCode, ErrorDetail};
 use axum::Json;
 use axum::http::StatusCode;
@@ -28,6 +29,20 @@ impl ApiError {
 
     pub fn code(&self) -> ErrorCode {
         self.code
+    }
+
+    pub fn message(&self) -> &str {
+        &self.message
+    }
+
+    pub fn field(&self) -> Option<&str> {
+        self.field.as_deref()
+    }
+
+    /// The same error with its field renamed.
+    pub fn map_field(mut self, rename: impl FnOnce(&str) -> String) -> Self {
+        self.field = self.field.as_deref().map(rename);
+        self
     }
 
     pub fn unauthenticated() -> Self {
@@ -88,6 +103,23 @@ impl std::error::Error for ApiError {}
 impl From<sqlx::Error> for ApiError {
     fn from(error: sqlx::Error) -> Self {
         Self::internal(error)
+    }
+}
+
+impl From<anyhow::Error> for ApiError {
+    fn from(error: anyhow::Error) -> Self {
+        Self::internal(format!("{error:#}"))
+    }
+}
+
+/// `rule_exists` answers 409, every other engine problem 422 `validation`.
+impl From<ValidationError> for ApiError {
+    fn from(error: ValidationError) -> Self {
+        let code = match error.code {
+            ValidationCode::RuleExists => ErrorCode::RuleExists,
+            _ => ErrorCode::Validation,
+        };
+        Self::new(code, error.code.to_string()).with_field(&error.field)
     }
 }
 

@@ -1152,6 +1152,671 @@
           }
         }
       }
+    },
+    "/api/v1/domains": {
+      "get": {
+        "operationId": "domainsList",
+        "summary": "The domains of every project the caller sees, those that need attention first.",
+        "responses": {
+          "200": {
+            "description": "Success",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/DomainSummaryPage"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/projects/{project_id}/domains": {
+      "get": {
+        "operationId": "projectDomainsList",
+        "summary": "The domains of one project, those that need attention first.",
+        "parameters": [
+          {
+            "name": "project_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Success",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/DomainSummaryPage"
+                }
+              }
+            }
+          }
+        }
+      },
+      "post": {
+        "operationId": "projectDomainsCreate",
+        "summary": "Adds a domain, or starts a transfer when another project holds it.",
+        "parameters": [
+          {
+            "name": "project_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/DomainCreate"
+              }
+            }
+          }
+        },
+        "responses": {
+          "201": {
+            "description": "Success",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/DomainOrTransfer"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/domains/{domain_id}": {
+      "get": {
+        "operationId": "domainsGet",
+        "summary": "One domain with its DNS and certificate state.",
+        "parameters": [
+          {
+            "name": "domain_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Success",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Domain"
+                }
+              }
+            }
+          }
+        }
+      },
+      "patch": {
+        "operationId": "domainsUpdate",
+        "summary": "Changes a domain's default target or its www setting.",
+        "parameters": [
+          {
+            "name": "domain_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/DomainUpdate"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Success",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Domain"
+                }
+              }
+            }
+          }
+        }
+      },
+      "delete": {
+        "operationId": "domainsRemove",
+        "summary": "Removes a domain with its rules, counters and transfers.",
+        "parameters": [
+          {
+            "name": "domain_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "204": {
+            "description": "Success"
+          }
+        }
+      }
+    },
+    "/api/v1/domains/{domain_id}/check": {
+      "post": {
+        "operationId": "domainsCheck",
+        "summary": "Runs one DNS check, and one certificate check once DNS passed.",
+        "parameters": [
+          {
+            "name": "domain_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Success",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Domain"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/domains/{domain_id}/move": {
+      "post": {
+        "operationId": "domainsMove",
+        "summary": "Moves a domain to another project.",
+        "parameters": [
+          {
+            "name": "domain_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/DomainMove"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Success",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Domain"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/domains/{domain_id}/test": {
+      "post": {
+        "operationId": "domainsTest",
+        "summary": "Answers a URL from the live snapshot without counting a hit.",
+        "parameters": [
+          {
+            "name": "domain_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/TestRequest"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Success",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/TestResult"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/projects/{project_id}/transfers": {
+      "get": {
+        "operationId": "transfersList",
+        "summary": "Transfers the project started and transfers of its domains.",
+        "parameters": [
+          {
+            "name": "project_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Success",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/TransferPage"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/projects/{project_id}/transfers/{transfer_id}/check": {
+      "post": {
+        "operationId": "transfersCheck",
+        "summary": "Checks the TXT record of a transfer and moves the domain once it resolves.",
+        "parameters": [
+          {
+            "name": "project_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "transfer_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Success",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/DomainOrTransfer"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/projects/{project_id}/transfers/{transfer_id}": {
+      "delete": {
+        "operationId": "transfersCancel",
+        "summary": "Cancels a transfer.",
+        "parameters": [
+          {
+            "name": "project_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "transfer_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "204": {
+            "description": "Success"
+          }
+        }
+      }
+    },
+    "/api/v1/domains/{domain_id}/rules": {
+      "get": {
+        "operationId": "rulesList",
+        "summary": "The rules of a domain.",
+        "parameters": [
+          {
+            "name": "domain_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Success",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/RulePage"
+                }
+              }
+            }
+          }
+        }
+      },
+      "post": {
+        "operationId": "rulesCreate",
+        "summary": "Adds a rule. A regex rule goes last.",
+        "parameters": [
+          {
+            "name": "domain_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/RuleInput"
+              }
+            }
+          }
+        },
+        "responses": {
+          "201": {
+            "description": "Success",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Rule"
+                }
+              }
+            }
+          }
+        }
+      },
+      "put": {
+        "operationId": "rulesReplace",
+        "summary": "Replaces the whole rule set, from JSON or CSV. Query dry_run previews it.",
+        "parameters": [
+          {
+            "name": "domain_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/RuleSet"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Success",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ReplaceResult"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/domains/{domain_id}/rules.csv": {
+      "get": {
+        "operationId": "rulesExport",
+        "summary": "The rules and default of a domain as CSV.",
+        "parameters": [
+          {
+            "name": "domain_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Success"
+          }
+        }
+      }
+    },
+    "/api/v1/domains/{domain_id}/rules/order": {
+      "put": {
+        "operationId": "rulesOrder",
+        "summary": "Sets the order of the regex rules.",
+        "parameters": [
+          {
+            "name": "domain_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/RuleOrder"
+              }
+            }
+          }
+        },
+        "responses": {
+          "204": {
+            "description": "Success"
+          }
+        }
+      }
+    },
+    "/api/v1/domains/{domain_id}/rules/{rule_id}": {
+      "get": {
+        "operationId": "rulesGet",
+        "summary": "One rule.",
+        "parameters": [
+          {
+            "name": "domain_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "rule_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Success",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Rule"
+                }
+              }
+            }
+          }
+        }
+      },
+      "patch": {
+        "operationId": "rulesUpdate",
+        "summary": "Changes a rule.",
+        "parameters": [
+          {
+            "name": "domain_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "rule_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/RulePatch"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Success",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Rule"
+                }
+              }
+            }
+          }
+        }
+      },
+      "delete": {
+        "operationId": "rulesDelete",
+        "summary": "Deletes a rule.",
+        "parameters": [
+          {
+            "name": "domain_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "rule_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "204": {
+            "description": "Success"
+          }
+        }
+      }
+    },
+    "/api/v1/admin/settings": {
+      "get": {
+        "operationId": "adminSettingsGet",
+        "summary": "The instance settings.",
+        "responses": {
+          "200": {
+            "description": "Success",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Settings"
+                }
+              }
+            }
+          }
+        }
+      },
+      "patch": {
+        "operationId": "adminSettingsUpdate",
+        "summary": "Sets the public addresses DNS checks expect.",
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/SettingsUpdate"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Success",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Settings"
+                }
+              }
+            }
+          }
+        }
+      }
     }
   },
   "components": {
@@ -2290,6 +2955,1127 @@
           "member_count",
           "owners"
         ]
+      },
+      "DomainSummaryPage": {
+        "type": "object",
+        "properties": {
+          "items": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/DomainSummary"
+            }
+          },
+          "next_cursor": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "description": "Pass as `cursor` for the next page. null on the last page."
+          }
+        },
+        "required": [
+          "items"
+        ],
+        "description": "A list answer. Lists that are not paged return everything with `next_cursor: null`."
+      },
+      "DomainSummary": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "project_id": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "project_name": {
+            "type": "string"
+          },
+          "name": {
+            "type": "string"
+          },
+          "include_www": {
+            "type": "boolean"
+          },
+          "state": {
+            "$ref": "#/components/schemas/DomainState"
+          },
+          "dns_ok": {
+            "type": "boolean",
+            "description": "false while the last DNS check did not pass. An active domain with false is shown as\n\"Invalid configuration\"."
+          },
+          "default_target": {
+            "type": "string"
+          },
+          "default_status": {
+            "type": "integer",
+            "format": "uint16",
+            "minimum": 0,
+            "maximum": 65535
+          },
+          "rule_count": {
+            "type": "integer",
+            "format": "uint32",
+            "minimum": 0
+          },
+          "hits_today": {
+            "type": "integer",
+            "format": "uint64",
+            "minimum": 0,
+            "description": "Hits today so far (UTC)."
+          },
+          "hits_30d": {
+            "type": "array",
+            "items": {
+              "type": "integer",
+              "format": "uint64",
+              "minimum": 0
+            },
+            "description": "Hits per day for the last 30 days, oldest first, today last."
+          },
+          "created_at": {
+            "type": "integer",
+            "format": "int64"
+          }
+        },
+        "required": [
+          "id",
+          "project_id",
+          "project_name",
+          "name",
+          "include_www",
+          "state",
+          "dns_ok",
+          "default_target",
+          "default_status",
+          "rule_count",
+          "hits_today",
+          "hits_30d",
+          "created_at"
+        ],
+        "description": "A domain in a list."
+      },
+      "DomainState": {
+        "type": "string",
+        "enum": [
+          "pending_dns",
+          "misconfigured",
+          "issuing",
+          "active",
+          "cert_failed"
+        ],
+        "description": "Where a domain is in onboarding. See `docs/contracts/domain-lifecycle.md`."
+      },
+      "DomainCreate": {
+        "type": "object",
+        "additionalProperties": false,
+        "properties": {
+          "name": {
+            "type": "string"
+          },
+          "default_target": {
+            "type": "string"
+          },
+          "include_www": {
+            "type": [
+              "boolean",
+              "null"
+            ],
+            "description": "Defaults to true.",
+            "default": null
+          },
+          "default_status": {
+            "type": [
+              "integer",
+              "null"
+            ],
+            "format": "uint16",
+            "minimum": 0,
+            "maximum": 65535,
+            "description": "Defaults to 301.",
+            "default": null
+          },
+          "default_keep_path": {
+            "type": [
+              "boolean",
+              "null"
+            ],
+            "description": "Defaults to false.",
+            "default": null
+          },
+          "default_keep_query": {
+            "type": [
+              "boolean",
+              "null"
+            ],
+            "description": "Defaults to false.",
+            "default": null
+          }
+        },
+        "required": [
+          "name",
+          "default_target"
+        ]
+      },
+      "DomainOrTransfer": {
+        "type": "object",
+        "properties": {
+          "domain": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/Domain"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "transfer": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/Transfer"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          }
+        },
+        "description": "The answer to adding a domain or checking a transfer: exactly one of the two is set."
+      },
+      "Domain": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "project_id": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "project_name": {
+            "type": "string"
+          },
+          "name": {
+            "type": "string"
+          },
+          "include_www": {
+            "type": "boolean"
+          },
+          "state": {
+            "$ref": "#/components/schemas/DomainState"
+          },
+          "dns_ok": {
+            "type": "boolean",
+            "description": "false while the last DNS check did not pass."
+          },
+          "default_target": {
+            "type": "string"
+          },
+          "default_status": {
+            "type": "integer",
+            "format": "uint16",
+            "minimum": 0,
+            "maximum": 65535
+          },
+          "default_keep_path": {
+            "type": "boolean"
+          },
+          "default_keep_query": {
+            "type": "boolean"
+          },
+          "rule_count": {
+            "type": "integer",
+            "format": "uint32",
+            "minimum": 0
+          },
+          "created_at": {
+            "type": "integer",
+            "format": "int64"
+          },
+          "state_changed_at": {
+            "type": "integer",
+            "format": "int64"
+          },
+          "dns": {
+            "$ref": "#/components/schemas/DomainDns"
+          },
+          "certificate": {
+            "$ref": "#/components/schemas/DomainCertificate"
+          },
+          "transfer_pending": {
+            "type": "boolean",
+            "description": "true while another project claims this domain."
+          },
+          "updated_at": {
+            "type": "integer",
+            "format": "int64"
+          }
+        },
+        "required": [
+          "id",
+          "project_id",
+          "project_name",
+          "name",
+          "include_www",
+          "state",
+          "dns_ok",
+          "default_target",
+          "default_status",
+          "default_keep_path",
+          "default_keep_query",
+          "rule_count",
+          "created_at",
+          "state_changed_at",
+          "dns",
+          "certificate",
+          "transfer_pending",
+          "updated_at"
+        ],
+        "description": "One domain with its lifecycle details."
+      },
+      "DomainDns": {
+        "type": "object",
+        "properties": {
+          "checked_at": {
+            "type": [
+              "integer",
+              "null"
+            ],
+            "format": "int64"
+          },
+          "next_check_at": {
+            "type": [
+              "integer",
+              "null"
+            ],
+            "format": "int64"
+          },
+          "records": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/DnsRecord"
+            }
+          }
+        },
+        "required": [
+          "records"
+        ]
+      },
+      "DnsRecord": {
+        "type": "object",
+        "properties": {
+          "name": {
+            "type": "string"
+          },
+          "type": {
+            "$ref": "#/components/schemas/DnsRecordType"
+          },
+          "expected": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            },
+            "description": "Empty for an AAAA record that must not exist."
+          },
+          "found": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            }
+          },
+          "status": {
+            "$ref": "#/components/schemas/DnsRecordStatus"
+          },
+          "resolvers_agree": {
+            "type": "boolean",
+            "description": "false while the two resolvers answer differently."
+          }
+        },
+        "required": [
+          "name",
+          "type",
+          "expected",
+          "found",
+          "status",
+          "resolvers_agree"
+        ],
+        "description": "One record of the expected records table of the lifecycle contract, with what the last\ncheck found."
+      },
+      "DnsRecordType": {
+        "type": "string",
+        "enum": [
+          "A",
+          "AAAA",
+          "CNAME",
+          "TXT"
+        ]
+      },
+      "DnsRecordStatus": {
+        "type": "string",
+        "enum": [
+          "ok",
+          "missing",
+          "wrong",
+          "unexpected"
+        ]
+      },
+      "DomainCertificate": {
+        "type": "object",
+        "properties": {
+          "checked_at": {
+            "type": [
+              "integer",
+              "null"
+            ],
+            "format": "int64"
+          },
+          "not_after": {
+            "type": [
+              "integer",
+              "null"
+            ],
+            "format": "int64"
+          },
+          "issuer": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "error": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/CertError"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          }
+        }
+      },
+      "CertError": {
+        "oneOf": [
+          {
+            "type": "string",
+            "const": "handshake_failed",
+            "description": "Caddy ended the handshake with an alert. Issuance failed or is still failing."
+          },
+          {
+            "type": "string",
+            "const": "handshake_timeout",
+            "description": "No certificate after 180 s."
+          },
+          {
+            "type": "string",
+            "const": "name_mismatch",
+            "description": "The certificate does not cover the name."
+          },
+          {
+            "type": "string",
+            "const": "expired",
+            "description": "The certificate is outside its validity period."
+          }
+        ],
+        "description": "What the certificate check found when it failed."
+      },
+      "Transfer": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "domain_name": {
+            "type": "string"
+          },
+          "direction": {
+            "$ref": "#/components/schemas/TransferDirection",
+            "description": "\"incoming\": this project claims the domain. \"outgoing\": another project claims a domain\nof this one."
+          },
+          "record": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/DnsRecord"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "The TXT record to set. null on an outgoing transfer."
+          },
+          "checked_at": {
+            "type": [
+              "integer",
+              "null"
+            ],
+            "format": "int64"
+          },
+          "next_check_at": {
+            "type": [
+              "integer",
+              "null"
+            ],
+            "format": "int64"
+          },
+          "created_at": {
+            "type": "integer",
+            "format": "int64"
+          }
+        },
+        "required": [
+          "id",
+          "domain_name",
+          "direction",
+          "created_at"
+        ],
+        "description": "A claim on a domain another project holds, proven with a TXT record."
+      },
+      "TransferDirection": {
+        "type": "string",
+        "enum": [
+          "incoming",
+          "outgoing"
+        ]
+      },
+      "DomainUpdate": {
+        "type": "object",
+        "additionalProperties": false,
+        "properties": {
+          "default_target": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "default": null
+          },
+          "include_www": {
+            "type": [
+              "boolean",
+              "null"
+            ],
+            "default": null
+          },
+          "default_status": {
+            "type": [
+              "integer",
+              "null"
+            ],
+            "format": "uint16",
+            "minimum": 0,
+            "maximum": 65535,
+            "default": null
+          },
+          "default_keep_path": {
+            "type": [
+              "boolean",
+              "null"
+            ],
+            "default": null
+          },
+          "default_keep_query": {
+            "type": [
+              "boolean",
+              "null"
+            ],
+            "default": null
+          }
+        },
+        "description": "Changes only the fields it names."
+      },
+      "DomainMove": {
+        "type": "object",
+        "additionalProperties": false,
+        "properties": {
+          "project_id": {
+            "type": "string",
+            "format": "uuid"
+          }
+        },
+        "required": [
+          "project_id"
+        ]
+      },
+      "TestRequest": {
+        "type": "object",
+        "additionalProperties": false,
+        "properties": {
+          "url": {
+            "type": "string",
+            "description": "An absolute URL on the domain or its `www`, or a path starting with `/`."
+          }
+        },
+        "required": [
+          "url"
+        ]
+      },
+      "TestResult": {
+        "type": "object",
+        "properties": {
+          "normalized_path": {
+            "type": "string"
+          },
+          "matched": {
+            "$ref": "#/components/schemas/TestMatch"
+          },
+          "rule_id": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "format": "uuid"
+          },
+          "status": {
+            "type": "integer",
+            "format": "uint16",
+            "minimum": 0,
+            "maximum": 65535
+          },
+          "location": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "normalized_path",
+          "matched",
+          "status",
+          "location"
+        ],
+        "description": "How the live snapshot answers a URL."
+      },
+      "TestMatch": {
+        "type": "string",
+        "enum": [
+          "exact",
+          "prefix",
+          "regex",
+          "default"
+        ]
+      },
+      "TransferPage": {
+        "type": "object",
+        "properties": {
+          "items": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/Transfer"
+            }
+          },
+          "next_cursor": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "description": "Pass as `cursor` for the next page. null on the last page."
+          }
+        },
+        "required": [
+          "items"
+        ],
+        "description": "A list answer. Lists that are not paged return everything with `next_cursor: null`."
+      },
+      "RulePage": {
+        "type": "object",
+        "properties": {
+          "items": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/Rule"
+            }
+          },
+          "next_cursor": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "description": "Pass as `cursor` for the next page. null on the last page."
+          }
+        },
+        "required": [
+          "items"
+        ],
+        "description": "A list answer. Lists that are not paged return everything with `next_cursor: null`."
+      },
+      "Rule": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "domain_id": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "kind": {
+            "$ref": "#/components/schemas/RuleKind"
+          },
+          "source": {
+            "type": "string"
+          },
+          "target": {
+            "type": "string"
+          },
+          "status": {
+            "type": "integer",
+            "format": "uint16",
+            "minimum": 0,
+            "maximum": 65535
+          },
+          "keep_query": {
+            "type": "boolean"
+          },
+          "position": {
+            "type": "integer",
+            "format": "int64",
+            "description": "1, 2, 3 ... among the regex rules of the domain. 0 on exact and prefix rules."
+          },
+          "enabled": {
+            "type": "boolean"
+          },
+          "hits": {
+            "type": "integer",
+            "format": "uint64",
+            "minimum": 0,
+            "description": "Hits in the `from` to `to` range of the request, by default the last 30 days."
+          },
+          "created_at": {
+            "type": "integer",
+            "format": "int64"
+          },
+          "updated_at": {
+            "type": "integer",
+            "format": "int64"
+          }
+        },
+        "required": [
+          "id",
+          "domain_id",
+          "kind",
+          "source",
+          "target",
+          "status",
+          "keep_query",
+          "position",
+          "enabled",
+          "hits",
+          "created_at",
+          "updated_at"
+        ]
+      },
+      "RuleKind": {
+        "type": "string",
+        "enum": [
+          "exact",
+          "prefix",
+          "regex"
+        ]
+      },
+      "RuleInput": {
+        "type": "object",
+        "additionalProperties": false,
+        "properties": {
+          "kind": {
+            "$ref": "#/components/schemas/RuleKind"
+          },
+          "source": {
+            "type": "string"
+          },
+          "target": {
+            "type": "string"
+          },
+          "status": {
+            "type": [
+              "integer",
+              "null"
+            ],
+            "format": "uint16",
+            "minimum": 0,
+            "maximum": 65535,
+            "description": "Defaults to 301.",
+            "default": null
+          },
+          "keep_query": {
+            "type": [
+              "boolean",
+              "null"
+            ],
+            "description": "Defaults to false.",
+            "default": null
+          },
+          "enabled": {
+            "type": [
+              "boolean",
+              "null"
+            ],
+            "description": "Defaults to true.",
+            "default": null
+          }
+        },
+        "required": [
+          "kind",
+          "source",
+          "target"
+        ]
+      },
+      "RuleSet": {
+        "type": "object",
+        "additionalProperties": false,
+        "properties": {
+          "default": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/RuleSetDefault"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "Left out: the domain's default stays as it is.",
+            "default": null
+          },
+          "rules": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/RuleInput"
+            },
+            "description": "Regex rules get their position from their order here."
+          }
+        },
+        "required": [
+          "rules"
+        ],
+        "description": "The whole rule set of a domain, for `PUT .../rules`."
+      },
+      "RuleSetDefault": {
+        "type": "object",
+        "additionalProperties": false,
+        "properties": {
+          "target": {
+            "type": "string"
+          },
+          "status": {
+            "type": "integer",
+            "format": "uint16",
+            "minimum": 0,
+            "maximum": 65535
+          },
+          "keep_path": {
+            "type": "boolean"
+          },
+          "keep_query": {
+            "type": "boolean"
+          }
+        },
+        "required": [
+          "target",
+          "status",
+          "keep_path",
+          "keep_query"
+        ]
+      },
+      "ReplaceResult": {
+        "type": "object",
+        "properties": {
+          "dry_run": {
+            "type": "boolean"
+          },
+          "added": {
+            "type": "integer",
+            "format": "uint32",
+            "minimum": 0
+          },
+          "changed": {
+            "type": "integer",
+            "format": "uint32",
+            "minimum": 0
+          },
+          "removed": {
+            "type": "integer",
+            "format": "uint32",
+            "minimum": 0
+          },
+          "unchanged": {
+            "type": "integer",
+            "format": "uint32",
+            "minimum": 0
+          },
+          "default_changed": {
+            "type": "boolean"
+          },
+          "changes": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/RuleChange"
+            },
+            "description": "The first 1,000 differences."
+          },
+          "changes_truncated": {
+            "type": "boolean"
+          },
+          "errors": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/FieldProblem"
+            },
+            "description": "Only on a dry run of an invalid body: up to 100 problems. A real write answers 422 with\nthe first."
+          }
+        },
+        "required": [
+          "dry_run",
+          "added",
+          "changed",
+          "removed",
+          "unchanged",
+          "default_changed",
+          "changes",
+          "changes_truncated",
+          "errors"
+        ]
+      },
+      "RuleChange": {
+        "type": "object",
+        "properties": {
+          "change": {
+            "$ref": "#/components/schemas/ChangeKind"
+          },
+          "kind": {
+            "$ref": "#/components/schemas/RuleKind"
+          },
+          "source": {
+            "type": "string"
+          },
+          "before": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/RuleValues"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "after": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/RuleValues"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          }
+        },
+        "required": [
+          "change",
+          "kind",
+          "source"
+        ]
+      },
+      "ChangeKind": {
+        "type": "string",
+        "enum": [
+          "added",
+          "changed",
+          "removed"
+        ]
+      },
+      "RuleValues": {
+        "type": "object",
+        "properties": {
+          "target": {
+            "type": "string"
+          },
+          "status": {
+            "type": "integer",
+            "format": "uint16",
+            "minimum": 0,
+            "maximum": 65535
+          },
+          "keep_query": {
+            "type": "boolean"
+          },
+          "enabled": {
+            "type": "boolean"
+          }
+        },
+        "required": [
+          "target",
+          "status",
+          "keep_query",
+          "enabled"
+        ],
+        "description": "A rule's values besides its kind and source."
+      },
+      "FieldProblem": {
+        "type": "object",
+        "properties": {
+          "field": {
+            "type": "string"
+          },
+          "message": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "field",
+          "message"
+        ]
+      },
+      "RuleOrder": {
+        "type": "object",
+        "additionalProperties": false,
+        "properties": {
+          "rule_ids": {
+            "type": "array",
+            "items": {
+              "type": "string",
+              "format": "uuid"
+            }
+          }
+        },
+        "required": [
+          "rule_ids"
+        ],
+        "description": "The ids of every regex rule of a domain, in their new order."
+      },
+      "RulePatch": {
+        "type": "object",
+        "additionalProperties": false,
+        "properties": {
+          "kind": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/RuleKind"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "default": null
+          },
+          "source": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "default": null
+          },
+          "target": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "default": null
+          },
+          "status": {
+            "type": [
+              "integer",
+              "null"
+            ],
+            "format": "uint16",
+            "minimum": 0,
+            "maximum": 65535,
+            "default": null
+          },
+          "keep_query": {
+            "type": [
+              "boolean",
+              "null"
+            ],
+            "default": null
+          },
+          "enabled": {
+            "type": [
+              "boolean",
+              "null"
+            ],
+            "default": null
+          }
+        },
+        "description": "Changes only the fields it names."
+      },
+      "Settings": {
+        "type": "object",
+        "properties": {
+          "public_url": {
+            "type": "string"
+          },
+          "public_ipv4": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "description": "The addresses DNS checks expect. null until an admin sets them."
+          },
+          "public_ipv6": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "detected_ipv4": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "description": "What the instance detected at start, to offer for confirmation."
+          },
+          "detected_ipv6": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "dns_resolvers": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            }
+          },
+          "invite_ttl_days": {
+            "type": "integer",
+            "format": "uint32",
+            "minimum": 0
+          },
+          "recovery_ttl_hours": {
+            "type": "integer",
+            "format": "uint32",
+            "minimum": 0
+          },
+          "version": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "public_url",
+          "dns_resolvers",
+          "invite_ttl_days",
+          "recovery_ttl_hours",
+          "version"
+        ],
+        "description": "The instance settings an admin sees."
+      },
+      "SettingsUpdate": {
+        "type": "object",
+        "properties": {
+          "public_ipv4": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "public_ipv6": {
+            "type": [
+              "string",
+              "null"
+            ]
+          }
+        },
+        "description": "Changes only the fields it names. null clears an address."
       },
       "ErrorBody": {
         "type": "object",

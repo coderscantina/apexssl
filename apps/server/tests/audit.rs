@@ -2,13 +2,17 @@
 
 mod common;
 
+use apexssl_protocol::DnsRecordType;
 use apexssl_protocol::routes::{self, Method};
 use common::{App, Auth, Authenticator, accept_new, first_admin, link_token};
 use serde_json::{Value, json};
 use uuid::Uuid;
 
-/// Write routes the API contract exempts from the audit log.
+/// Write routes the API contract exempts from the audit log. The URL tester and the two
+/// "Check now" calls change no settings, and the contract's action table has no action for them.
 const EXEMPT: &[&str] = &[
+    "domainsTest",
+    "domainsCheck",
     "sessionStart",
     "sessionFinish",
     "sessionEnd",
@@ -82,6 +86,46 @@ impl World {
             Some(json!({ "challenge_id": ceremony["challenge_id"], "credential": credential, "name": "Spare" })),
         )
         .await
+    }
+
+    /// A domain of the project, added by its owner. Answers its id.
+    async fn domain(&self, name: &str) -> String {
+        let path = format!("/api/v1/projects/{}/domains", self.project);
+        let body = json!({ "name": name, "default_target": "https://target.example/" });
+        let added = self.call("POST", &path, &self.owner, Some(body)).await;
+        added["domain"]["id"].as_str().unwrap().to_owned()
+    }
+
+    /// A rule of the domain `domain_id`. Answers its id.
+    async fn rule(&self, domain_id: &str, kind: &str, source: &str) -> String {
+        let path = format!("/api/v1/domains/{domain_id}/rules");
+        let body =
+            json!({ "kind": kind, "source": source, "target": "https://target.example/new" });
+        let rule = self.call("POST", &path, &self.owner, Some(body)).await;
+        rule["id"].as_str().unwrap().to_owned()
+    }
+
+    /// The project's claim on a domain that another project holds. Answers the transfer.
+    async fn transfer(&self) -> Value {
+        let body =
+            json!({ "name": "claimed.example", "default_target": "https://target.example/" });
+        let holder = self
+            .call(
+                "POST",
+                "/api/v1/projects",
+                &self.admin,
+                Some(json!({ "name": "Holder" })),
+            )
+            .await;
+        let path = format!(
+            "/api/v1/projects/{}/domains",
+            holder["id"].as_str().unwrap()
+        );
+        self.call("POST", &path, &self.admin, Some(body.clone()))
+            .await;
+        let path = format!("/api/v1/projects/{}/domains", self.project);
+        let claim = self.call("POST", &path, &self.owner, Some(body)).await;
+        claim["transfer"].clone()
     }
 
     /// Runs the write route `operation_id` and answers the action it must record.
@@ -280,6 +324,104 @@ impl World {
                 )
                 .await;
                 "user.remove"
+            }
+            "projectDomainsCreate" => {
+                self.domain("new.example").await;
+                "domain.add"
+            }
+            "domainsUpdate" => {
+                let id = self.domain("new.example").await;
+                let body = Some(json!({ "default_target": "https://target.example/changed" }));
+                self.call("PATCH", &format!("/api/v1/domains/{id}"), &owner, body)
+                    .await;
+                "domain.update"
+            }
+            "domainsRemove" => {
+                let id = self.domain("new.example").await;
+                self.call("DELETE", &format!("/api/v1/domains/{id}"), &owner, None)
+                    .await;
+                "domain.remove"
+            }
+            "domainsMove" => {
+                let id = self.domain("new.example").await;
+                let other = self
+                    .call(
+                        "POST",
+                        "/api/v1/projects",
+                        &admin,
+                        Some(json!({ "name": "Other" })),
+                    )
+                    .await;
+                let body = Some(json!({ "project_id": other["id"] }));
+                self.call("POST", &format!("/api/v1/domains/{id}/move"), &admin, body)
+                    .await;
+                "domain.move_in"
+            }
+            "transfersCheck" => {
+                let transfer = self.transfer().await;
+                let record = &transfer["record"];
+                self.app.dns.set(
+                    record["name"].as_str().unwrap(),
+                    DnsRecordType::Txt,
+                    &[record["expected"][0].as_str().unwrap()],
+                );
+                let id = transfer["id"].as_str().unwrap();
+                let path = format!("/api/v1/projects/{project}/transfers/{id}/check");
+                let checked = self.call("POST", &path, &owner, None).await;
+                assert!(checked["domain"].is_object(), "{checked}");
+                "domain.move_in"
+            }
+            "transfersCancel" => {
+                let transfer = self.transfer().await;
+                let id = transfer["id"].as_str().unwrap();
+                let path = format!("/api/v1/projects/{project}/transfers/{id}");
+                self.call("DELETE", &path, &owner, None).await;
+                "transfer.cancel"
+            }
+            "rulesCreate" => {
+                let id = self.domain("new.example").await;
+                self.rule(&id, "exact", "/old").await;
+                "rule.create"
+            }
+            "rulesUpdate" => {
+                let id = self.domain("new.example").await;
+                let rule = self.rule(&id, "exact", "/old").await;
+                let path = format!("/api/v1/domains/{id}/rules/{rule}");
+                let body = Some(json!({ "target": "https://target.example/changed" }));
+                self.call("PATCH", &path, &owner, body).await;
+                "rule.update"
+            }
+            "rulesDelete" => {
+                let id = self.domain("new.example").await;
+                let rule = self.rule(&id, "exact", "/old").await;
+                let path = format!("/api/v1/domains/{id}/rules/{rule}");
+                self.call("DELETE", &path, &owner, None).await;
+                "rule.delete"
+            }
+            "rulesOrder" => {
+                let id = self.domain("new.example").await;
+                let first = self.rule(&id, "regex", "^/a").await;
+                let second = self.rule(&id, "regex", "^/b").await;
+                let path = format!("/api/v1/domains/{id}/rules/order");
+                let body = Some(json!({ "rule_ids": [second, first] }));
+                self.call("PUT", &path, &owner, body).await;
+                "rule.reorder"
+            }
+            "rulesReplace" => {
+                let id = self.domain("new.example").await;
+                let rules = [
+                    json!({ "kind": "exact", "source": "/only", "target": "https://target.example/only" }),
+                ];
+                let body = Some(json!({ "rules": rules }));
+                self.call("PUT", &format!("/api/v1/domains/{id}/rules"), &owner, body)
+                    .await;
+                "rule.replace"
+            }
+            "adminSettingsUpdate" => {
+                let body = Some(json!({ "public_ipv4": "203.0.113.10" }));
+                self.call("PATCH", "/api/v1/admin/settings", &admin, body)
+                    .await;
+                "settings.update"
             }
             other => panic!("write route {other} has no case here: add one that calls it"),
         }

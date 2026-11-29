@@ -198,15 +198,9 @@ async fn bodies_with_unknown_fields_or_bad_names_are_refused() {
 #[test]
 fn the_public_url_must_be_an_https_origin() {
     let config = |url: &str, allow_http_localhost: bool| Config {
-        data_dir: "unused".into(),
         public_url: url.into(),
         allow_http_localhost,
-        admin_addr: "127.0.0.1:0".parse().unwrap(),
-        redirect_addr: "127.0.0.1:0".parse().unwrap(),
-        internal_addr: "127.0.0.1:0".parse().unwrap(),
-        web_dir: None,
-        invite_ttl_days: 7,
-        recovery_ttl_hours: 24,
+        ..common::config("unused".as_ref())
     };
     for refused in [
         "http://redirects.example.com",
