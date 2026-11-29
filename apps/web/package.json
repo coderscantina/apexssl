@@ -1,6 +1,6 @@
 {
   "name": "apexssl-web",
-  "version": "26.11.29-2",
+  "version": "26.11.29-3",
   "private": true,
   "type": "module",
   "scripts": {

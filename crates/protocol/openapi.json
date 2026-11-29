@@ -2,7 +2,7 @@
   "openapi": "3.1.0",
   "info": {
     "title": "ApexSSL API",
-    "version": "26.11.29-2",
+    "version": "26.11.29-3",
     "description": "Generated from the routes in crates/protocol."
   },
   "paths": {
