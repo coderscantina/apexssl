@@ -7,14 +7,12 @@ import { admin, projects as projectsApi } from '@/api/projects'
 import { rules } from '@/api/redirects'
 import { accountPages, settingsPages, type SubPage } from '@/lib/navigation'
 import { prefixBase } from '@/lib/rules'
+import { rankOf, type SearchKind } from '@/lib/search'
 import { useI18n } from '@/plugins/i18n'
 
 import { useDomainList } from './useDomains'
 import { useScope } from './useScope'
 import { useSession } from './useSession'
-
-export const searchKinds = ['domain', 'rule', 'project', 'member', 'page'] as const
-export type SearchKind = (typeof searchKinds)[number]
 
 export interface SearchHit {
   /** Unique across kinds, the listbox value. */
@@ -27,7 +25,7 @@ export interface SearchHit {
   to: RouteLocationRaw
   /** Picks this project before going, for hits that live in one. */
   projectId?: string
-  /** Lower is better: 0 the title starts with the query, 1 a word in it does, 2 it holds it, 3 the detail does. */
+  /** See `rankOf`. */
   rank: number
 }
 
@@ -42,14 +40,6 @@ export const kindIcons: Record<SearchKind, string> = {
 /** Rules are searched on the server, a few per domain, once the query has this many characters. */
 const RULE_QUERY_MIN = 2
 const RULES_PER_DOMAIN = 3
-
-function rankOf(needle: string, title: string, detail = ''): number | null {
-  const text = title.toLowerCase()
-  if (!needle || text.startsWith(needle)) return 0
-  const at = text.indexOf(needle)
-  if (at > 0) return /[\s/.\-_@]/.test(text[at - 1] ?? '') ? 1 : 2
-  return detail.toLowerCase().includes(needle) ? 3 : null
-}
 
 /**
  * Cmd+K: jump to a domain, rule, project, person or settings page. Domains, projects, people and

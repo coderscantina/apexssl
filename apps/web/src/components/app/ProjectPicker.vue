@@ -5,17 +5,22 @@ import Icon from '@/components/Icon.vue'
 import { Button } from '@/components/ui/button'
 import { Popover, PopoverContent, PopoverTrigger } from '@/components/ui/popover'
 import { ALL_PROJECTS, useProjectPicker } from '@/composables/useProjectPicker'
+import type { DomainSummary } from '@/generated'
+import { needsYou } from '@/lib/domains'
 import { useI18n } from '@/plugins/i18n'
 
 /**
- * Which project the screens show, variant A: one line per project with a short meta, a filter
- * from five projects up. Admins also get "All projects" and a way to manage them.
+ * Which project the screens show: each project with its domains named, so it is
+ * recognised by what it holds, and how many of them need the user.
  */
 const { t, tc } = useI18n()
 const { open, query, isAdmin, project, picked, searchable, showAll, shown, pick, domainTotal, domainsOf } =
   useProjectPicker()
+const SHOWN = 3
+const names = (list: DomainSummary[]) => list.slice(0, SHOWN).map(({ name }) => name).join(', ')
+const problems = (list: DomainSummary[]) => list.filter(needsYou).length
 const row =
-  'flex h-11 cursor-pointer items-center gap-3 rounded-lg px-3 text-base outline-none select-none data-[highlighted]:bg-fill data-[state=checked]:font-semibold'
+  'flex cursor-pointer items-start gap-3 rounded-lg px-3 py-3 outline-none select-none data-[highlighted]:bg-fill'
 </script>
 
 <template>
@@ -36,7 +41,7 @@ const row =
     <PopoverContent
       align="end"
       :collision-padding="16"
-      class="max-h-none w-80 p-2 max-sm:w-[calc(100vw-2rem)]"
+      class="max-h-none w-[26rem] p-2 max-sm:w-[calc(100vw-2rem)]"
       data-testid="project-picker-menu"
     >
       <ListboxRoot
@@ -62,7 +67,7 @@ const row =
             class="h-11 w-full rounded-lg bg-fill pr-3 pl-10 text-base outline-none placeholder:text-muted focus-visible:ring-1 focus-visible:ring-ring"
           />
         </div>
-        <ListboxContent class="max-h-[min(30rem,calc(100dvh-14rem))] overflow-y-auto">
+        <ListboxContent class="max-h-[min(36rem,calc(100dvh-14rem))] overflow-y-auto">
           <ListboxItem
             v-if="showAll"
             :value="ALL_PROJECTS"
@@ -70,11 +75,13 @@ const row =
           >
             <Icon
               name="lucide:check"
-              class="shrink-0"
+              class="mt-0.5 shrink-0"
               :class="picked === ALL_PROJECTS ? 'text-primary' : 'invisible'"
             />
-            <span class="min-w-0 flex-1 truncate">{{ t('projects.all') }}</span>
-            <span class="text-sm font-normal text-muted tabular-nums">{{ tc('projects.domains', domainTotal) }}</span>
+            <span class="min-w-0 flex-1">
+              <span class="block text-lg leading-snug font-semibold">{{ t('projects.all') }}</span>
+              <span class="block text-sm text-muted tabular-nums">{{ tc('projects.domains', domainTotal) }}</span>
+            </span>
           </ListboxItem>
           <ListboxItem
             v-for="item in shown"
@@ -84,12 +91,38 @@ const row =
           >
             <Icon
               name="lucide:check"
-              class="shrink-0"
+              class="mt-0.5 shrink-0"
               :class="picked === item.id ? 'text-primary' : 'invisible'"
             />
-            <span class="min-w-0 flex-1 truncate">{{ item.name }}</span>
-            <span class="text-sm font-normal text-muted tabular-nums">
-              {{ isAdmin ? tc('projects.domains', domainsOf(item.id).length) : t(`roles.${item.role}`) }}
+            <span class="min-w-0 flex-1">
+              <span class="flex items-baseline gap-3">
+                <span class="min-w-0 flex-1 truncate text-lg leading-snug font-semibold">{{ item.name }}</span>
+                <span
+                  v-if="!isAdmin"
+                  class="shrink-0 text-sm text-muted"
+                >
+                  {{ t(`roles.${item.role}`) }}
+                </span>
+              </span>
+              <span class="block truncate text-sm text-muted">
+                <template v-if="domainsOf(item.id).length > 0">
+                  {{ names(domainsOf(item.id)) }}
+                  <template v-if="domainsOf(item.id).length > SHOWN">
+                    {{ t('picker.more', { count: domainsOf(item.id).length - SHOWN }) }}
+                  </template>
+                </template>
+                <template v-else>{{ t('picker.noDomains') }}</template>
+              </span>
+              <span
+                v-if="problems(domainsOf(item.id)) > 0"
+                class="mt-1 flex items-center gap-1.5 text-sm font-semibold text-problem-text"
+              >
+                <Icon
+                  name="lucide:triangle-alert"
+                  size="15"
+                />
+                {{ tc('picker.needsYou', problems(domainsOf(item.id))) }}
+              </span>
             </span>
           </ListboxItem>
         </ListboxContent>

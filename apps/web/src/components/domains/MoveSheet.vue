@@ -10,7 +10,7 @@ import type { Domain } from '@/generated'
 import { describeError } from '@/lib/errors'
 import { useI18n } from '@/plugins/i18n'
 
-/** Moving a domain, variant A: the projects it can go to as large choices, then one sentence on what follows. */
+/** Moving a domain: the projects it can go to as large choices, then one sentence on what follows. */
 const props = defineProps<{ domain: Domain }>()
 const open = defineModel<boolean>('open', { required: true })
 const { t } = useI18n()

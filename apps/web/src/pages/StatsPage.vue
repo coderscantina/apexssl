@@ -3,14 +3,12 @@ import RuleSheet from '@/components/rules/RuleSheet.vue'
 import Icon from '@/components/Icon.vue'
 import PageHeader from '@/components/app/PageHeader.vue'
 import RangeControl from '@/components/stats/RangeControl.vue'
-import StatsA from '@/components/stats/StatsA.vue'
-import StatsB from '@/components/stats/StatsB.vue'
+import StatsOverview from '@/components/stats/StatsOverview.vue'
 import { EmptyState } from '@/components/ui/empty-state'
 import { Skeleton } from '@/components/ui/skeleton'
 import { useStatsView } from '@/composables/useDomainStats'
 import { useDomain, useRoleIn } from '@/composables/useDomains'
 import { describeError } from '@/lib/errors'
-import { useReviewVariant } from '@/lib/reviewVariant'
 import { useI18n } from '@/plugins/i18n'
 
 /** One domain's visits over time, its busiest rules, and the links that found no rule. */
@@ -21,7 +19,6 @@ const query = useDomain(id)
 const domain = computed(() => query.data.value)
 const { canEdit } = useRoleIn(() => domain.value?.project_id)
 const view = useStatsView(id)
-const variant = useReviewVariant()
 
 const adding = ref(false)
 const startPath = ref<string | null>(null)
@@ -59,15 +56,7 @@ function addRule(path: string) {
       >
         <RangeControl v-model="view.days.value" />
       </PageHeader>
-      <StatsB
-        v-if="variant === 'b'"
-        :view="view"
-        :domain="domain"
-        :can-edit="canEdit"
-        @rule="addRule"
-      />
-      <StatsA
-        v-else
+      <StatsOverview
         :view="view"
         :domain="domain"
         :can-edit="canEdit"

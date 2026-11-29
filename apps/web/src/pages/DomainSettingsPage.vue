@@ -4,8 +4,7 @@ import { useMutation, useQueryClient } from '@tanstack/vue-query'
 import { domains } from '@/api/redirects'
 import ConfirmDialog from '@/components/app/ConfirmDialog.vue'
 import FieldError from '@/components/app/FieldError.vue'
-import MoveSheetA from '@/components/domains/MoveSheetA.vue'
-import MoveSheetB from '@/components/domains/MoveSheetB.vue'
+import MoveSheet from '@/components/domains/MoveSheet.vue'
 import Notice from '@/components/app/Notice.vue'
 import Icon from '@/components/Icon.vue'
 import { Button } from '@/components/ui/button'
@@ -17,7 +16,6 @@ import { domainsKey, useDomain, useRoleIn } from '@/composables/useDomains'
 import { useSession } from '@/composables/useSession'
 import type { Domain, DomainUpdate } from '@/generated'
 import { describeError, fieldOf } from '@/lib/errors'
-import { useReviewVariant } from '@/lib/reviewVariant'
 import { useI18n } from '@/plugins/i18n'
 
 /** Where a domain's visitors go without a rule, how, and removing the domain. */
@@ -31,7 +29,6 @@ const domain = computed(() => query.data.value)
 const { canEdit, canOwn } = useRoleIn(() => domain.value?.project_id)
 const { isAdmin } = useSession()
 const moving = ref(false)
-const variant = useReviewVariant()
 
 const statuses = [301, 302, 307, 308] as const
 type Status = (typeof statuses)[number]
@@ -245,13 +242,8 @@ const remove = useMutation({
           {{ t('move.button') }}
         </Button>
       </section>
-      <MoveSheetB
-        v-if="isAdmin && variant === 'b'"
-        v-model:open="moving"
-        :domain="domain"
-      />
-      <MoveSheetA
-        v-else-if="isAdmin"
+      <MoveSheet
+        v-if="isAdmin"
         v-model:open="moving"
         :domain="domain"
       />

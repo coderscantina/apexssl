@@ -12,8 +12,8 @@ import { formatStatsDay } from '@/lib/time'
 import { useI18n } from '@/plugins/i18n'
 
 /**
- * Variant B: the work leads. Three figures, then the links with no rule as large rows with
- * "Add a rule", and the chart and busiest rules beside them.
+ * One domain's stats with the work first: three figures, then the links with no rule as large rows
+ * with "Add a rule", and the chart and busiest rules beside them.
  */
 const props = defineProps<{ view: StatsView; domain: Domain; canEdit: boolean }>()
 const emit = defineEmits<{ rule: [path: string] }>()

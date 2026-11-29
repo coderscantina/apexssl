@@ -3,12 +3,13 @@ import { ListboxContent, ListboxFilter, ListboxItem, ListboxRoot } from 'reka-ui
 
 import Icon from '@/components/Icon.vue'
 import { Dialog, DialogContent, DialogDescription, DialogTitle } from '@/components/ui/dialog'
-import { kindIcons, searchKinds, useSearch, useSearchGo } from '@/composables/useSearch'
+import { kindIcons, useSearch, useSearchGo } from '@/composables/useSearch'
+import { byRank } from '@/lib/search'
 import { cn } from '@/lib/utils'
 import { useI18n } from '@/plugins/i18n'
 
 /**
- * Search, variant B: one ranked list, best match first whatever its kind, in large two-line rows
+ * Search: one ranked list, best match first whatever its kind, in large two-line rows
  * with the kind as a word on the right.
  */
 const open = defineModel<boolean>('open', { required: true })
@@ -19,14 +20,7 @@ const go = useSearchGo()
 watch(open, (isOpen) => isOpen || (query.value = ''))
 
 const SHOWN = 8
-const ranked = computed(() =>
-  hits.value
-    .toSorted(
-      (a, b) =>
-        a.rank - b.rank || searchKinds.indexOf(a.kind) - searchKinds.indexOf(b.kind) || a.title.localeCompare(b.title)
-    )
-    .slice(0, SHOWN)
-)
+const ranked = computed(() => hits.value.toSorted(byRank).slice(0, SHOWN))
 
 function pick(value: unknown) {
   const hit = hits.value.find(({ key }) => key === value)

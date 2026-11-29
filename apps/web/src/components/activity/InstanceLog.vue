@@ -6,7 +6,7 @@ import type { AuditEntry } from '@/generated'
 import { formatDateTime, formatTime } from '@/lib/time'
 import { useI18n } from '@/plugins/i18n'
 
-/** The instance log, variant A: the Activity table with what changed under each entry. */
+/** The instance log: the Activity table with what changed under each entry. */
 const props = defineProps<{ entries: AuditEntry[] | undefined }>()
 const { t } = useI18n()
 const { actor, what, changes } = useAuditText()

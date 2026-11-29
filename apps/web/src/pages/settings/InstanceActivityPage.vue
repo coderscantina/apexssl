@@ -2,18 +2,15 @@
 import { useInfiniteQuery } from '@tanstack/vue-query'
 
 import { admin } from '@/api/projects'
-import InstanceLogA from '@/components/activity/InstanceLogA.vue'
-import InstanceLogB from '@/components/activity/InstanceLogB.vue'
+import InstanceLog from '@/components/activity/InstanceLog.vue'
 import PageHeader from '@/components/app/PageHeader.vue'
 import SettingsFrame from '@/components/app/SettingsFrame.vue'
 import { Button } from '@/components/ui/button'
 import { EmptyState } from '@/components/ui/empty-state'
-import { useReviewVariant } from '@/lib/reviewVariant'
 import { useI18n } from '@/plugins/i18n'
 
 /** What happened outside the projects: people, projects, sign-ins and the instance settings. */
 const { t } = useI18n()
-const variant = useReviewVariant()
 
 const log = useInfiniteQuery({
   queryKey: ['admin', 'audit'],
@@ -40,14 +37,7 @@ const entries = computed(() => log.data.value?.pages.flatMap((page) => page.item
       v-else
       class="mt-10"
     >
-      <InstanceLogB
-        v-if="variant === 'b'"
-        :entries="entries"
-      />
-      <InstanceLogA
-        v-else
-        :entries="entries"
-      />
+      <InstanceLog :entries="entries" />
       <div
         v-if="log.hasNextPage.value"
         class="mt-6 flex justify-center"
