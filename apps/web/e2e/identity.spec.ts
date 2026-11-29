@@ -45,10 +45,10 @@ test('invite, sign-in, members, tokens, activity and recovery', async ({ browser
   await test.step('creates a project', async () => {
     await admin.goto('/settings/projects')
     await admin.getByRole('button', { name: 'New project' }).click()
-    await admin.getByLabel('Name').fill('Gesundheitshaus')
+    await admin.getByLabel('Name').fill('Brightwater')
     await admin.getByRole('button', { name: 'Create project' }).click()
-    await expect(admin.getByRole('heading', { name: 'People in Gesundheitshaus' })).toBeVisible()
-    await expect(admin.getByTestId('project-picker')).toHaveText(/Gesundheitshaus/)
+    await expect(admin.getByRole('heading', { name: 'People in Brightwater' })).toBeVisible()
+    await expect(admin.getByTestId('project-picker')).toHaveText(/Brightwater/)
   })
 
   await test.step('invites an editor', async () => {
@@ -69,14 +69,14 @@ test('invite, sign-in, members, tokens, activity and recovery', async ({ browser
 
   await test.step('the editor joins from a fresh browser', async () => {
     await editor.goto(pathOf(editorInvite))
-    await expect(editor.getByRole('heading', { name: 'Join Gesundheitshaus' })).toBeVisible()
+    await expect(editor.getByRole('heading', { name: 'Join Brightwater' })).toBeVisible()
     await expect(editor.getByText('Ada Admin invited you to')).toBeVisible()
     await expect(editor.getByLabel('Your email')).toHaveValue('eddie@example.test')
     await lookAt(editor, 'invite-project')
     await editor.getByLabel('Your name').fill('Eddie Editor')
     await editor.getByRole('button', { name: 'Create passkey and join' }).click()
     await expect(editor).toHaveURL('/')
-    await expect(editor.getByTestId('project-picker')).toHaveText(/Gesundheitshaus/)
+    await expect(editor.getByTestId('project-picker')).toHaveText(/Brightwater/)
   })
 
   await test.step('the editor cannot open Members', async () => {
@@ -119,7 +119,7 @@ test('invite, sign-in, members, tokens, activity and recovery', async ({ browser
 
   await test.step('issues a recovery link for the editor', async () => {
     await admin.goto('/settings/projects')
-    await expect(admin.getByTestId('project-row')).toContainText('Gesundheitshaus')
+    await expect(admin.getByTestId('project-row')).toContainText('Brightwater')
     await lookAt(admin, 'projects')
     await admin.goto('/settings/users')
     await admin.getByRole('button', { name: 'Actions for Eddie Editor' }).click()
