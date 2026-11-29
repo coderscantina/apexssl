@@ -2,7 +2,7 @@ import { describe, expect, it } from 'vitest'
 
 import type { DnsRecord } from '@/generated'
 
-import { certFailureKey, domainStatus, needsYou, recordAction, recordsToShow, relativeName } from './domains'
+import { certFailureKey, domainStatus, missingAddress, needsYou, recordAction, recordsToShow, relativeName } from './domains'
 
 const record = (over: Partial<DnsRecord>): DnsRecord => ({
   name: 'example.com',
@@ -59,5 +59,13 @@ describe('certFailureKey', () => {
     expect(certFailureKey({ error: 'handshake_timeout', issuance_error })).toBe('domain.issuanceReasons.caa')
     expect(certFailureKey({ error: 'handshake_timeout', issuance_error: null })).toBe('domain.certErrors.handshake_timeout')
     expect(certFailureKey({ error: null, issuance_error: null })).toBe('domain.certErrors.unknown')
+  })
+})
+
+describe('missingAddress', () => {
+  it('asks for the address while none is set, even when an A record already exists', () => {
+    expect(missingAddress([record({ expected: [] })])).toBe(true)
+    expect(missingAddress([record({ expected: [], found: ['78.232.48.149'], status: 'unexpected' })])).toBe(true)
+    expect(missingAddress([record({})])).toBe(false)
   })
 })

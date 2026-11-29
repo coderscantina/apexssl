@@ -60,9 +60,12 @@ export function recordsToShow(records: DnsRecord[]): { open: DnsRecord[]; done: 
   return { open, done: relevant.filter((record) => recordAction(record) === 'done') }
 }
 
-/** The instance has no public IPv4 yet, so no A record can be named and no check can pass. */
+/**
+ * The instance has no public IPv4 yet, so no A record can be named and no check can pass. A
+ * record already pointing somewhere reads as unexpected then, and still waits for the address.
+ */
 export const missingAddress = (records: DnsRecord[]): boolean =>
-  records.some((record) => record.type === 'A' && record.expected.length === 0 && record.status !== 'unexpected')
+  records.some((record) => record.type === 'A' && record.expected.length === 0)
 
 /**
  * The sentence that explains a failed certificate: the reason Caddy logged when there is one,
