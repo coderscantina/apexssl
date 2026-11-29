@@ -5,24 +5,26 @@ Updated 2026-11-29. Read by agents at the start of a thread; rewrite it before h
 ## Branches
 
 - `main`: the kickoff docs and the design prototype.
-- `integration/first-release`: the integration branch for milestones 01 to 05. Milestones 01 and 03 are complete; 02 has everything incl. the importer, the ops02 replay (0 failed rows) and the benchmark, which misses the memory target; 04 has every main screen (Home, Domains, onboarding, Rules, identity, members, settings) with two Playwright journeys. 64 Rust tests, 35 web tests and both e2e journeys pass. Mike decides when it merges into `main`.
-- Task branches, each in its own worktree under `~/Development/products/apexssl-worktrees/` (or `~/.t3/worktrees/apexssl/`), running:
-  - `task/m02-regex`: regex memory (176 MB measured, 64 MB target at 100,000 rules), refuse regex sets that don't compile, skip a bad domain at startup, no-op rule replace without audit, importer refuses the admin host, benchmark rerun.
+- `integration/first-release`: milestones 01, 02 and 03 complete, 04 built with round 4 variants behind `?v=b`, 05 packaging merged. 71 Rust tests (Caddy and ops02 replay included), 35 web tests, both Playwright journeys and all 450 access fixture rows pass. Waiting for Mike's go to merge into `main`.
+- No task branches, no worktrees.
 
 ## Uncommitted work
 
-This file.
+None besides this file.
 
 ## Running
 
-None in the main checkout. Each subagent stops its own processes.
+None.
 
 ## Waiting on Mike
 
-See the [milestone index](milestones/README.md): 2 open decisions (user email, certificate failure reason), each with a recommendation.
+- Merge `integration/first-release` into `main`. Recommendation: yes, after the round 4 ratings.
+- Round 4 ratings: https://claude.ai/artifact/HS3uGuXFs2kkPPKjw4PPKo (Stats, picker, Cmd+K, instance activity, move). Also confirm the search button in the top bar.
+- Milestone 05 steps that leave this machine: create `coderscantina/apexssl` and push, run `./release.sh` for the first release, a throwaway VM for the fresh-host test, and the ops02 cutover (barkeep rules, a yes for each write).
+- Open decisions in the [milestone index](milestones/README.md): user email, certificate failure reason.
 
 ## Next
 
-1. Merge m02-regex, rerun the benchmark on an idle machine, write the milestone 02 evidence and close it.
-2. Round 4 is published (https://claude.ai/artifact/HS3uGuXFs2kkPPKjw4PPKo); the variants are merged behind `?v=b` (`apps/web/src/lib/reviewVariant.ts`). Apply Mike's scores, remove the losing variants, close milestone 04 with the screenshot pass.
-3. Packaging is merged. The remaining milestone 05 steps need Mike: pushing to GitHub, the first release, the fresh-host test on a throwaway VM, and the ops02 cutover (barkeep rules, a yes for each write).
+1. Apply the round 4 scores: delete the losing variants and `apps/web/src/lib/reviewVariant.ts`, write the rules into `docs/design.md`, add tests for `useAuditText`, `lastDays` and search ranking, then the full screenshot pass at 1440, 1024, 768 and 390 px and close milestone 04 ([04](milestones/04-admin-ui.md)).
+2. Known gaps in the milestone index (expired session and link cleanup, one cursor style, sequential DNS rechecks).
+3. Milestone 05 items 5 to 7 with Mike ([05](milestones/05-release-and-ops02-cutover.md)).
