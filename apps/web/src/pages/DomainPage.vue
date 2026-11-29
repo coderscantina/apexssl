@@ -71,7 +71,7 @@ const issuanceError = computed(() =>
       </RouterLink>
       <div
         v-if="domain"
-        class="flex gap-1"
+        class="flex flex-wrap gap-1"
       >
         <Button
           as-child
