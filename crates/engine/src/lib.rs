@@ -265,6 +265,21 @@ mod tests {
         }
     }
 
+    /// A domain whose regex rules each compile but are too large together.
+    fn too_large(id: u128, name: &str) -> DomainRecord {
+        let rules = (0..20)
+            .map(|i| {
+                regex(
+                    100 + i,
+                    &format!(r"/r{i}/\w{{30}}"),
+                    "https://t.example/",
+                    i as i64 + 1,
+                )
+            })
+            .collect();
+        domain(id, name, rules)
+    }
+
     fn resolve<'a>(snapshot: &Snapshot, host: &'a str, path: &'a str) -> Outcome<'a> {
         snapshot.resolve(&Request {
             host,
@@ -323,6 +338,26 @@ mod tests {
         assert_eq!(location("/a/42"), "https://t.example/n/42");
         assert_eq!(location("/a/b c"), "https://t.example/late/b%20c");
         assert_eq!(location("/x11"), "https://t.example/x");
+    }
+
+    #[test]
+    fn refuses_regex_rules_too_large_together_on_the_rule_that_crosses_the_limit() {
+        let record = too_large(1, "a.example");
+        let errors = validate_domain(&record).unwrap_err();
+        let [error] = &errors[..] else {
+            panic!("{errors:?}");
+        };
+        assert_eq!(error.code, ValidationCode::RegexSetTooLarge);
+        let tipping: usize = error.field["rules[".len()..]
+            .strip_suffix("].source")
+            .and_then(|i| i.parse().ok())
+            .expect("a rule's source");
+        let first = |n| DomainRecord {
+            rules: record.rules[..n].to_vec(),
+            ..record.clone()
+        };
+        assert!(validate_domain(&first(tipping)).is_ok());
+        assert!(validate_domain(&first(tipping + 1)).is_err());
     }
 
     #[test]
