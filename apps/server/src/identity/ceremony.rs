@@ -222,14 +222,13 @@ pub async fn finish_sign_in(
     } else {
         None
     };
-    sqlx::query(
-        "UPDATE passkeys SET last_used_at = ?, passkey = coalesce(?, passkey) WHERE id = ?",
-    )
-    .bind(state.now())
-    .bind(updated)
-    .bind(passkey_id)
-    .execute(&state.db)
-    .await?;
+    if let Some(updated) = updated {
+        sqlx::query("UPDATE passkeys SET passkey = ? WHERE id = ?")
+            .bind(updated)
+            .bind(passkey_id)
+            .execute(&state.db)
+            .await?;
+    }
     Ok((owner, passkey_id))
 }
 
