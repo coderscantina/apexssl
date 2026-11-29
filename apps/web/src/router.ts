@@ -33,6 +33,12 @@ export const router = createRouter({
       meta: { section: 'domains' },
     },
     {
+      path: '/domains/:id/stats',
+      name: 'domain-stats',
+      component: () => import('@/pages/StatsPage.vue'),
+      meta: { section: 'domains' },
+    },
+    {
       path: '/domains/:id/settings',
       name: 'domain-settings',
       component: () => import('@/pages/DomainSettingsPage.vue'),
