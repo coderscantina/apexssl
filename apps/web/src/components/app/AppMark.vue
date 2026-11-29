@@ -1,5 +1,5 @@
 <script setup lang="ts">
-/** The ApexSSL mark: the apex over a baseline, on the accent. `large` for the sign-in pages. */
+/** The ApexSSL mark: the shield with the apex, on the accent. `large` for the sign-in pages. */
 defineProps<{ large?: boolean }>()
 </script>
 
@@ -9,16 +9,9 @@ defineProps<{ large?: boolean }>()
     class="grid shrink-0 place-items-center rounded-control bg-accent text-accent-foreground"
     aria-hidden="true"
   >
-    <svg
-      :class="large ? 'size-9' : 'size-6'"
-      viewBox="0 0 32 32"
-      fill="none"
-      stroke="currentColor"
-      stroke-width="3.5"
-      stroke-linecap="round"
-      stroke-linejoin="round"
-    >
-      <path d="M7 21 16 6l9 15M8 27h16" />
+    <svg :class="large ? 'size-11' : 'size-7'" viewBox="0 0 512 512" fill="currentColor">
+      <path d="M432.69,76.73c-25.13-3.71-49.52-9.61-73.66-17.83-37.94-12.91-72.44-32.64-103.06-58.9-50.75,44.23-110.57,66.49-175.84,76.68-4.43.79-8.21,4.14-8.21,9.17l.21,186.29c.03,28.52,7.41,55.85,19.19,81.42,12.8,27.75,32.34,53.87,53.71,75.61,32.25,32.81,71.33,59.28,111.08,82.83,40.78-24.07,80.26-50.89,113.43-85.19,41.54-43.69,70.47-96.28,70.48-157.98l.06-183.19C440.08,80.95,436.93,77.79,432.69,76.73ZM382.23,337.36c-8.69,18.46-19.92,34.93-33.53,50.1l-22.78,22.8c-21.34,18.98-44.89,34.75-69.83,48.41-48.91-26.99-95.62-63.72-122.18-113.36-12.57-23.68-18.94-49.45-19.12-76.48V113.78c51.74-10.41,99.4-31.32,141.3-62.08,34.99,25.74,73.31,44.18,114.44,55.63l26.53,6.61.03,156.86C397.09,294.2,392.13,316.33,382.23,337.36Z" />
+      <path d="M256.07,84.48l-68.83,135.59-50.75,100.8c8.2,21.07,19.73,40.14,35.22,56.98l25.99-51.78,116.74.04,26.09,51.63c15.45-16.78,27.13-35.79,35.1-56.82l-38.75-77.1L256.07,84.48ZM256.09,266.16l-42.5,22.05,4.98-10.56,37.48-74.78,42.83,85.63L256.09,266.16Z" />
     </svg>
   </span>
 </template>
