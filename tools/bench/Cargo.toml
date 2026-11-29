@@ -1,0 +1,23 @@
+[package]
+name = "apexssl-bench"
+version.workspace = true
+edition.workspace = true
+rust-version.workspace = true
+license.workspace = true
+publish.workspace = true
+
+[lints]
+workspace = true
+
+[dependencies]
+apexssl-engine.workspace = true
+apexssl-server = { path = "../../apps/server" }
+anyhow = "1"
+bytes = "1"
+clap.workspace = true
+http-body-util.workspace = true
+hyper = { workspace = true, features = ["client"] }
+hyper-util.workspace = true
+sqlx.workspace = true
+tokio = { workspace = true, features = ["net", "process", "signal"] }
+uuid.workspace = true
