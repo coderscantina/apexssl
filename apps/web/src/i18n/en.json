@@ -3,7 +3,14 @@
     "name": "ApexSSL"
   },
   "actions": {
-    "close": "Close"
+    "close": "Close",
+    "cancel": "Cancel",
+    "copy": "Copy",
+    "copied": "Copied",
+    "rename": "Rename",
+    "remove": "Remove",
+    "revoke": "Revoke",
+    "loadMore": "Load more"
   },
   "states": {
     "none": "None"
@@ -16,14 +23,246 @@
     "rules": "Rules",
     "members": "Members",
     "settings": "Settings",
-    "account": "Account"
+    "account": "Account",
+    "passkeys": "Passkeys and sessions",
+    "appearance": "Appearance",
+    "signOut": "Sign out"
   },
   "projects": {
     "label": "Project",
-    "all": "All projects"
+    "all": "All projects",
+    "none": "No projects yet",
+    "pickTitle": "Pick a project",
+    "pickBody": "This page shows one project at a time.",
+    "domains": "No domains | 1 domain | {count} domains"
   },
-  "pages": {
-    "signIn": "Sign in to ApexSSL",
-    "join": "Join a project"
+  "roles": {
+    "owner": "Owner",
+    "editor": "Editor",
+    "viewer": "Viewer",
+    "admin": "Admin",
+    "can": {
+      "viewer": "Sees rules and visits. Changes nothing.",
+      "editor": "Changes rules and imports lists. Can't add domains or people.",
+      "owner": "Does everything, including domains and inviting people."
+    }
+  },
+  "errors": {
+    "generic": "Something went wrong. Try again.",
+    "network": "Can't reach ApexSSL. Check your connection and try again.",
+    "unauthenticated": "You were signed out. Sign in again.",
+    "forbidden": "Your role here doesn't allow this.",
+    "forbiddenRole": "Only someone with the {role} role can do this.",
+    "badOrigin": "This page and the server disagree on their address. Reload the page, or check APEXSSL_PUBLIC_URL.",
+    "notFound": "That isn't there anymore. Reload the page.",
+    "passkeyFailed": "That passkey didn't work here. Try again, or use another one.",
+    "passkeyCancelled": "The passkey prompt closed before it finished. Try again when you're ready.",
+    "passkeyExists": "This device already holds a passkey for your account.",
+    "passkeyUnsupported": "This browser can't use passkeys. Try a current Chrome, Safari, Firefox or Edge.",
+    "linkUsed": "This link was already used. Ask for a new one.",
+    "linkRevoked": "This invite was cancelled. Ask for a new one.",
+    "linkExpired": "This link expired. Ask for a new one.",
+    "linkUnknown": "This link doesn't work. Check that you copied all of it, or ask for a new one.",
+    "emailTaken": "This email already has an account. Sign in with its passkey to join instead.",
+    "alreadyMember": "You already have this role.",
+    "lastOwner": "A project needs at least one owner. Make someone else owner first.",
+    "lastAdmin": "ApexSSL needs at least one admin. Make someone else admin first.",
+    "lastPasskey": "This is your only passkey. Add another one before you remove it.",
+    "rateLimited": "Too many tries. Wait a few seconds and try again."
+  },
+  "signIn": {
+    "title": "Sign in to ApexSSL",
+    "lead": "Use the passkey on this device or on your phone.",
+    "button": "Sign in with a passkey",
+    "newHere": "New here? Ask a project owner for an invite link."
+  },
+  "invite": {
+    "invitedBy": "{name} invited you to",
+    "joinProject": "Join {project}",
+    "joinInstance": "Set up ApexSSL",
+    "joinAsAdmin": "Join as an admin",
+    "you": {
+      "viewer": "You join as a viewer: you see rules and visits, and change nothing.",
+      "editor": "You join as an editor: you change rules and import lists.",
+      "owner": "You join as an owner: you manage domains, rules and people.",
+      "admin": "You join as an admin: you manage every project, user and domain."
+    },
+    "name": "Your name",
+    "email": "Your email",
+    "create": "Create passkey and join",
+    "join": "Join {project}",
+    "joinAdmin": "Become an admin",
+    "signedInAs": "You're signed in as {name}.",
+    "expiresIn": "This invite expires {when}.",
+    "haveAccount": "Have an account already?",
+    "signIn": "Sign in with a passkey",
+    "brokenTitle": "This invite doesn't work",
+    "toSignIn": "Go to sign-in"
+  },
+  "recover": {
+    "title": "Get back into ApexSSL",
+    "lead": "Make a new passkey for {name} on this device. Your other passkeys keep working.",
+    "button": "Create a new passkey",
+    "expiresIn": "This link expires {when}.",
+    "brokenTitle": "This recovery link doesn't work",
+    "brokenLead": "Ask an admin for a new one."
+  },
+  "account": {
+    "title": "How you sign in",
+    "passkeys": "Passkeys",
+    "addPasskey": "Add a passkey",
+    "passkeyMeta": "Added {added}, last used {used}",
+    "passkeyMetaUnused": "Added {added}, not used yet",
+    "lastPasskey": "Your only passkey. Add another one before you remove it.",
+    "removePasskeyTitle": "Remove {name}?",
+    "removePasskeyBody": "You can't sign in with it anymore, and the sessions it opened end now.",
+    "passkeyName": "Passkey name",
+    "sessions": "Sessions",
+    "sessionMeta": "Signed in {created}, active {seen}",
+    "thisBrowser": "This browser",
+    "endSession": "Sign out",
+    "newPasskeyName": "{device} {count}"
+  },
+  "appearance": {
+    "title": "How ApexSSL looks",
+    "theme": "Theme",
+    "themes": {
+      "system": "Like this device",
+      "dark": "Dark",
+      "light": "Light"
+    },
+    "accent": "Color",
+    "accents": {
+      "fuchsia": "Fuchsia",
+      "mint": "Mint"
+    },
+    "saved": "Saved to your account, so every browser you sign in with uses it."
+  },
+  "members": {
+    "title": "People in {project}",
+    "invite": "Invite someone",
+    "you": "(you)",
+    "hereNow": "Here now",
+    "seen": "Seen {when}",
+    "neverSeen": "Not seen yet",
+    "roleOf": "Role of {name}",
+    "removeTitle": "Remove {name} from {project}?",
+    "removeBody": "They lose access right away. To bring them back, invite them again.",
+    "waiting": "Waiting to join",
+    "anyone": "Anyone with the link",
+    "inviteMeta": "{role}, invited by {by}, expires {when}",
+    "inviteMetaCli": "{role}, expires {when}",
+    "cancelInvite": "Cancel invite",
+    "noAccessTitle": "Only owners see the people here",
+    "noAccessBody": "Ask an owner of {project} to invite someone or change a role."
+  },
+  "inviteSheet": {
+    "title": "Invite someone",
+    "what": "What can they do?",
+    "email": "Their email",
+    "emailHint": "(optional, a note on who it's for)",
+    "create": "Create invite link",
+    "send": "Send them this link",
+    "worksOnce": "Works once, for {days} days."
+  },
+  "settings": {
+    "sections": "Settings sections",
+    "tokens": "API tokens",
+    "activity": "Activity",
+    "users": "Users",
+    "projects": "Projects",
+    "ownersOnlyTitle": "Only owners manage this",
+    "ownersOnlyBody": "Ask an owner of {project} for help."
+  },
+  "tokens": {
+    "title": "API tokens for {project}",
+    "create": "Create a token",
+    "lead": "Scripts use a token to read or change this project's rules without a passkey.",
+    "name": "Name",
+    "namePlaceholder": "Deploy script",
+    "role": "What can it do?",
+    "secretTitle": "Copy the token now",
+    "secretBody": "This is the only time ApexSSL shows it. Store it where your script reads it.",
+    "done": "Done",
+    "empty": "No tokens yet",
+    "emptyBody": "Create one for each script, so you can revoke them one by one.",
+    "meta": "Created by {by} {when}",
+    "metaRemoved": "Created {when}",
+    "lastUsed": "Used {when}",
+    "neverUsed": "Never used",
+    "revokeTitle": "Revoke {name}?",
+    "revokeBody": "Scripts that use it stop working right away."
+  },
+  "activity": {
+    "title": "Activity in {project}",
+    "time": "Time",
+    "who": "Who",
+    "what": "What happened",
+    "empty": "Nothing happened here yet",
+    "actors": {
+      "cli": "Host command",
+      "system": "ApexSSL"
+    },
+    "actions": {
+      "project_update": "renamed the project to {target}",
+      "member_join": "joined: {target}",
+      "member_update": "changed the role of {target}",
+      "member_remove": "removed {target}",
+      "invite_create": "created an invite: {target}",
+      "invite_revoke": "cancelled an invite: {target}",
+      "token_create": "created the API token {target}",
+      "token_revoke": "revoked the API token {target}",
+      "domain_add": "added {target}",
+      "domain_update": "changed {target}",
+      "domain_remove": "removed {target}",
+      "domain_move_in": "moved {target} into this project",
+      "domain_move_out": "moved {target} to another project",
+      "transfer_start": "started moving {target} here",
+      "transfer_cancel": "stopped moving {target} here",
+      "rule_create": "added the rule {target}",
+      "rule_update": "changed the rule {target}",
+      "rule_delete": "removed the rule {target}",
+      "rule_reorder": "reordered the pattern rules of {target}",
+      "rule_replace": "replaced the rules of {target}",
+      "other": "did {action} on {target}"
+    }
+  },
+  "users": {
+    "title": "Everyone on this ApexSSL",
+    "inviteAdmin": "Invite an admin",
+    "adminBadge": "Admin",
+    "noProjects": "In no project",
+    "passkeys": "No passkeys | 1 passkey | {count} passkeys",
+    "recovery": "Issue recovery link",
+    "makeAdmin": "Make admin",
+    "dropAdmin": "Remove admin role",
+    "removeUser": "Remove user",
+    "actionsFor": "Actions for {name}",
+    "removeTitle": "Remove {name}?",
+    "removeBody": "Their passkeys, sessions and project roles go away, with the invites they created.",
+    "recoveryTitle": "Recovery link for {name}",
+    "recoveryBody": "Send it to {name} only. It adds a passkey to their account and signs them in. An earlier unused link stops working.",
+    "recoveryExpires": "Works once, until {when}.",
+    "adminInviteTitle": "Invite an admin",
+    "adminInviteBody": "Admins manage every project, user and domain on this ApexSSL.",
+    "adminInvites": "Admins waiting to join"
+  },
+  "adminProjects": {
+    "title": "Projects",
+    "create": "New project",
+    "createTitle": "New project",
+    "name": "Name",
+    "namePlaceholder": "Client or team name",
+    "createButton": "Create project",
+    "createdHint": "You act as its owner until you invite one.",
+    "empty": "No projects yet",
+    "emptyBody": "A project holds domains and the people who manage them.",
+    "members": "No members | 1 member | {count} members",
+    "ownedBy": "Owned by {names}",
+    "noOwner": "No owner yet",
+    "open": "Open",
+    "removeTitle": "Remove {name}?",
+    "removeBody": "Its domains stop redirecting, and its rules, tokens, invites and activity are deleted. This can't be undone.",
+    "removeButton": "Remove project"
   }
 }

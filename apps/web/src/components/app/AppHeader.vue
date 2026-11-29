@@ -1,8 +1,8 @@
 <script setup lang="ts">
+import AccountMenu from '@/components/app/AccountMenu.vue'
 import AppMark from '@/components/app/AppMark.vue'
 import ProjectPicker from '@/components/app/ProjectPicker.vue'
 import Icon from '@/components/Icon.vue'
-import { Avatar } from '@/components/ui/avatar'
 import { Button } from '@/components/ui/button'
 import {
   DropdownMenu,
@@ -10,11 +10,17 @@ import {
   DropdownMenuItem,
   DropdownMenuTrigger,
 } from '@/components/ui/dropdown-menu'
+import { useScope } from '@/composables/useScope'
 import { destinations } from '@/lib/navigation'
 import { useI18n } from '@/plugins/i18n'
 
 const { t } = useI18n()
 const route = useRoute()
+const { canManage } = useScope()
+
+const shown = computed(() => destinations.filter((destination) => !('owners' in destination) || canManage.value))
+/** Nested pages light up their destination: /settings/tokens is Settings. */
+const isCurrent = (name: string) => route.name === name || route.meta.section === name
 </script>
 
 <template>
@@ -32,14 +38,14 @@ const route = useRoute()
       :aria-label="t('nav.main')"
     >
       <RouterLink
-        v-for="destination in destinations"
+        v-for="destination in shown"
         :key="destination.route"
         :to="{ name: destination.route }"
         class="flex h-control items-center gap-2 rounded-control px-3.5 text-lg font-semibold transition-colors motion-safe:duration-100"
         :class="
-          route.name === destination.route ? 'bg-fill text-primary' : 'text-muted hover:bg-card hover:text-primary'
+          isCurrent(destination.route) ? 'bg-fill text-primary' : 'text-muted hover:bg-card hover:text-primary'
         "
-        :aria-current="route.name === destination.route ? 'page' : undefined"
+        :aria-current="isCurrent(destination.route) ? 'page' : undefined"
       >
         <Icon
           :name="destination.icon"
@@ -69,14 +75,14 @@ const route = useRoute()
           class="min-w-60"
         >
           <DropdownMenuItem
-            v-for="destination in destinations"
+            v-for="destination in shown"
             :key="destination.route"
             as-child
-            :class="['h-control gap-3 rounded-lg px-3 text-lg', route.name === destination.route && 'bg-fill-strong']"
+            :class="['h-control gap-3 rounded-lg px-3 text-lg', isCurrent(destination.route) && 'bg-fill-strong']"
           >
             <RouterLink
               :to="{ name: destination.route }"
-              :aria-current="route.name === destination.route ? 'page' : undefined"
+              :aria-current="isCurrent(destination.route) ? 'page' : undefined"
             >
               <Icon
                 :name="destination.icon"
@@ -87,15 +93,7 @@ const route = useRoute()
           </DropdownMenuItem>
         </DropdownMenuContent>
       </DropdownMenu>
-      <Avatar
-        role="img"
-        :aria-label="t('nav.account')"
-      >
-        <Icon
-          name="lucide:user"
-          size="22"
-        />
-      </Avatar>
+      <AccountMenu />
     </div>
   </header>
 </template>

@@ -20,4 +20,11 @@ export const i18n = createI18n({
 const t = (key: MessageKey, named?: Record<string, unknown>): string =>
   named ? i18n.global.t(key, named) : i18n.global.t(key)
 
-export const useI18n = () => ({ t })
+/** A message with plural forms (`none | one | {count} many`), with `count` passed as a named value. */
+const tc = (key: MessageKey, count: number, named: Record<string, unknown> = {}): string =>
+  i18n.global.t(key, { count, ...named }, count)
+
+/** Whether a key built at runtime exists. */
+const te = (key: string): key is MessageKey => i18n.global.te(key)
+
+export const useI18n = () => ({ t, tc, te })
