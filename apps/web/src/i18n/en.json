@@ -10,7 +10,12 @@
     "rename": "Rename",
     "remove": "Remove",
     "revoke": "Revoke",
-    "loadMore": "Load more"
+    "loadMore": "Load more",
+    "save": "Save",
+    "saved": "Saved",
+    "discard": "Discard",
+    "change": "Change",
+    "checkNow": "Check now"
   },
   "states": {
     "none": "None"
@@ -68,7 +73,12 @@
     "lastOwner": "A project needs at least one owner. Make someone else owner first.",
     "lastAdmin": "ApexSSL needs at least one admin. Make someone else admin first.",
     "lastPasskey": "This is your only passkey. Add another one before you remove it.",
-    "rateLimited": "Too many tries. Wait a few seconds and try again."
+    "rateLimited": "Too many tries. Wait a few seconds and try again.",
+    "domainExists": "This project already has this domain, or is already moving it here.",
+    "domainConflict": "This overlaps a domain that already answers for its www address.",
+    "ruleExists": "There is already a rule for this link.",
+    "tooLarge": "That is too big. Split it up and try again.",
+    "checkedJustNow": "Checked a moment ago. Try again in a few seconds."
   },
   "signIn": {
     "title": "Sign in to ApexSSL",
@@ -264,5 +274,306 @@
     "removeTitle": "Remove {name}?",
     "removeBody": "Its domains stop redirecting, and its rules, tokens, invites and activity are deleted. This can't be undone.",
     "removeButton": "Remove project"
+  },
+  "status": {
+    "working": "Working",
+    "needsDns": "Needs a DNS change",
+    "gettingCertificate": "Getting certificate",
+    "wrongServer": "Points to the wrong server",
+    "certificateFailed": "Certificate failed"
+  },
+  "home": {
+    "words": {
+      "1": "One",
+      "2": "Two",
+      "3": "Three",
+      "4": "Four",
+      "5": "Five",
+      "6": "Six",
+      "7": "Seven",
+      "8": "Eight",
+      "9": "Nine"
+    },
+    "needs": "Nothing needs you | {count} thing needs you | {count} things need you",
+    "setupLabel": "Setting up",
+    "problemLabel": "Not working",
+    "setupTitle": "Finish {domain}",
+    "setupBody": "Its DNS still needs a change before visitors reach your redirects.",
+    "setupAction": "Show the records",
+    "wrongTitle": "{domain} points to the wrong server",
+    "wrongBody": "Its DNS sends visitors somewhere else, so your redirects don't answer.",
+    "wrongAction": "Show how to fix it",
+    "certTitle": "{domain} has no certificate",
+    "certBody": "Visitors on https get an error until it works.",
+    "certAction": "Show what happened",
+    "more": "{count} more in Domains",
+    "addLabel": "New",
+    "addTitle": "Add a domain",
+    "addBody": "Send its visitors anywhere you like.",
+    "add": "Add",
+    "yourDomains": "Your domains",
+    "visitsToday": "visits today",
+    "emptyTitle": "Add your first domain",
+    "emptyLead": "Point a domain at ApexSSL and send its visitors anywhere you like.",
+    "noProjectTitle": "Create a project first",
+    "noProjectLead": "Domains live in projects. A project holds its domains and the people who manage them.",
+    "noProjectAction": "Create a project",
+    "nothingYetTitle": "No domains here yet",
+    "nothingYetLead": "A project owner adds them. They show up here as soon as they do."
+  },
+  "domains": {
+    "title": "Domains",
+    "add": "Add a domain",
+    "search": "Find a domain",
+    "columns": {
+      "domain": "Domain",
+      "status": "Status",
+      "target": "Sends visitors to",
+      "days": "Last 30 days",
+      "today": "Today"
+    },
+    "bars": "Visits per day in the last 30 days, {total} in all",
+    "noMatch": "No domain matches \"{q}\"",
+    "transfers": {
+      "title": "Moving between projects",
+      "incoming": "Moving here: waiting for the TXT record that proves you control it",
+      "outgoing": "Another project claims it. It moves there once they prove control.",
+      "show": "Show the record"
+    }
+  },
+  "steps": {
+    "label": "Setup steps",
+    "add": "Add the domain",
+    "dns": "Point DNS here",
+    "certificate": "Get the certificate"
+  },
+  "addDomain": {
+    "title": "Add a domain",
+    "lead": "Its visitors go where you send them. You add rules for single links afterwards.",
+    "name": "Domain",
+    "target": "Send visitors to",
+    "project": "Project",
+    "www": "Also answer for the www address",
+    "submit": "Add the domain",
+    "transfer": "Another project holds this domain. Prove you control it and it moves here with its rules."
+  },
+  "domain": {
+    "back": "Domains",
+    "pointTitle": "Point {domain} here",
+    "pointLead": "Make these changes where the DNS for {domain} is managed, usually at the company you bought it from. ApexSSL checks on its own and gets the certificate as soon as they are right.",
+    "waiting": "Waiting for {count} of {total} records",
+    "checked": "Checked {time}",
+    "notChecked": "Not checked yet",
+    "checking": "Checking now, this can take a few minutes",
+    "add": "Add this record",
+    "change": "Change this record",
+    "remove": "Remove this record",
+    "notFound": "Not found yet",
+    "elsewhere": "Points somewhere else",
+    "extra": "Shouldn't be there",
+    "changeHint": "Right now it points to {found}. Replace that value.",
+    "removeHint": "Right now it holds {found}. Delete this record.",
+    "disagree": "The two DNS resolvers ApexSSL asks still disagree. Changes can take a while to spread.",
+    "type": "Type",
+    "name": "Name",
+    "value": "Value",
+    "done": "{type} record on {name} is in",
+    "messageLead": "Someone else looks after your DNS? Send them these steps.",
+    "copyMessage": "Copy as a message",
+    "messageCopied": "Copied",
+    "message": {
+      "intro": "Hi, please make these DNS changes for {domain}:",
+      "add": "Add a {type} record: name {name}, value {value}",
+      "change": "Change the {type} record {name} to {value} (it now says {found})",
+      "remove": "Remove the {type} record {name} (it now says {found})",
+      "thanks": "Thank you!"
+    },
+    "issuingTitle": "Getting a certificate for {domain}",
+    "issuingLead": "The DNS is right. Caddy is getting the certificate, which usually takes under a minute.",
+    "certFailedTitle": "{domain} has no certificate",
+    "certErrors": {
+      "handshake_failed": "Caddy couldn't get a certificate yet. The certificate authority may have refused it.",
+      "handshake_timeout": "No certificate arrived within 3 minutes.",
+      "name_mismatch": "The certificate doesn't cover this name.",
+      "expired": "The certificate expired.",
+      "unknown": "The certificate check failed."
+    },
+    "certLog": "Caddy's log has the reason, under tls.obtain and tls.issuance.acme.",
+    "activeLead": "Visitors reach your redirects over https.",
+    "certificateUntil": "Certificate valid until {date}",
+    "rules": "Rules",
+    "settings": "Settings",
+    "addressTitle": "Confirm this server's address first",
+    "addressDetected": "DNS records point at this server's public IPv4 address. ApexSSL detected {ip}.",
+    "addressUnknown": "DNS records point at this server's public IPv4 address. ApexSSL couldn't detect it.",
+    "addressUse": "Use {ip}",
+    "addressField": "Public IPv4 address",
+    "addressSave": "Save address",
+    "addressAsk": "An admin needs to confirm this server's public address before the records can be shown.",
+    "transferPending": "Another project claims {domain}. It moves there once they prove control with a TXT record."
+  },
+  "transfer": {
+    "title": "Prove you control {domain}",
+    "lead": "{domain} belongs to another project on this ApexSSL. Add this TXT record where its DNS is managed, and it moves to {project} with its rules.",
+    "waiting": "Waiting for the TXT record",
+    "cancel": "Stop moving it here",
+    "gone": "This transfer isn't open anymore."
+  },
+  "domainSettings": {
+    "title": "Settings for {domain}",
+    "target": "Send links without a rule to",
+    "status": "Kind of redirect",
+    "statuses": {
+      "301": "Permanent (301)",
+      "302": "Temporary (302)",
+      "307": "Temporary, same method (307)",
+      "308": "Permanent, same method (308)"
+    },
+    "keepPath": "Keep the path",
+    "keepPathHint": "/shop/shoes goes to the target with /shop/shoes added.",
+    "keepQuery": "Keep the query",
+    "keepQueryHint": "A ?utm_source=x on the link travels along.",
+    "www": "Also answer for www.{domain}",
+    "ownersOnly": "Only owners change this.",
+    "readOnly": "Only editors change these settings.",
+    "removeTitle": "Remove {domain}",
+    "removeLead": "Its rules and visit counts are deleted, and it stops redirecting.",
+    "removeConfirm": "Remove {domain}?",
+    "removeBody": "Its rules and visit counts are deleted and its visitors get no answer anymore. This can't be undone.",
+    "removeButton": "Remove {domain}"
+  },
+  "rules": {
+    "kinds": {
+      "all": "All",
+      "exact": "Single links",
+      "prefix": "Whole sections",
+      "regex": "Patterns"
+    },
+    "filter": "Show",
+    "sentence": {
+      "exact": "When someone opens {source}, send them to {target}",
+      "prefix": "When a link starts with {source}, send it to {target}",
+      "prefixRest": "When a link starts with {source}, send it to {target} and keep the rest of the link",
+      "regex": "When a link matches {source}, send it to {target}",
+      "keepQuery": ", with the query"
+    },
+    "defaultSentence": "Links without a rule go to {target}",
+    "tester": {
+      "title": "Try a link",
+      "goesTo": "Goes to {location}",
+      "permanently": "Permanently",
+      "forNow": "For now",
+      "by": {
+        "exact": "{how}, by the rule for {source}.",
+        "prefix": "{how}, by the rule for links starting with {source}.",
+        "regex": "{how}, by the pattern {source}."
+      },
+      "byRule": "{how}, by a rule.",
+      "byDefault": "{how}, by the default: no rule matches {path}.",
+      "queryKept": "The query {query} is kept.",
+      "queryDropped": "The query {query} is left off.",
+      "uses": "Your test link uses this rule",
+      "hint": "Type a link on this domain to see where it goes, and why."
+    },
+    "search": "Find a rule",
+    "add": "Add a rule",
+    "visits": "visits",
+    "off": "Off",
+    "temporary": "Temporary",
+    "busiest": "The {shown} busiest of {total} rules",
+    "shown": "{shown} of {total} rules",
+    "showAll": "Show all",
+    "empty": "No rules yet",
+    "emptyBody": "Every link goes to the default until you add one.",
+    "noMatch": "No rule matches",
+    "unmatched": {
+      "title": "Links with no rule",
+      "lead": "Opened in the last 30 days and sent to the default.",
+      "rule": "Rule"
+    },
+    "views": {
+      "label": "View",
+      "list": "Sentences",
+      "grid": "Grid"
+    },
+    "import": "Import CSV",
+    "export": "Export CSV",
+    "more": "More",
+    "pickTitle": "Pick a domain",
+    "pickBody": "Rules belong to one domain.",
+    "noDomains": "No domains yet",
+    "noDomainsBody": "Rules belong to a domain. Add one first.",
+    "readOnly": "You see these rules. Only editors change them.",
+    "sheet": {
+      "addTitle": "Add a rule",
+      "editTitle": "Change this rule",
+      "kind": "What should it match?",
+      "kindHelp": {
+        "exact": "One link, like /contact",
+        "prefix": "A link and everything below it, like /blog/",
+        "regex": "A regular expression for many links"
+      },
+      "source": {
+        "exact": "When someone opens",
+        "prefix": "When a link starts with",
+        "regex": "When a link matches"
+      },
+      "target": "Send them to",
+      "keepRest": "Keep the rest of the link",
+      "keepQuery": "Keep the query",
+      "status": "Kind of redirect",
+      "enabled": "Rule is on",
+      "save": "Save rule",
+      "remove": "Remove rule"
+    },
+    "grid": {
+      "label": "Rules of {domain}",
+      "columns": {
+        "position": "Order",
+        "kind": "Type",
+        "source": "From",
+        "target": "To",
+        "status": "Code",
+        "keepQuery": "Query",
+        "enabled": "On",
+        "visits": "Visits"
+      },
+      "unsaved": "No unsaved changes | 1 unsaved change | {count} unsaved changes",
+      "hint": "Enter edits, Tab moves, {save} saves",
+      "addRow": "Add a row",
+      "removeRow": "Remove row",
+      "restoreRow": "Keep row",
+      "drag": "Drag to reorder",
+      "leave": "You have unsaved changes in the grid. Leave anyway?",
+      "saved": "Saved",
+      "rowProblem": "Row {row}: {message}"
+    },
+    "importSheet": {
+      "title": "Import rules from a CSV file",
+      "lead": "The file replaces every rule of {domain}. You see what changes before anything is written.",
+      "file": "CSV file",
+      "format": "Columns: type, source, target, status, keep_path, keep_query, enabled. Export the rules to get a file to start from.",
+      "check": "Check the file",
+      "added": "Added",
+      "changed": "Changed",
+      "removed": "Removed",
+      "unchanged": "{count} stay as they are",
+      "defaultChanged": "The default target changes too.",
+      "truncated": "Showing the first 1,000 changes.",
+      "problems": "Fix these lines first",
+      "line": "Line {line}, {column}",
+      "whole": "{column}",
+      "nothing": "This file matches the rules as they are.",
+      "submit": "Import the changes",
+      "done": "Imported: {added} added, {changed} changed, {removed} removed."
+    },
+    "removeTitle": "Remove this rule?",
+    "removeBody": "Links it answers go to the default from then on, and its visit count is deleted.",
+    "kindShort": {
+      "exact": "Link",
+      "prefix": "Section",
+      "regex": "Pattern"
+    },
+    "count": "No rules | 1 rule | {count} rules"
   }
 }
