@@ -4,13 +4,10 @@
  * `@/generated/*` and pass them to the client, so no shape is written twice.
  */
 
-/** The `error` member of every refusal. Take it from `@/generated/*` once the export writes it. */
-export interface ApiErrorBody {
-  code: string
-  message: string
-  /** The request field the error is about. */
-  field?: string
-}
+import type { ErrorCode, ErrorDetail } from '@/generated'
+
+/** The `error` member of every refusal. An answer that is not the API's own has the code `unknown`. */
+export type ApiErrorBody = Omit<ErrorDetail, 'code'> & { code: ErrorCode | 'unknown' }
 
 /** A proxy's HTML error page can be arbitrarily large; keep enough to identify it. */
 const MAX_ERROR_TEXT = 500
@@ -52,6 +49,7 @@ export interface RequestOptions {
   signal?: AbortSignal
 }
 
+// The code is the server's, from the generated `ErrorCode`: only its type is checked here.
 const isErrorEnvelope = (value: unknown): value is { error: ApiErrorBody } => {
   if (typeof value !== 'object' || value === null || !('error' in value)) return false
   const { error } = value
