@@ -21,7 +21,7 @@ Read [docs/STATUS.md](docs/STATUS.md), then [docs/README.md](docs/README.md) and
 Once milestone 02 scaffolds the workspace, run the checks for the paths you changed:
 
 - Rust: `cargo fmt --all --check`, `cargo clippy --workspace --all-targets -- -D warnings`, `cargo test --workspace`, `cargo run -p apexssl-protocol --bin export-types -- --check`
-- Web (`apps/web`, once milestone 04 scaffolds it): `bun run typecheck`, `bun run lint`, `bun run test`, `bun run e2e`
+- Web (`apps/web`, after `bun install`): `bun run typecheck`, `bun run lint`, `bun run test`, `bun run build`. `bun run e2e` runs Playwright and reports "no tests found" until milestone 04 adds the first spec.
 
 Documentation names a command only after the code adds it.
 
