@@ -11,7 +11,7 @@ This contract owns how a domain gets from "added" to "serving with a certificate
 | `pending_transfer` | Not a domain state: a `Transfer` record of the claiming project while the TXT record is missing. The domain keeps its state and keeps serving from the project that holds it | "Verify ownership" with the TXT record, shown to the claiming project |
 | `issuing` | DNS is right, the first certificate is being issued | "Issuing certificate" |
 | `active` | Certificate present, redirects served on https | A check, nothing else |
-| `cert_failed` | The certificate check failed (see [Failure reason](#failure-reason)) | "Certificate failed" with what the check found and a pointer to Caddy's log |
+| `cert_failed` | The certificate check failed (see [Failure reason](#failure-reason)) | "Certificate failed" with Caddy's reason when it logged one, otherwise what the check found and a pointer to Caddy's log |
 
 Healthy is quiet: an `active` domain shows a check. Every other state is written in words.
 
@@ -49,8 +49,9 @@ Pinned to Caddy v2.11.9 ([sources/manifest.json](../../sources/manifest.json)). 
 | Admin | `APEXSSL_ADMIN_ADDR`, `127.0.0.1:8080` | The UI, `/api/v1` and `/health` |
 | Redirect | `APEXSSL_REDIRECT_ADDR`, `127.0.0.1:8081` | Every redirect domain, chosen by the `Host` header |
 | Internal | `APEXSSL_INTERNAL_ADDR`, `127.0.0.1:8082` | `/internal/tls-allowed` for Caddy's ask, never proxied |
+| Caddy log | `APEXSSL_CADDY_LOG_ADDR`, `127.0.0.1:8083` | JSON lines of Caddy's `tls.obtain` and `tls.renew` loggers, see [Failure reason](#failure-reason). Plain TCP, no HTTP |
 
-Caddy and `apexssl` share one network namespace (one host, or a compose setup where the service joins Caddy's network namespace), because the ask URL and the certificate check both use `127.0.0.1`. An install that changes a listener address edits the same address in the Caddyfile.
+Caddy and `apexssl` share one network namespace (one host, or a compose setup where the service joins Caddy's network namespace), because the ask URL, the log output and the certificate check all use `127.0.0.1`. An install that changes a listener address edits the same address in the Caddyfile.
 
 ### Caddyfile
 
@@ -60,6 +61,21 @@ This is the file the release ships as `deploy/Caddyfile`.
 {
 	on_demand_tls {
 		permission http http://127.0.0.1:8082/internal/tls-allowed
+	}
+
+	# Certificate errors go to apexssl, which shows them on the domain page. soft_start
+	# keeps Caddy running while apexssl is down; it retries and logs to stderr meanwhile.
+	log apexssl {
+		include tls.obtain tls.renew
+		output net 127.0.0.1:8083 {
+			soft_start
+		}
+		format json
+	}
+
+	# An include takes these loggers out of the default log, so this keeps them there too.
+	log certificates {
+		include tls.obtain tls.renew
 	}
 }
 
@@ -100,6 +116,7 @@ What each part does, as observed on v2.11.9:
 - **Internal listener.** The ask endpoint has its own listener that Caddy never proxies to, so it is unreachable from outside without a path filter.
 - **Host.** `reverse_proxy` passes `Host` unchanged, including a port the client sent, and adds `X-Forwarded-For`, `X-Forwarded-Proto` and `X-Forwarded-Host`. Responses gain a `Via: 1.0 Caddy` header.
 - **Unknown hosts.** Over https Caddy fails the handshake with TLS alert 80 (internal error) because the ask said no, before any request is read. Over http, or over https with a known SNI name and another `Host`, the request reaches the redirect listener, which closes the connection. `reverse_proxy` then fails and `handle_errors { abort }` closes the client connection without a response. The same happens for every host while `apexssl` is down.
+- **Certificate errors.** The two `log` blocks send `tls.obtain` and `tls.renew` to the Caddy log listener and keep them in Caddy's own log, see [Failure reason](#failure-reason).
 - **ACME challenges.** Caddy answers the HTTP-01 challenges it started itself before any site block runs. Other requests below `/.well-known/acme-challenge/` would be proxied, so the `@acme` block answers them with 404 and none reaches the engine.
 
 ### Certificate state
@@ -123,7 +140,7 @@ A domain record with `include_www` is checked for both names and passes when bot
 
 ### Failure reason
 
-A failed handshake carries no reason. The ACME error (a CAA record, a rate limit, a failed challenge) is only in Caddy's log, under the loggers `tls.obtain` and `tls.issuance.acme`. ApexSSL stores what its own check found:
+A failed handshake carries no reason. The ACME error (a CAA record, a rate limit, a failed challenge) is only in Caddy's log, so the Caddyfile sends Caddy's `tls.obtain` and `tls.renew` loggers as JSON lines to the Caddy log listener ([0009](../decisions/0009-caddy-certificate-errors.md)). ApexSSL's own check still decides the state and stores what it found:
 
 | Code | Meaning |
 | --- | --- |
@@ -132,7 +149,31 @@ A failed handshake carries no reason. The ACME error (a CAA record, a rate limit
 | `name_mismatch` | The certificate does not cover the name |
 | `expired` | The certificate is outside its validity period |
 
-Open for Mike: the states table promises "Caddy's reason" for `cert_failed`. With stock Caddy the only route to it is Caddy's log, for example a `log` block with `output net` to a socket `apexssl` listens on. Until that is decided, the UI shows the code above and points the operator at Caddy's log.
+Next to it, the domain keeps the last error Caddy logged: a reason, Caddy's message and the time it arrived. The domain page shows it while the domain is `cert_failed`, with the message as Caddy wrote it. Turning `active` clears it.
+
+An entry counts when its level is `error`, its logger is `tls.obtain` or `tls.renew`, and it has an `identifier` and an `error`. On v2.11.9 that is the line "could not get certificate from issuer", one per issuer and attempt. `error` holds the ACME problem as `HTTP <status> <type> - <detail>`, for example:
+
+```json
+{"level":"error","ts":1795945139.006588,"logger":"tls.obtain","msg":"could not get certificate from issuer","identifier":"caa.test","issuer":"127.0.0.1:14000-dir","error":"HTTP 403 urn:ietf:params:acme:error:caa - CAA record for caa.test prevents issuance"}
+```
+
+The `identifier` is matched to the domain of that name or, for `www.<name>`, to the domain with `include_www`. Entries for other names are ignored. The reason comes from the first problem type in `error` that maps to one, so a `compound` problem counts by its subproblems:
+
+| Reason | ACME problem types | Shown as |
+| --- | --- | --- |
+| `caa` | `caa` | A CAA record forbids the certificate authority to issue |
+| `rate_limited` | `rateLimited` | The certificate authority's rate limit was hit |
+| `challenge_failed` | `dns`, `connection`, `tls`, `incorrectResponse` | The certificate authority could not look up or reach the domain |
+| `unauthorized` | `unauthorized` | The challenge reached a server that did not answer it |
+| `other` | any other type, or a message without one | Other, with Caddy's message |
+
+What was observed on v2.11.9, with a stand-in ACME server that refused each name with one problem type (the lines are kept in `fixtures/caddy/obtain-errors.jsonl`):
+
+- The ACME client logs as `http.acme_client` and the issuer as `http`, not under `tls.issuance.acme`. Only `tls.obtain` carries every failure, including a rate limit on the new order, which never reaches a challenge. Renewals log the same line under `tls.renew` (certmagic v0.25.6 source).
+- A `log` block with `include` removes those loggers from Caddy's default log. The `certificates` block puts them back on stderr, so `journalctl -u caddy` still shows them.
+- Caddy holds the on-demand handshake while it retries a refused certificate a minute later, so the check ends with `handshake_timeout` after 180 s. The reason arrives within a second of the refusal.
+- Without `soft_start` Caddy refuses to start while nothing listens on the address. With it, Caddy starts, keeps serving, and writes the entries to stderr until it can connect. It dials again on a write at most every 10 s, so an error logged in the 10 s after a failed dial reaches only Caddy's own log; Caddy's next attempt, a minute or more later, arrives.
+- Caddy's log fields are not a stable interface. An entry whose fields change is ignored, and an unknown problem type shows as Other with Caddy's message.
 
 ### Admin API use
 

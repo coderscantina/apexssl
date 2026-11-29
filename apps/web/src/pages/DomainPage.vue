@@ -13,7 +13,7 @@ import { EmptyState } from '@/components/ui/empty-state'
 import { Skeleton } from '@/components/ui/skeleton'
 import { domainsKey, useDomain, useRoleIn } from '@/composables/useDomains'
 import { dnsMessage } from '@/lib/dnsMessage'
-import { domainStatus, missingAddress, recordsToShow, relativeName } from '@/lib/domains'
+import { certFailureKey, domainStatus, missingAddress, recordsToShow, relativeName } from '@/lib/domains'
 import { describeError } from '@/lib/errors'
 import { formatDateTime, formatTime } from '@/lib/time'
 import { useI18n } from '@/plugins/i18n'
@@ -48,7 +48,15 @@ const checkedAt = computed(() => {
 const { copy, copied } = useClipboard({ copiedDuring: 2000, legacy: true })
 const copyMessage = () => domain.value && copy(dnsMessage(domain.value.name, records.value.open))
 
-const certError = computed(() => `domain.certErrors.${domain.value?.certificate.error ?? 'unknown'}` as const)
+const certFailure = computed(() => {
+  const certificate = domain.value?.certificate
+  if (!certificate) return ''
+  const reason = t(certFailureKey(certificate))
+  return certificate.issuance_error ? reason : `${reason} ${t('domain.certLog')}`
+})
+const issuanceError = computed(() =>
+  status.value?.word === 'certificateFailed' ? (domain.value?.certificate.issuance_error ?? null) : null
+)
 </script>
 
 <template>
@@ -151,7 +159,7 @@ const certError = computed(() => `domain.certErrors.${domain.value?.certificate.
             ? t('domain.pointLead', { domain: domain.name })
             : status.word === 'gettingCertificate'
               ? t('domain.issuingLead')
-              : `${t(certError)} ${t('domain.certLog')}`
+              : certFailure
         }}
       </p>
     </template>
@@ -206,6 +214,20 @@ const certError = computed(() => `domain.certErrors.${domain.value?.certificate.
           class="mt-4"
           :message="describeError(check.error.value, { rate_limited: 'errors.checkedJustNow' })"
         />
+        <section
+          v-if="issuanceError"
+          class="mt-5 rounded-panel bg-card px-5 py-4 sm:px-7"
+          data-testid="issuance-error"
+        >
+          <p class="flex items-center gap-2 font-semibold text-problem-text select-none">
+            <Icon
+              name="lucide:triangle-alert"
+              size="18"
+            />
+            {{ t('domain.caddySaid', { time: formatDateTime(issuanceError.failed_at) }) }}
+          </p>
+          <p class="mt-2 font-mono text-sm break-words">{{ issuanceError.message }}</p>
+        </section>
 
         <template v-if="dnsStep">
           <DnsRecordBlock

@@ -17,6 +17,7 @@ async fn starts_on_an_empty_data_dir_and_reports_health() {
         admin_addr: any_port,
         redirect_addr: any_port,
         internal_addr: any_port,
+        caddy_log_addr: any_port,
         caddy_tls_addr: any_port,
         dns_resolvers: vec!["1.1.1.1".parse().unwrap()],
         invite_ttl_days: 7,

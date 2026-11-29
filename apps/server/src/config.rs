@@ -43,6 +43,11 @@ pub struct Config {
     #[arg(long, env = "APEXSSL_INTERNAL_ADDR", default_value = "127.0.0.1:8082")]
     pub internal_addr: SocketAddr,
 
+    /// Address of the listener Caddy sends its `tls.obtain` and `tls.renew` log entries to.
+    /// Keep it on localhost.
+    #[arg(long, env = "APEXSSL_CADDY_LOG_ADDR", default_value = "127.0.0.1:8083")]
+    pub caddy_log_addr: SocketAddr,
+
     /// Where Caddy terminates TLS, for the certificate check's handshake.
     #[arg(long, env = "APEXSSL_CADDY_TLS_ADDR", default_value = "127.0.0.1:443")]
     pub caddy_tls_addr: SocketAddr,

@@ -64,7 +64,7 @@ Set `APEXSSL_PUBLIC_URL` to the admin UI's address, for example `https://redirec
 
 ## 5. Enable both services
 
-The unit starts `apexssl serve`. The drop-in gives Caddy the same settings file, because the Caddyfile reads `APEXSSL_PUBLIC_URL` for the admin site.
+The unit starts `apexssl serve`. The drop-in gives Caddy the same settings file, because the Caddyfile reads `APEXSSL_PUBLIC_URL` for the admin site. The Caddyfile also sends Caddy's certificate errors to `apexssl` on `127.0.0.1:8083`, so the domain page can say why a certificate failed. Caddy keeps running while `apexssl` is stopped.
 
 ```bash
 sudo install -m 0644 apexssl.service /etc/systemd/system/apexssl.service
