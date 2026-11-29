@@ -12,15 +12,24 @@ publish = false
 [workspace.dependencies]
 axum = "0.8"
 clap = { version = "4", features = ["derive", "env"] }
-schemars = "1.2"
+base64 = "0.23"
+getrandom = "0.4"
+schemars = { version = "1.2", features = ["uuid1"] }
 serde = { version = "1", features = ["derive"] }
 serde_json = "1"
-sqlx = { version = "0.9.0", default-features = false, features = ["runtime-tokio", "sqlite", "macros", "migrate"] }
+sha2 = "0.11"
+sqlx = { version = "0.9.0", default-features = false, features = ["runtime-tokio", "sqlite", "macros", "migrate", "uuid"] }
 tokio = { version = "1.53", features = ["rt-multi-thread", "macros", "sync", "time"] }
 tower-http = "0.7"
 tracing = "0.1"
 tracing-subscriber = { version = "0.3", features = ["env-filter"] }
-ts-rs = "12"
+ts-rs = { version = "12", features = ["uuid-impl"] }
+url = "2"
+uuid = { version = "1.19", features = ["v7", "serde"] }
+# Passkeys. `conditional-ui` adds discoverable sign-in, `danger-allow-state-serialisation`
+# stores ceremony state in SQLite between `start` and `finish` (docs/contracts/storage.md).
+webauthn-rs = { version = "=0.6.2", default-features = false, features = ["conditional-ui", "danger-allow-state-serialisation"] }
+webauthn-authenticator-rs = { version = "=0.6.2", features = ["softpasskey"] }
 
 # `tower-http` is declared ahead of its first user, the admin UI file service.
 [workspace.lints.cargo]
