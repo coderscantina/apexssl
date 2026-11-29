@@ -5,14 +5,20 @@
 //! `cargo run -p apexssl-protocol --bin export-types` after changing either, and `-- --check`
 //! to verify that the committed output has not drifted.
 
+mod domains;
 mod error;
 pub mod export;
 mod health;
 mod identity;
 mod projects;
 pub mod routes;
+mod rules;
+mod settings;
 
+pub use domains::*;
 pub use error::{ErrorBody, ErrorCode, ErrorDetail};
 pub use health::{Health, HealthStatus};
 pub use identity::*;
 pub use projects::*;
+pub use rules::*;
+pub use settings::{Settings, SettingsUpdate};
