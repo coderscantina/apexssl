@@ -1,5 +1,7 @@
 mod common;
 
+use std::time::{Duration, Instant};
+
 use apexssl_protocol::{CertError, DnsRecordType};
 use apexssl_server::domains::cert::Probe;
 use common::{App, Auth, IPV4, TestApp, in_state};
@@ -380,6 +382,35 @@ async fn changing_the_public_address_rechecks_every_domain() {
     // Without moving the clock: the change made the check due now.
     let domain = app.wait_for(id, |d| d["dns_ok"] == true).await;
     assert_ne!(domain["state"], "misconfigured");
+    app.stop().await;
+}
+
+#[tokio::test]
+async fn rechecks_run_side_by_side() {
+    const DOMAINS: usize = 40;
+    const DELAY: Duration = Duration::from_millis(250);
+    let app = TestApp::start().await;
+    let mut ids = Vec::new();
+    for n in 0..DOMAINS {
+        let name = format!("site{n}.example.com");
+        ids.push(app.add_domain(&name).await);
+    }
+    for id in &ids {
+        app.wait_for(*id, |d| !d["dns"]["checked_at"].is_null())
+            .await;
+    }
+    for n in 0..DOMAINS {
+        app.dns.point_here(&format!("site{n}.example.com"));
+    }
+    app.dns.set_delay(DELAY);
+
+    // One at a time this takes 40 delays, 10 s. At 16 at a time it takes 3 rounds.
+    let started = Instant::now();
+    app.clock.advance(30_000);
+    for id in &ids {
+        app.wait_for(*id, |d| d["dns_ok"] == true).await;
+    }
+    assert!(started.elapsed() < DELAY * 20, "{:?}", started.elapsed());
     app.stop().await;
 }
 

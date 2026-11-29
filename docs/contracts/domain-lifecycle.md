@@ -29,7 +29,7 @@ The instance knows its public IPv4 and IPv6 (configured, or detected at start an
 ## Checks
 
 - The DNS check resolves through public resolvers (1.1.1.1 and 8.8.8.8 by default, configurable), never the host's resolver cache, and both resolvers must agree.
-- A domain in `pending_dns`, `misconfigured` or `pending_transfer` is rechecked with backoff: every 30 s for the first 10 minutes after a change, every 5 minutes up to a day, then hourly. The UI's "Check now" runs one check at once, at most once per 10 s per domain (429 otherwise). On an `issuing` domain it includes the certificate handshake and can take up to 180 s, so the UI shows the check as running instead of waiting on a spinner.
+- A domain in `pending_dns`, `misconfigured` or `pending_transfer` is rechecked with backoff: every 30 s for the first 10 minutes after a change, every 5 minutes up to a day, then hourly. Due rechecks run up to 16 at a time, in no fixed order. The UI's "Check now" runs one check at once, at most once per 10 s per domain (429 otherwise). On an `issuing` domain it includes the certificate handshake and can take up to 180 s, so the UI shows the check as running instead of waiting on a spinner.
 - When the check passes, the domain moves to `issuing` and ApexSSL makes one https request to itself for the domain, so Caddy issues the certificate right away instead of on the first visitor.
 - ApexSSL reads certificate state with a TLS handshake against Caddy on localhost and moves the domain to `active` or `cert_failed`. Caddy's admin API cannot report it, see [Caddy integration](#caddy-integration).
 - An `active` domain whose DNS stops pointing here is rechecked daily and shown as "Invalid configuration". It keeps its certificate until Caddy's renewal fails.

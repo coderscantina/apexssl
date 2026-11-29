@@ -5,11 +5,13 @@
 //! [`check_transfer`] directly. Every function reads the time from the state's clock.
 
 use std::collections::{HashMap, HashSet};
+use std::future::Future;
 use std::sync::{Arc, Mutex};
 use std::time::Duration;
 
 use anyhow::Context;
 use apexssl_protocol::{DnsRecordStatus, DnsRecordType, DomainState, ErrorCode};
+use futures_util::{StreamExt, stream};
 use tokio::sync::{Notify, watch};
 use tokio::task::JoinHandle;
 use uuid::Uuid;
@@ -33,6 +35,9 @@ const TICK: Duration = Duration::from_secs(5);
 const MANUAL_INTERVAL: i64 = 10 * SECOND;
 /// Rows handled per query of [`run_due`].
 const BATCH: i64 = 100;
+/// DNS and transfer checks that run at the same time. Lookups wait on the network, so this
+/// keeps a recheck of every domain short without flooding the resolvers or the database.
+const MAX_CONCURRENT_CHECKS: usize = 16;
 
 pub struct Lifecycle {
     dns: Arc<dyn Dns>,
@@ -118,9 +123,7 @@ pub async fn run_due(state: &AppState) -> anyhow::Result<Vec<JoinHandle<()>>> {
         if due.is_empty() {
             break;
         }
-        for id in due {
-            check_dns(state, id).await?;
-        }
+        run_concurrently(due, |id| check_dns(state, id)).await?;
     }
     loop {
         let due: Vec<Uuid> = sqlx::query_scalar(
@@ -134,9 +137,8 @@ pub async fn run_due(state: &AppState) -> anyhow::Result<Vec<JoinHandle<()>>> {
         if due.is_empty() {
             break;
         }
-        for id in due {
-            check_transfer(state, id, &Actor::system()).await?;
-        }
+        let actor = Actor::system();
+        run_concurrently(due, |id| check_transfer(state, id, &actor)).await?;
     }
 
     let due: Vec<Uuid> = sqlx::query_scalar(
@@ -171,6 +173,23 @@ pub async fn run_due(state: &AppState) -> anyhow::Result<Vec<JoinHandle<()>>> {
         }));
     }
     Ok(started)
+}
+
+/// Runs `check` for every id, [`MAX_CONCURRENT_CHECKS`] at a time. A slow check holds back
+/// only its own slot. Every check finishes, then the first error is returned.
+async fn run_concurrently<T, Fut>(
+    ids: Vec<Uuid>,
+    check: impl FnMut(Uuid) -> Fut,
+) -> anyhow::Result<()>
+where
+    Fut: Future<Output = anyhow::Result<T>>,
+{
+    let results: Vec<_> = stream::iter(ids)
+        .map(check)
+        .buffer_unordered(MAX_CONCURRENT_CHECKS)
+        .collect()
+        .await;
+    results.into_iter().try_for_each(|result| result.map(drop))
 }
 
 /// Checks the DNS of one domain, stores what it found and moves the domain between

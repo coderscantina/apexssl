@@ -402,18 +402,25 @@ pub async fn seed_project(db: &SqlitePool, now: i64, name: &str) -> Uuid {
 }
 
 /// Answers per name and type; unknown names have no records. Both resolvers agree unless a
-/// test sets them apart.
+/// test sets them apart. Every lookup waits for the delay, which is zero unless a test sets it.
 #[derive(Default)]
-pub struct FakeDns(Mutex<HashMap<(String, DnsRecordType), Answers>>);
+pub struct FakeDns {
+    records: Mutex<HashMap<(String, DnsRecordType), Answers>>,
+    delay: Mutex<std::time::Duration>,
+}
 
 impl FakeDns {
+    pub fn set_delay(&self, delay: std::time::Duration) {
+        *self.delay.lock().unwrap() = delay;
+    }
+
     pub fn set(&self, name: &str, kind: DnsRecordType, values: &[&str]) {
         let values: Vec<String> = values.iter().map(|v| v.to_string()).collect();
         self.set_each(name, kind, vec![Some(values.clone()), Some(values)]);
     }
 
     pub fn set_each(&self, name: &str, kind: DnsRecordType, answers: Answers) {
-        self.0
+        self.records
             .lock()
             .unwrap()
             .insert((name.to_owned(), kind), answers);
@@ -428,14 +435,20 @@ impl FakeDns {
 
 impl Dns for FakeDns {
     fn lookup<'a>(&'a self, name: &'a str, kind: DnsRecordType) -> BoxFuture<'a, Answers> {
+        let delay = *self.delay.lock().unwrap();
         let answers = self
-            .0
+            .records
             .lock()
             .unwrap()
             .get(&(name.to_owned(), kind))
             .cloned()
             .unwrap_or_else(|| vec![Some(Vec::new()), Some(Vec::new())]);
-        Box::pin(async move { answers })
+        Box::pin(async move {
+            if !delay.is_zero() {
+                tokio::time::sleep(delay).await;
+            }
+            answers
+        })
     }
 }
 

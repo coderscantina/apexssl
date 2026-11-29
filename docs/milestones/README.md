@@ -25,4 +25,3 @@ Found by agents and waiting for a task. Remove a line when it's fixed. Cleanup, 
 - Domain and rule lists page with offset cursors, identity lists with id cursors; `redirects/body.rs` and `query.rs` duplicate `access::Body` and `Paging`. Unify in one change.
 - The musl default allocator may cost p99 under concurrency; measure on ops02 and switch to mimalloc if it misses.
 - A counter flush that fails on a database error drops those seconds of counts with an error log, the same loss 0006 accepts for a crash.
-- DNS rechecks run one domain at a time; after a public IP change with 10,000 domains the full recheck takes minutes.
