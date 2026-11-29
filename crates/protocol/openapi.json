@@ -2127,7 +2127,7 @@
               "string",
               "null"
             ],
-            "description": "Pass as `cursor` for the next page. null on the last page."
+            "description": "Opaque: pass it back unchanged as `cursor` for the next page. null on the last page."
           }
         },
         "required": [
@@ -2220,7 +2220,7 @@
               "string",
               "null"
             ],
-            "description": "Pass as `cursor` for the next page. null on the last page."
+            "description": "Opaque: pass it back unchanged as `cursor` for the next page. null on the last page."
           }
         },
         "required": [
@@ -2302,7 +2302,7 @@
               "string",
               "null"
             ],
-            "description": "Pass as `cursor` for the next page. null on the last page."
+            "description": "Opaque: pass it back unchanged as `cursor` for the next page. null on the last page."
           }
         },
         "required": [
@@ -2574,7 +2574,7 @@
               "string",
               "null"
             ],
-            "description": "Pass as `cursor` for the next page. null on the last page."
+            "description": "Opaque: pass it back unchanged as `cursor` for the next page. null on the last page."
           }
         },
         "required": [
@@ -2649,7 +2649,7 @@
               "string",
               "null"
             ],
-            "description": "Pass as `cursor` for the next page. null on the last page."
+            "description": "Opaque: pass it back unchanged as `cursor` for the next page. null on the last page."
           }
         },
         "required": [
@@ -2724,7 +2724,7 @@
               "string",
               "null"
             ],
-            "description": "Pass as `cursor` for the next page. null on the last page."
+            "description": "Opaque: pass it back unchanged as `cursor` for the next page. null on the last page."
           }
         },
         "required": [
@@ -2778,7 +2778,7 @@
               "string",
               "null"
             ],
-            "description": "Pass as `cursor` for the next page. null on the last page."
+            "description": "Opaque: pass it back unchanged as `cursor` for the next page. null on the last page."
           }
         },
         "required": [
@@ -2899,7 +2899,7 @@
               "string",
               "null"
             ],
-            "description": "Pass as `cursor` for the next page. null on the last page."
+            "description": "Opaque: pass it back unchanged as `cursor` for the next page. null on the last page."
           }
         },
         "required": [
@@ -3001,7 +3001,7 @@
               "string",
               "null"
             ],
-            "description": "Pass as `cursor` for the next page. null on the last page."
+            "description": "Opaque: pass it back unchanged as `cursor` for the next page. null on the last page."
           }
         },
         "required": [
@@ -3062,7 +3062,7 @@
               "string",
               "null"
             ],
-            "description": "Pass as `cursor` for the next page. null on the last page."
+            "description": "Opaque: pass it back unchanged as `cursor` for the next page. null on the last page."
           }
         },
         "required": [
@@ -3661,7 +3661,7 @@
               "string",
               "null"
             ],
-            "description": "Pass as `cursor` for the next page. null on the last page."
+            "description": "Opaque: pass it back unchanged as `cursor` for the next page. null on the last page."
           }
         },
         "required": [
@@ -3683,7 +3683,7 @@
               "string",
               "null"
             ],
-            "description": "Pass as `cursor` for the next page. null on the last page."
+            "description": "Opaque: pass it back unchanged as `cursor` for the next page. null on the last page."
           }
         },
         "required": [
@@ -4201,7 +4201,7 @@
               "string",
               "null"
             ],
-            "description": "Pass as `cursor` for the next page. null on the last page."
+            "description": "Opaque: pass it back unchanged as `cursor` for the next page. null on the last page."
           }
         },
         "required": [

@@ -1,16 +1,15 @@
 //! The domain and transfer answers of the API, read from SQLite.
 
 use apexssl_protocol::{
-    CertError, Domain, DomainCertificate, DomainDns, DomainState, DomainSummary, Transfer,
+    CertError, Domain, DomainCertificate, DomainDns, DomainState, DomainSummary, Page, Transfer,
     TransferDirection,
 };
 use sqlx::{FromRow, QueryBuilder, Sqlite};
 use uuid::Uuid;
 
-use crate::access::ApiError;
+use crate::access::{ApiError, Paging};
 use crate::dns::{self, Answers, Expected, Lookups};
 use crate::domains::settings::{self, Addresses};
-use crate::redirects::query::Paging;
 use crate::state::AppState;
 use crate::stats;
 
@@ -140,12 +139,17 @@ pub struct Filter<'a> {
     pub state: Option<DomainState>,
 }
 
+/// The sort key of a domain: whether it is calm (active with DNS in order), its name and id.
+pub type DomainKey = (bool, String, Uuid);
+
+const KEY: &str = "(d.state = 'active' AND c.dns_ok = 1), d.name, d.id";
+
 /// A page of domains, those that need attention first, then by name.
 pub async fn list(
     state: &AppState,
     filter: Filter<'_>,
-    paging: Paging,
-) -> Result<(Vec<DomainSummary>, Option<String>), ApiError> {
+    paging: Paging<DomainKey>,
+) -> Result<Page<DomainSummary>, ApiError> {
     let mut query = QueryBuilder::<Sqlite>::new(domain_select!());
     query.push(" WHERE 1 = 1");
     if let Some(project) = filter.project {
@@ -170,13 +174,30 @@ pub async fn list(
             .push(" AND d.state = ")
             .push_bind(domain_state.as_str());
     }
+    if let Some((calm, name, id)) = &paging.after {
+        query
+            .push(format!(" AND ({KEY}) > ("))
+            .push_bind(*calm)
+            .push(", ")
+            .push_bind(name.clone())
+            .push(", ")
+            .push_bind(*id)
+            .push(")");
+    }
     query
-        .push(" ORDER BY (d.state <> 'active' OR c.dns_ok = 0) DESC, d.name LIMIT ")
-        .push_bind(paging.limit + 1)
-        .push(" OFFSET ")
-        .push_bind(paging.offset);
+        .push(format!(" ORDER BY {KEY} LIMIT "))
+        .push_bind(paging.fetch());
     let rows: Vec<DomainRow> = query.build_query_as().fetch_all(&state.db).await?;
-    let (rows, next) = paging.finish(rows);
+    let Page {
+        items: rows,
+        next_cursor,
+    } = paging.page(rows, |row| {
+        (
+            row.state == "active" && row.dns_ok,
+            row.name.clone(),
+            row.id,
+        )
+    });
 
     let today = stats::day_of(state.now());
     let mut items = Vec::with_capacity(rows.len());
@@ -198,7 +219,7 @@ pub async fn list(
             created_at: row.created_at,
         });
     }
-    Ok((items, next))
+    Ok(Page { items, next_cursor })
 }
 
 #[derive(FromRow)]

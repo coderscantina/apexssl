@@ -20,9 +20,9 @@ None. Settled on 2026-11-29: users keep a required, unique email; certificate er
 
 ## Known gaps
 
-Found by agents and waiting for a task. Remove a line when it's fixed. Cleanup, cursors, backup and DNS rechecks are fixed before the first release (Mike, 2026-11-29).
+Found by agents and waiting for a task. Remove a line when it's fixed.
 
-- Domain and rule lists page with offset cursors, identity lists with id cursors; `redirects/body.rs` and `query.rs` duplicate `access::Body` and `Paging`. Unify in one change.
 - The musl default allocator may cost p99 under concurrency; measure on ops02 and switch to mimalloc if it misses.
 - A counter flush that fails on a database error drops those seconds of counts with an error log, the same loss 0006 accepts for a crash.
 - Two domain tests (`wrong_records_misconfigure_and_disagreeing_resolvers_change_nothing`, `a_failed_handshake_turns_the_domain_cert_failed_and_a_stopped_caddy_changes_nothing`) depend on timing: they fail when the fake resolver yields once.
+- The admin's users and projects pages load one page of 1,000 and ignore `next_cursor`, so they stop at 1,000 rows.

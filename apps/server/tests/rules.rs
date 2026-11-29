@@ -1,5 +1,8 @@
 mod common;
 
+use std::collections::HashMap;
+
+use apexssl_server::stats;
 use common::TestApp;
 use serde_json::{Value, json};
 use uuid::Uuid;
@@ -184,17 +187,11 @@ async fn lists_rules_by_kind_then_source_with_filters_and_pages() {
     ] {
         create(&app, domain, json!({ "kind": kind, "source": source, "target": "https://t.example/", "enabled": source != "/b" })).await;
     }
-    let list = |query: &'static str| {
+    let list = |query: &str| {
         let app = &app;
+        let path = format!("/api/v1/domains/{domain}/rules?{query}");
         async move {
-            let page = app
-                .api(
-                    "GET",
-                    &format!("/api/v1/domains/{domain}/rules?{query}"),
-                    None,
-                )
-                .await
-                .json();
+            let page = app.api("GET", &path, None).await.json();
             let sources: Vec<String> = page["items"]
                 .as_array()
                 .unwrap()
@@ -205,12 +202,11 @@ async fn lists_rules_by_kind_then_source_with_filters_and_pages() {
         }
     };
     assert_eq!(list("").await.0, ["/a", "/b", "/p/*", "/r"]);
+    let (first, cursor) = list("limit=3").await;
+    assert_eq!(first, ["/a", "/b", "/p/*"]);
+    let cursor = cursor.as_str().unwrap().to_owned();
     assert_eq!(
-        list("limit=3").await,
-        (vec!["/a".into(), "/b".into(), "/p/*".into()], json!("3"))
-    );
-    assert_eq!(
-        list("limit=3&cursor=3").await,
+        list(&format!("limit=3&cursor={cursor}")).await,
         (vec!["/r".into()], Value::Null)
     );
     assert_eq!(list("enabled=false").await.0, ["/b"]);
@@ -225,6 +221,101 @@ async fn lists_rules_by_kind_then_source_with_filters_and_pages() {
         .await;
     assert_eq!(reply.status, 400);
     app.stop().await;
+}
+
+#[tokio::test]
+async fn pages_by_hits_hold_their_boundary_while_hits_change() {
+    let app = TestApp::start().await;
+    let domain = app.add_domain("example.com").await;
+    let today = stats::day_of(app.clock.now());
+    let mut ids = HashMap::new();
+    for (source, hits) in [("/a", 50), ("/b", 40), ("/c", 30), ("/d", 20), ("/e", 10)] {
+        let rule = create(
+            &app,
+            domain,
+            json!({ "kind": "exact", "source": source, "target": "https://t.example/" }),
+        )
+        .await
+        .json();
+        let id = Uuid::parse_str(rule["id"].as_str().unwrap()).unwrap();
+        set_hits(&app, id, today, hits).await;
+        ids.insert(source, id);
+    }
+    let page = |cursor: Option<&str>| {
+        let app = &app;
+        let path = match cursor {
+            None => format!("/api/v1/domains/{domain}/rules?sort=hits&limit=2"),
+            Some(cursor) => {
+                format!("/api/v1/domains/{domain}/rules?sort=hits&limit=2&cursor={cursor}")
+            }
+        };
+        async move {
+            let reply = app.api("GET", &path, None).await;
+            assert_eq!(reply.status, 200, "{}", reply.text());
+            let page = reply.json();
+            let sources: Vec<String> = page["items"]
+                .as_array()
+                .unwrap()
+                .iter()
+                .map(|r| r["source"].as_str().unwrap().to_owned())
+                .collect();
+            (sources, page["next_cursor"].as_str().map(str::to_owned))
+        }
+    };
+
+    let (first, cursor) = page(None).await;
+    assert_eq!(first, ["/a", "/b"]);
+    // Between pages a read rule gains hits and an unread one jumps ahead of the boundary. With an
+    // offset the next page would start one row early and show /b again.
+    set_hits(&app, ids["/a"], today, 100).await;
+    set_hits(&app, ids["/e"], today, 45).await;
+    let (second, cursor) = page(cursor.as_deref()).await;
+    assert_eq!(second, ["/c", "/d"]);
+    assert_eq!(cursor, None);
+    app.stop().await;
+}
+
+#[tokio::test]
+async fn a_bad_cursor_or_one_of_another_sort_is_a_bad_request() {
+    let app = TestApp::start().await;
+    let domain = app.add_domain("example.com").await;
+    for source in ["/a", "/b"] {
+        create(
+            &app,
+            domain,
+            json!({ "kind": "exact", "source": source, "target": "https://t.example/" }),
+        )
+        .await;
+    }
+    let path = format!("/api/v1/domains/{domain}/rules?limit=1");
+    let first = app.api("GET", &path, None).await.json();
+    let cursor = first["next_cursor"].as_str().unwrap();
+    for query in [
+        "&cursor=nope".to_owned(),
+        "&cursor=WyJydWxlcy5vcmRlciIsMV0".to_owned(),
+        format!("&sort=hits&cursor={cursor}"),
+    ] {
+        let reply = app.api("GET", &format!("{path}{query}"), None).await;
+        assert_eq!(
+            (reply.status, reply.json()["error"]["code"].clone()),
+            (400, json!("bad_request")),
+            "{query}"
+        );
+    }
+    app.stop().await;
+}
+
+async fn set_hits(app: &TestApp, rule: Uuid, day: i64, hits: i64) {
+    sqlx::query(
+        "INSERT INTO rule_hits (rule_id, day, hits) VALUES (?1, ?2, ?3)
+         ON CONFLICT (rule_id, day) DO UPDATE SET hits = ?3",
+    )
+    .bind(rule)
+    .bind(day)
+    .bind(hits)
+    .execute(&app.state.db)
+    .await
+    .unwrap();
 }
 
 #[tokio::test]

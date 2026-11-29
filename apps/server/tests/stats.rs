@@ -85,13 +85,14 @@ async fn counters_survive_a_graceful_restart_and_read_per_day() {
         .await
         .json();
     assert_eq!(
-        unmatched,
-        json!({ "items": [{ "path": "/missing", "hits": 2, "last_day": "2026-11-29" }], "next_cursor": "1" })
+        unmatched["items"],
+        json!([{ "path": "/missing", "hits": 2, "last_day": "2026-11-29" }])
     );
+    let cursor = unmatched["next_cursor"].as_str().unwrap();
     let next = app
         .api(
             "GET",
-            &format!("/api/v1/domains/{domain}/unmatched?limit=1&cursor=1"),
+            &format!("/api/v1/domains/{domain}/unmatched?limit=1&cursor={cursor}"),
             None,
         )
         .await

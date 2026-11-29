@@ -10,7 +10,7 @@ use uuid::Uuid;
 #[schemars(rename = "{T}Page")]
 pub struct Page<T> {
     pub items: Vec<T>,
-    /// Pass as `cursor` for the next page. null on the last page.
+    /// Opaque: pass it back unchanged as `cursor` for the next page. null on the last page.
     pub next_cursor: Option<String>,
 }
 
