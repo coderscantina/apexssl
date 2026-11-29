@@ -19,11 +19,11 @@ use serde_json::json;
 use sqlx::{FromRow, QueryBuilder, Sqlite, SqliteConnection};
 use uuid::Uuid;
 
-use crate::access::{ApiError, Principal};
+use crate::access::{ApiError, Body, Paging, Principal};
 use crate::audit::{self, Actor, Entry};
 use crate::redirects::authz;
-use crate::redirects::query::{Paging, day_range, flag};
-use crate::redirects::{RequestBody, csv, parse_id, store};
+use crate::redirects::query::{day_range, flag};
+use crate::redirects::{csv, parse_id, store};
 use crate::state::AppState;
 
 use apexssl_engine::RuleKind;
@@ -83,6 +83,8 @@ struct RuleRow {
     created_at: i64,
     updated_at: i64,
     hits: i64,
+    /// 0 for exact, 1 for prefix, 2 for regex: the order in which the engine matches kinds.
+    kind_rank: i64,
 }
 
 impl RuleRow {
@@ -104,14 +106,17 @@ impl RuleRow {
     }
 }
 
-/// Rules with their hits from `from` to `to`; the caller adds `WHERE` conditions.
-fn select(from: i64, to: i64) -> QueryBuilder<Sqlite> {
-    let mut query = QueryBuilder::new(
-        "SELECT r.id, r.domain_id, r.kind, r.source, r.target, r.status, r.keep_query, \
-         r.position, r.enabled, r.created_at, r.updated_at, coalesce((SELECT sum(h.hits) \
-         FROM rule_hits h WHERE h.rule_id = r.id AND h.day BETWEEN ",
-    );
+/// Rules with their hits from `from` to `to`, after `prefix`; the caller adds `WHERE` conditions.
+fn select(prefix: &str, from: i64, to: i64) -> QueryBuilder<Sqlite> {
+    let mut query = QueryBuilder::new(prefix);
     query
+        .push(
+            "SELECT r.id, r.domain_id, r.kind, r.source, r.target, r.status, r.keep_query, \
+             r.position, r.enabled, r.created_at, r.updated_at, \
+             CASE r.kind WHEN 'exact' THEN 0 WHEN 'prefix' THEN 1 ELSE 2 END AS kind_rank, \
+             coalesce((SELECT sum(h.hits) FROM rule_hits h WHERE h.rule_id = r.id \
+             AND h.day BETWEEN ",
+        )
         .push_bind(from)
         .push(" AND ")
         .push_bind(to)
@@ -119,8 +124,21 @@ fn select(from: i64, to: i64) -> QueryBuilder<Sqlite> {
     query
 }
 
-const ORDER: &str = " ORDER BY CASE r.kind WHEN 'exact' THEN 0 WHEN 'prefix' THEN 1 ELSE 2 END, \
-     r.position, r.source";
+/// The sort key of a rule in a list: four values that end in the id.
+type RuleKey = (i64, i64, String, Uuid);
+
+/// A rule list sort: its cursor name, its key in SQL and the key of a row.
+type RuleSort = (&'static str, &'static str, fn(&RuleRow) -> RuleKey);
+
+/// The engine's order: kind, then a regex rule's position, then source.
+const BY_ORDER: RuleSort = ("rules.order", "kind_rank, position, source, id", |row| {
+    (row.kind_rank, row.position, row.source.clone(), row.id)
+});
+
+/// Most hits first, then kind and source.
+const BY_HITS: RuleSort = ("rules.hits", "-hits, kind_rank, source, id", |row| {
+    (-row.hits, row.kind_rank, row.source.clone(), row.id)
+});
 
 type Params = Query<HashMap<String, String>>;
 
@@ -133,9 +151,15 @@ async fn list(
     let domain_id = parse_id(&domain_id)?;
     authz::require_domain(&state, &principal, domain_id, AccessRole::Viewer).await?;
     let (from, to) = day_range(&query, state.now())?;
-    let paging = Paging::from_query(&query)?;
+    let (sort, key, key_of) = match query.get("sort").map(String::as_str) {
+        None | Some("order") => BY_ORDER,
+        Some("hits") => BY_HITS,
+        Some(_) => return Err(ApiError::bad_request("sort is order or hits")),
+    };
+    let paging: Paging<RuleKey> = Paging::from_query(sort, &query)?;
 
-    let mut select = select(from, to);
+    // The outer query names the columns of the inner one, hits and kind_rank among them.
+    let mut select = select("SELECT * FROM (", from, to);
     select.push(" AND r.domain_id = ").push_bind(domain_id);
     if let Some(kind) = query.get("kind") {
         let kind =
@@ -153,20 +177,26 @@ async fn list(
     if let Some(enabled) = flag(&query, "enabled")? {
         select.push(" AND r.enabled = ").push_bind(enabled);
     }
-    match query.get("sort").map(String::as_str) {
-        None | Some("order") => select.push(ORDER),
-        Some("hits") => select.push(" ORDER BY hits DESC, r.kind, r.source"),
-        Some(_) => return Err(ApiError::bad_request("sort is order or hits")),
-    };
+    select.push(") WHERE 1 = 1");
+    if let Some((first, second, source, id)) = &paging.after {
+        select
+            .push(format!(" AND ({key}) > ("))
+            .push_bind(*first)
+            .push(", ")
+            .push_bind(*second)
+            .push(", ")
+            .push_bind(source.clone())
+            .push(", ")
+            .push_bind(*id)
+            .push(")");
+    }
     select
-        .push(" LIMIT ")
-        .push_bind(paging.limit + 1)
-        .push(" OFFSET ")
-        .push_bind(paging.offset);
+        .push(format!(" ORDER BY {key} LIMIT "))
+        .push_bind(paging.fetch());
     let rows: Vec<RuleRow> = select.build_query_as().fetch_all(&state.db).await?;
-    let (rows, next_cursor) = paging.finish(rows);
+    let Page { items, next_cursor } = paging.page(rows, key_of);
     Ok(Json(Page {
-        items: rows.into_iter().map(RuleRow::into_rule).collect(),
+        items: items.into_iter().map(RuleRow::into_rule).collect(),
         next_cursor,
     }))
 }
@@ -177,7 +207,7 @@ async fn rule_view(
     rule_id: Uuid,
     (from, to): (i64, i64),
 ) -> Result<Option<Rule>, ApiError> {
-    let mut select = select(from, to);
+    let mut select = select("", from, to);
     select
         .push(" AND r.domain_id = ")
         .push_bind(domain_id)
@@ -334,7 +364,7 @@ async fn create(
     State(state): State<AppState>,
     principal: Principal,
     Path(domain_id): Path<String>,
-    body: RequestBody,
+    body: Body,
 ) -> Result<(StatusCode, Json<Rule>), ApiError> {
     let domain_id = parse_id(&domain_id)?;
     let project_id =
@@ -387,7 +417,7 @@ async fn update(
     State(state): State<AppState>,
     principal: Principal,
     Path((domain_id, rule_id)): Path<(String, String)>,
-    body: RequestBody,
+    body: Body,
 ) -> Result<Json<Rule>, ApiError> {
     let domain_id = parse_id(&domain_id)?;
     let project_id =
@@ -484,7 +514,7 @@ async fn order(
     State(state): State<AppState>,
     principal: Principal,
     Path(domain_id): Path<String>,
-    body: RequestBody,
+    body: Body,
 ) -> Result<StatusCode, ApiError> {
     let domain_id = parse_id(&domain_id)?;
     let project_id =
@@ -559,7 +589,7 @@ struct Replacement {
 }
 
 impl Replacement {
-    fn read(body: &RequestBody) -> Result<Self, ApiError> {
+    fn read(body: &Body) -> Result<Self, ApiError> {
         match body.media_type.as_deref() {
             Some("text/csv") => {
                 let parsed = csv::parse(&body.bytes)?;
@@ -626,7 +656,7 @@ async fn replace(
     principal: Principal,
     Path(domain_id): Path<String>,
     Query(query): Params,
-    body: RequestBody,
+    body: Body,
 ) -> Result<Json<ReplaceResult>, ApiError> {
     let domain_id = parse_id(&domain_id)?;
     let project_id =

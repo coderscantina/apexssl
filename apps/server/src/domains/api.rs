@@ -17,12 +17,11 @@ use serde_json::json;
 use sqlx::SqliteConnection;
 use uuid::Uuid;
 
-use crate::access::{ApiError, Principal};
+use crate::access::{ApiError, Body, Paging, Principal};
 use crate::audit::{self, Actor, Entry};
 use crate::domains::{lifecycle, name, settings, view};
 use crate::redirects::authz;
-use crate::redirects::query::Paging;
-use crate::redirects::{RequestBody, parse_id, store};
+use crate::redirects::{parse_id, store};
 use crate::state::AppState;
 
 pub fn routes() -> Router<AppState> {
@@ -90,15 +89,15 @@ async fn list(
         q: query.get("q").map(String::as_str),
         state: domain_state,
     };
-    let (items, next_cursor) = view::list(state, filter, Paging::from_query(query)?).await?;
-    Ok(Json(Page { items, next_cursor }))
+    let paging = Paging::from_query("domains", query)?;
+    Ok(Json(view::list(state, filter, paging).await?))
 }
 
 async fn create(
     State(state): State<AppState>,
     principal: Principal,
     Path(project_id): Path<String>,
-    body: RequestBody,
+    body: Body,
 ) -> Result<(StatusCode, Json<DomainOrTransfer>), ApiError> {
     let project_id = parse_id(&project_id)?;
     principal
@@ -328,7 +327,7 @@ async fn update(
     State(state): State<AppState>,
     principal: Principal,
     Path(domain_id): Path<String>,
-    body: RequestBody,
+    body: Body,
 ) -> Result<Json<apexssl_protocol::Domain>, ApiError> {
     let domain_id = parse_id(&domain_id)?;
     // Changing `include_www` needs owner, any other change editor. The role check answers
@@ -477,7 +476,7 @@ async fn move_to(
     State(state): State<AppState>,
     principal: Principal,
     Path(domain_id): Path<String>,
-    body: RequestBody,
+    body: Body,
 ) -> Result<Json<apexssl_protocol::Domain>, ApiError> {
     let domain_id = parse_id(&domain_id)?;
     authz::require_domain(&state, &principal, domain_id, AccessRole::Admin).await?;
@@ -528,7 +527,7 @@ async fn test(
     State(state): State<AppState>,
     principal: Principal,
     Path(domain_id): Path<String>,
-    body: RequestBody,
+    body: Body,
 ) -> Result<Json<TestResult>, ApiError> {
     let domain_id = parse_id(&domain_id)?;
     authz::require_domain(&state, &principal, domain_id, AccessRole::Viewer).await?;

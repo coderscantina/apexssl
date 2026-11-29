@@ -93,6 +93,17 @@ type Page<T> = { items: T[]; next_cursor: string | null }
 
 Lists marked "paged" take `limit` (default 100, at most 1,000) and `cursor`, the `next_cursor` of the page before. A cursor is opaque and only valid with the same other query parameters. All other lists return everything with `next_cursor: null`, so they can become paged later without a new API version.
 
+Every paged list sorts by a key that ends in the row id, and a cursor holds the key of the last row of its page and the name of the sort. The next page starts after that key, not at a count of rows, so rows added, removed or reordered between two calls don't shift the boundary: a rule list sorted by `hits` shows no rule twice while counts grow. A rule whose hits carry it from the unread part of the list into the read part between two calls is not shown in that walk. A cursor that is malformed or was made for another list or `sort` answers 400 `bad_request`.
+
+| List | Sorted by |
+|---|---|
+| Domains | Needing attention first, then name |
+| Rules, `sort=order` | Kind (exact, prefix, regex), position, source |
+| Rules, `sort=hits` | Hits in the range, most first, then kind and source |
+| Unmatched paths | Hits in the range, most first, then path |
+| Audit log | Newest first |
+| Admin users, admin projects | Id, which is creation order |
+
 ## Limits
 
 | What | Limit |

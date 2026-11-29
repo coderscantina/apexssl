@@ -8,9 +8,9 @@ use axum::extract::State;
 use serde_json::json;
 use sqlx::SqlitePool;
 
-use crate::access::{ApiError, Principal};
+use crate::access::{ApiError, Body, Principal};
 use crate::audit::{self, Entry};
-use crate::redirects::{RequestBody, store};
+use crate::redirects::store;
 use crate::state::AppState;
 
 /// The confirmed public addresses, from `instance_settings`.
@@ -63,7 +63,7 @@ pub async fn get(
 pub async fn update(
     State(state): State<AppState>,
     principal: Principal,
-    body: RequestBody,
+    body: Body,
 ) -> Result<Json<Settings>, ApiError> {
     principal.admin()?;
     let update: SettingsUpdate = body.json()?;

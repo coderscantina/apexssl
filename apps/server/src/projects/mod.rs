@@ -318,7 +318,7 @@ async fn admin_list(
 ) -> Result<Json<Page<AdminProject>>, ApiError> {
     principal.admin()?;
     let query: AdminQuery = access::query(&uri)?;
-    let paging = Paging::new(query.limit, query.cursor.as_deref())?;
+    let paging: Paging<Uuid> = Paging::new("projects", query.limit, query.cursor.as_deref())?;
     let rows: Vec<(Uuid, String, i64, i64, i64, String)> = sqlx::query_as(AssertSqlSafe(format!(
         "SELECT p.id, p.name, p.created_at, {DOMAIN_COUNT},
                 (SELECT count(*) FROM memberships m WHERE m.project_id = p.id),

@@ -2,7 +2,6 @@
 //! check the domain routes share.
 
 pub mod authz;
-mod body;
 pub mod csv;
 pub mod listener;
 mod live;
@@ -14,7 +13,6 @@ use uuid::Uuid;
 
 use crate::access::ApiError;
 
-pub use body::RequestBody;
 pub use live::{Live, View};
 pub use rules::routes;
 

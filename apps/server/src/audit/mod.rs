@@ -172,7 +172,7 @@ async fn project_log(
         .require(&state.db, project_id, AccessRole::Owner)
         .await?;
     let query: ProjectQuery = access::query(&uri)?;
-    let paging = Paging::new(query.limit, query.cursor.as_deref())?;
+    let paging: Paging<Uuid> = Paging::new("audit", query.limit, query.cursor.as_deref())?;
     let rows: Vec<Row> = sqlx::query_as(AssertSqlSafe(format!(
         "{SELECT} WHERE project_id = ?1 AND (?2 IS NULL OR domain_id = ?2) AND (?3 IS NULL OR id < ?3)
          ORDER BY id DESC LIMIT ?4"
@@ -193,7 +193,7 @@ async fn instance_log(
 ) -> Result<Json<Page<AuditEntry>>, ApiError> {
     principal.admin()?;
     let query: InstanceQuery = access::query(&uri)?;
-    let paging = Paging::new(query.limit, query.cursor.as_deref())?;
+    let paging: Paging<Uuid> = Paging::new("audit", query.limit, query.cursor.as_deref())?;
     let rows: Vec<Row> = sqlx::query_as(AssertSqlSafe(format!(
         "{SELECT} WHERE project_id IS NULL AND (?1 IS NULL OR id < ?1) ORDER BY id DESC LIMIT ?2"
     )))
@@ -222,7 +222,7 @@ struct Row {
     after: Option<String>,
 }
 
-fn page(paging: &Paging, rows: Vec<Row>) -> Result<Json<Page<AuditEntry>>, ApiError> {
+fn page(paging: &Paging<Uuid>, rows: Vec<Row>) -> Result<Json<Page<AuditEntry>>, ApiError> {
     let entries = rows
         .into_iter()
         .map(|row| {
