@@ -4,6 +4,7 @@ import AppMark from '@/components/app/AppMark.vue'
 import ProjectPicker from '@/components/app/ProjectPicker.vue'
 import ProjectPickerB from '@/components/app/ProjectPickerB.vue'
 import Icon from '@/components/Icon.vue'
+import SearchButton from '@/components/search/SearchButton.vue'
 import { Button } from '@/components/ui/button'
 import {
   DropdownMenu,
@@ -58,6 +59,7 @@ const isCurrent = (name: string) => route.name === name || route.meta.section ==
       </RouterLink>
     </nav>
     <div class="ml-auto flex min-w-0 items-center gap-1 sm:gap-2">
+      <SearchButton />
       <ProjectPickerB v-if="variant === 'b'" />
       <ProjectPicker v-else />
       <DropdownMenu>
