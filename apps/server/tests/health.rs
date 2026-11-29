@@ -12,11 +12,14 @@ async fn starts_on_an_empty_data_dir_and_reports_health() {
     let any_port = "127.0.0.1:0".parse().unwrap();
     let server = Server::bind(Config {
         data_dir: data_dir.clone(),
-        public_url: None,
+        public_url: "https://admin.apexssl.test".into(),
+        allow_http_localhost: false,
         admin_addr: any_port,
         redirect_addr: any_port,
         internal_addr: any_port,
         web_dir: None,
+        invite_ttl_days: 7,
+        recovery_ttl_hours: 24,
     })
     .await
     .unwrap();
