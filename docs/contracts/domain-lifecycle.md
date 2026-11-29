@@ -31,12 +31,118 @@ The instance knows its public IPv4 and IPv6 (configured, or detected at start an
 - The DNS check resolves through public resolvers (1.1.1.1 and 8.8.8.8 by default, configurable), never the host's resolver cache, and both resolvers must agree.
 - A domain in `pending_dns`, `misconfigured` or `pending_transfer` is rechecked with backoff: every 30 s for the first 10 minutes after a change, every 5 minutes up to a day, then hourly. The UI's "Check now" runs one check at once.
 - When the check passes, the domain moves to `issuing` and ApexSSL makes one https request to itself for the domain, so Caddy issues the certificate right away instead of on the first visitor.
-- ApexSSL reads certificate state from Caddy's admin API on localhost and moves the domain to `active` or `cert_failed`.
+- ApexSSL reads certificate state with a TLS handshake against Caddy on localhost and moves the domain to `active` or `cert_failed`. Caddy's admin API cannot report it, see [Caddy integration](#caddy-integration).
 - An `active` domain whose DNS stops pointing here is rechecked daily and shown as "Invalid configuration". It keeps its certificate until Caddy's renewal fails.
 
 ## The ask endpoint
 
 `GET /internal/tls-allowed?domain=<name>` on the localhost listener answers 200 when `<name>` is a domain record (or its `www`) in state `issuing`, `active` or `cert_failed`, and 404 otherwise. It reads the in-memory snapshot, never SQLite.
+
+## Caddy integration
+
+Pinned to Caddy v2.11.9 ([sources/manifest.json](../../sources/manifest.json)). Everything in this section was read from that release's docs and source, and the Caddyfile was run on that release on 2026-11-29 against a stand-in for `apexssl`, with Caddy's internal CA and test ports.
+
+### Listeners
+
+| Listener | Setting and default | Serves |
+| --- | --- | --- |
+| Admin | `APEXSSL_BIND`, `127.0.0.1:8080` | The UI, `/api/v1`, `/health` and `/internal/tls-allowed` |
+| Redirect | `APEXSSL_REDIRECT_BIND`, `127.0.0.1:8081` | Every redirect domain, chosen by the `Host` header |
+
+Caddy and `apexssl` share one network namespace (one host, or a compose setup where the service joins Caddy's network namespace), because the ask URL and the certificate check both use `127.0.0.1`. An install that changes a listener address edits the same address in the Caddyfile.
+
+### Caddyfile
+
+This is the file the release ships as `deploy/Caddyfile`.
+
+```caddy
+{
+	on_demand_tls {
+		permission http http://127.0.0.1:8080/internal/tls-allowed
+	}
+}
+
+# Admin UI and API. Caddy manages this certificate from the start, not on demand.
+{$APEXSSL_PUBLIC_URL} {
+	@internal path /internal/*
+	respond @internal 404
+	reverse_proxy 127.0.0.1:8080
+}
+
+# Every other host is a redirect domain. The redirect listener closes the connection
+# for hosts it does not know, and abort passes that on instead of answering 502.
+(redirects) {
+	@acme path /.well-known/acme-challenge/*
+	respond @acme 404
+	reverse_proxy 127.0.0.1:8081
+	handle_errors {
+		abort
+	}
+}
+
+# http is answered in one hop, never upgraded to https first.
+http:// {
+	import redirects
+}
+
+# https gets its certificate on demand, once the ask endpoint says yes.
+https:// {
+	tls {
+		on_demand
+	}
+	import redirects
+}
+```
+
+What each part does, as observed on v2.11.9:
+
+- **Admin host.** `APEXSSL_PUBLIC_URL` is the variable the service reads too ([0002](../decisions/0002-passkeys-and-invites.md)). It is an origin without a path or trailing slash, for example `https://redirects.example.com`. Caddy refuses to start when it is unset. Caddy gets this one certificate at start and answers the host's http requests with a 308 to https. The catch-all `http://` block does not swallow that redirect.
+- **Ask.** `permission http <url>` is the current form of `ask <url>`. Both produce the same config, and the JSON field `ask` is marked for removal. Caddy sends `GET <url>?domain=<name>` with the SNI name of the handshake, follows no redirects and waits at most 10 s. A 2xx answer allows the certificate, anything else fails the handshake. Caddy asks when it has no certificate loaded for the name and again before it renews one. A client without SNI makes Caddy ask for the local IP address, which gets a 404.
+- **`/internal/*`.** The ask endpoint sits on the admin listener, so the admin host answers 404 for `/internal/*` and the endpoint stays unreachable from outside.
+- **Host.** `reverse_proxy` passes `Host` unchanged, including a port the client sent, and adds `X-Forwarded-For`, `X-Forwarded-Proto` and `X-Forwarded-Host`. Responses gain a `Via: 1.0 Caddy` header.
+- **Unknown hosts.** Over https Caddy fails the handshake with TLS alert 80 (internal error) because the ask said no, before any request is read. Over http, or over https with a known SNI name and another `Host`, the request reaches the redirect listener, which closes the connection. `reverse_proxy` then fails and `handle_errors { abort }` closes the client connection without a response. The same happens for every host while `apexssl` is down.
+- **ACME challenges.** Caddy answers the HTTP-01 challenges it started itself before any site block runs. Other requests below `/.well-known/acme-challenge/` would be proxied, so the `@acme` block answers them with 404 and none reaches the engine.
+
+### Certificate state
+
+The admin API of v2.11.9 has no endpoint that reports certificates or issuance errors per domain. Its routes are `/config/`, `/id/`, `/load`, `/adapt`, `/stop`, `/metrics`, `/pki/ca/<id>`, `/pki/ca/<id>/certificates` and `/reverse_proxy/upstreams`. `/pki` covers only Caddy's own internal CA, and `/metrics` has no certificate series. ApexSSL reads certificate state with a TLS handshake instead:
+
+1. Connect to `APEXSSL_CADDY_TLS_ADDR` (default `127.0.0.1:443`) with the domain name as SNI.
+2. Skip chain verification and read the leaf certificate. Caddy never presents a certificate for a name it holds none for, and skipping the chain lets the same check work with Caddy's internal CA in tests.
+3. The name passes when the handshake completes, the leaf's subject alternative names contain the name, and the current time is inside its validity period. ApexSSL stores the leaf's `notAfter` and issuer.
+
+A domain record with `include_www` is checked for both names and passes when both pass. The stored expiry is the earlier of the two.
+
+| When | What happens |
+| --- | --- |
+| The domain turns `issuing` | One check at once. This handshake is the self-request of the Checks section: Caddy holds it while it obtains the certificate, for up to 180 s, so the check waits that long. |
+| Every name passes | The domain turns `active`. |
+| Caddy fails a handshake, or presents a certificate that does not pass | The domain turns `cert_failed`. |
+| The TCP connection is refused or times out | Caddy is not running. The state stays as it is and the check runs again after 30 s. |
+| The domain is `cert_failed` | One check per hour, and one on "Check now". Each check can make Caddy try the CA again, and Let's Encrypt allows 5 failed validations per hostname per hour. |
+| The domain is `active` | One check per day together with the daily DNS recheck. It refreshes the stored expiry, and a failed check turns the domain `cert_failed`. |
+
+### Failure reason
+
+A failed handshake carries no reason. The ACME error (a CAA record, a rate limit, a failed challenge) is only in Caddy's log, under the loggers `tls.obtain` and `tls.issuance.acme`. ApexSSL stores what its own check found:
+
+| Code | Meaning |
+| --- | --- |
+| `handshake_failed` | Caddy ended the handshake with an alert. Issuance failed or is still failing |
+| `handshake_timeout` | No certificate after 180 s |
+| `name_mismatch` | The certificate does not cover the name |
+| `expired` | The certificate is outside its validity period |
+
+Open for Mike: the states table promises "Caddy's reason" for `cert_failed`. With stock Caddy the only route to it is Caddy's log, for example a `log` block with `output net` to a socket `apexssl` listens on. Until that is decided, the UI shows the code above and points the operator at Caddy's log.
+
+### Admin API use
+
+`apexssl serve` makes no admin API call. `apexssl check` makes one to confirm that Caddy runs this Caddyfile and asks this instance:
+
+```
+GET http://127.0.0.1:2019/config/apps/tls/automation/on_demand
+200 {"permission":{"endpoint":"http://127.0.0.1:8080/internal/tls-allowed","module":"http"}}
+```
 
 ## Removing a domain
 
