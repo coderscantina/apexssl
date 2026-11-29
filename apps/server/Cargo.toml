@@ -1,0 +1,33 @@
+[package]
+name = "apexssl-server"
+version.workspace = true
+edition.workspace = true
+rust-version.workspace = true
+license.workspace = true
+publish.workspace = true
+
+[lints]
+workspace = true
+
+[lib]
+name = "apexssl_server"
+path = "src/lib.rs"
+
+[[bin]]
+name = "apexssl"
+path = "src/main.rs"
+
+[dependencies]
+apexssl-protocol = { path = "../../crates/protocol" }
+anyhow = "1"
+axum.workspace = true
+clap.workspace = true
+sqlx.workspace = true
+tokio = { workspace = true, features = ["net", "signal", "fs"] }
+tracing.workspace = true
+tracing-subscriber.workspace = true
+
+[dev-dependencies]
+serde_json.workspace = true
+tempfile = "3"
+tokio = { workspace = true, features = ["io-util"] }
