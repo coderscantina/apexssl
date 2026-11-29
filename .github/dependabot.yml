@@ -22,6 +22,9 @@ updates:
       # vue-tsc call, so the build fails to resolve imported prop types.
       - dependency-name: typescript
         update-types: ['version-update:semver-major']
+      # 3.3.14 reads v-model and refs on setup objects as `.value` and fails the typecheck.
+      - dependency-name: vue-tsc
+        versions: ['3.3.14']
 
   - package-ecosystem: github-actions
     directory: /
