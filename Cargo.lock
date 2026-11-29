@@ -129,7 +129,7 @@ checksum = "330a5ed07fa54e4702c9d6c4174f74427fc0ef6e214bbd677ae50a5099946470"
 
 [[package]]
 name = "apexssl-bench"
-version = "26.11.29"
+version = "26.11.29-2"
 dependencies = [
  "anyhow",
  "apexssl-engine",
@@ -146,7 +146,7 @@ dependencies = [
 
 [[package]]
 name = "apexssl-engine"
-version = "26.11.29"
+version = "26.11.29-2"
 dependencies = [
  "percent-encoding",
  "regex-automata",
@@ -157,7 +157,7 @@ dependencies = [
 
 [[package]]
 name = "apexssl-protocol"
-version = "26.11.29"
+version = "26.11.29-2"
 dependencies = [
  "schemars 1.2.3",
  "serde",
@@ -168,7 +168,7 @@ dependencies = [
 
 [[package]]
 name = "apexssl-server"
-version = "26.11.29"
+version = "26.11.29-2"
 dependencies = [
  "anyhow",
  "apexssl-engine",

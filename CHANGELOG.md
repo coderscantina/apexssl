@@ -3,6 +3,14 @@
 All notable changes to ApexSSL are documented here.
 Commits follow the [Gitmoji](https://gitmoji.dev/) convention.
 
+## 26.11.29.2
+
+The first published release. ApexSSL answers each request to an apex or redirect domain with one redirect, while Caddy gets certificates on demand. Operators and their clients onboard domains and keep rules in a web UI with passkey sign-in and per-project roles, and `apexssl import nginx` brings existing nginx redirect hosts across. The full list of changes is under 26.11.29, whose build failed before publishing.
+
+### Other changes
+
+- 💚 add the musl target to the pinned toolchain in the release build
+
 ## 26.11.29
 
 The first release. ApexSSL answers each request to an apex or redirect domain with one redirect, while Caddy gets certificates on demand. Operators and their clients onboard domains and keep rules in a web UI with passkey sign-in and per-project roles, and `apexssl import nginx` brings existing nginx redirect hosts across.
