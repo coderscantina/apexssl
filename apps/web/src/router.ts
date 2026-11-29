@@ -72,6 +72,12 @@ export const router = createRouter({
       meta: { section: 'settings' },
     },
     {
+      path: '/settings/instance',
+      name: 'settings-instance',
+      component: () => import('@/pages/settings/InstanceActivityPage.vue'),
+      meta: { section: 'settings', access: 'admin' },
+    },
+    {
       path: '/settings/users',
       name: 'settings-users',
       component: () => import('@/pages/settings/UsersPage.vue'),

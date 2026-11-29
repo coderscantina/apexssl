@@ -27,4 +27,5 @@ export const settingsPages: readonly SubPage[] = [
   { route: 'settings-activity', label: 'settings.activity' },
   { route: 'settings-users', label: 'settings.users', admin: true },
   { route: 'settings-projects', label: 'settings.projects', admin: true },
+  { route: 'settings-instance', label: 'settings.instance', admin: true },
 ]
