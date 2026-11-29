@@ -1,0 +1,43 @@
+{
+  "domains": [
+    {
+      "name": "regex.example",
+      "include_www": true,
+      "default_target": "https://target.example/default",
+      "default_status": 302,
+      "default_keep_path": false,
+      "default_keep_query": false,
+      "rules": [
+        { "kind": "regex", "source": "/p/([0-9]+)", "target": "https://target.example/product/$1", "status": 301, "keep_query": false, "position": 1, "enabled": true },
+        { "kind": "regex", "source": "/(?<year>[0-9]{4})/(?<slug>[^/]+)", "target": "https://target.example/archive/${slug}?year=${year}", "status": 308, "keep_query": false, "position": 2, "enabled": true },
+        { "kind": "regex", "source": "/n/([a-z])/([a-z])/([a-z])/([a-z])/([a-z])/([a-z])/([a-z])/([a-z])/([a-z])", "target": "https://target.example/$9/$8/$7/$6/$5/$4/$3/$2/$1", "status": 307, "keep_query": false, "position": 3, "enabled": true },
+        { "kind": "regex", "source": "/u/([^/]+)", "target": "https://target.example/users/$1/profile", "status": 302, "keep_query": false, "position": 4, "enabled": true },
+        { "kind": "regex", "source": "/de|/en", "target": "https://target.example/language", "status": 301, "keep_query": false, "position": 5, "enabled": true },
+        { "kind": "regex", "source": "/files/(.+)", "target": "https://target.example/f/$1", "status": 301, "keep_query": false, "position": 6, "enabled": true },
+        { "kind": "regex", "source": "/ten/([a-z]+)", "target": "https://target.example/t/$10/${1}1", "status": 301, "keep_query": false, "position": 7, "enabled": true },
+        { "kind": "regex", "source": "/opt/([a-z]+)(?:-([0-9]+))?", "target": "https://target.example/o/$1/$2", "status": 301, "keep_query": false, "position": 8, "enabled": true }
+      ]
+    }
+  ],
+  "cases": [
+    { "url": "https://regex.example/p/123", "status": 301, "location": "https://target.example/product/123", "note": "Building the Location: $1 is replaced by the first capture" },
+    { "url": "https://regex.example/2026/hello-world", "status": 308, "location": "https://target.example/archive/hello-world?year=2026", "note": "Building the Location: ${name} is replaced by the named capture" },
+    { "url": "https://regex.example/n/a/b/c/d/e/f/g/h/i", "status": 307, "location": "https://target.example/i/h/g/f/e/d/c/b/a", "note": "Rule record: captures $1 to $9 are all available" },
+    { "url": "https://regex.example/u/%7Ejane", "status": 302, "location": "https://target.example/users/~jane/profile", "note": "Normalization 1: the pattern and its captures see the decoded path" },
+    { "url": "https://regex.example/2026/a%20b", "status": 308, "location": "https://target.example/archive/a%20b?year=2026", "note": "Building the Location: a capture is percent-encoded before it is inserted" },
+    { "url": "https://regex.example/u/j%C3%BCrgen", "status": 302, "location": "https://target.example/users/j%C3%BCrgen/profile", "note": "Building the Location: a non-ASCII capture is percent-encoded as UTF-8" },
+    { "url": "https://regex.example/u/a&b", "status": 302, "location": "https://target.example/users/a%26b/profile", "note": "Building the Location: bytes other than unreserved ones and / are encoded in a capture" },
+    { "url": "https://regex.example/u/a%2Fb", "status": 302, "location": "https://target.example/default", "note": "Normalization 1: a decoded %2F is a slash for the pattern, so [^/]+ does not match" },
+    { "url": "https://regex.example/files/a%2Fb/c%20d", "status": 301, "location": "https://target.example/f/a/b/c%20d", "note": "Building the Location: a capture keeps / unencoded, including one decoded from %2F" },
+    { "url": "https://regex.example/ten/abc", "status": 301, "location": "https://target.example/t/abc0/abc1", "note": "Building the Location: $10 is $1 followed by 0, and ${1} is the same group as $1" },
+    { "url": "https://regex.example/opt/abc", "status": 301, "location": "https://target.example/o/abc/", "note": "Building the Location: a group that did not take part in the match is empty" },
+    { "url": "https://regex.example/opt/abc-12", "status": 301, "location": "https://target.example/o/abc/12", "note": "Building the Location: the optional group when it takes part" },
+    { "url": "https://regex.example/p/123/", "status": 301, "location": "https://target.example/product/123", "note": "Normalization 3: the trailing slash is removed before the pattern runs" },
+    { "url": "https://regex.example/p//123", "status": 301, "location": "https://target.example/product/123", "note": "Normalization 2: the pattern sees merged slashes" },
+    { "url": "https://regex.example/p/123/extra", "status": 302, "location": "https://target.example/default", "note": "Rule record: the pattern matches the whole path, so extra text at the end fails" },
+    { "url": "https://regex.example/x/p/123", "status": 302, "location": "https://target.example/default", "note": "Rule record: the pattern matches the whole path, so extra text at the start fails" },
+    { "url": "https://regex.example/en", "status": 301, "location": "https://target.example/language", "note": "Rule record: a pattern with alternation matches the whole path" },
+    { "url": "https://regex.example/english", "status": 302, "location": "https://target.example/default", "note": "Rule record: whole-path matching also applies to every alternation branch" },
+    { "url": "https://regex.example/P/123", "status": 302, "location": "https://target.example/default", "note": "Normalization 4: regex matching keeps the case" }
+  ]
+}

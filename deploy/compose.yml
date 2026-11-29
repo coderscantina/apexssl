@@ -1,0 +1,37 @@
+# ApexSSL beside the official Caddy image. See docs/guide/install-compose.md.
+#
+#   export APEXSSL_PUBLIC_URL=https://redirects.example.com
+#   docker compose up -d
+#   docker compose exec apexssl apexssl invite --admin
+#
+# apexssl joins Caddy's network namespace, so Caddy reaches its listeners on 127.0.0.1 and
+# the certificate check reaches Caddy on 127.0.0.1:443, as the shipped Caddyfile expects.
+services:
+  caddy:
+    image: caddy:2.11.9
+    restart: unless-stopped
+    ports:
+      - "${APEXSSL_HTTP_PORT:-80}:80"
+      - "${APEXSSL_HTTPS_PORT:-443}:443"
+    environment:
+      APEXSSL_PUBLIC_URL: ${APEXSSL_PUBLIC_URL:?set APEXSSL_PUBLIC_URL, e.g. https://redirects.example.com}
+    volumes:
+      - ./Caddyfile:/etc/caddy/Caddyfile:ro
+      - caddy-data:/data
+      - caddy-config:/config
+
+  apexssl:
+    image: ${APEXSSL_IMAGE:-ghcr.io/coderscantina/apexssl:latest}
+    restart: unless-stopped
+    network_mode: service:caddy
+    stop_grace_period: 30s
+    environment:
+      APEXSSL_PUBLIC_URL: ${APEXSSL_PUBLIC_URL}
+      APEXSSL_LOG: ${APEXSSL_LOG:-info,sqlx=warn}
+    volumes:
+      - apexssl-data:/data
+
+volumes:
+  caddy-data:
+  caddy-config:
+  apexssl-data:

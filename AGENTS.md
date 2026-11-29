@@ -10,7 +10,7 @@ Read [docs/STATUS.md](docs/STATUS.md), then [docs/README.md](docs/README.md) and
 
 - Work from an assigned milestone or brief. Before editing, state the files you own, the interface you consume, the behavior you add and the check that proves it.
 - Stay inside your file ownership. Changes to shared files (protocol types, migrations, tokens, `en.json`) go to their owner as a request.
-- Regenerate generated files (`apps/web/src/generated/*.ts`, `crates/protocol/openapi.json`) with the export command once milestone 02 adds it. Never edit them by hand.
+- Regenerate generated files (`apps/web/src/generated/*.ts`, `crates/protocol/openapi.json`) with `cargo run -p apexssl-protocol --bin export-types`. Never edit them by hand.
 - Scope changes, relaxed targets and anything touching passkeys, tokens, certificates or personal data go to Mike. Routine choices inside the contract are yours.
 - Any write on ops02 goes through barkeep's rules and needs Mike's yes at the time.
 - A subagent in its own worktree commits its checked task to its task branch. Everything else waits until Mike asks for a commit.
@@ -18,20 +18,16 @@ Read [docs/STATUS.md](docs/STATUS.md), then [docs/README.md](docs/README.md) and
 
 ## Checks
 
-Once milestone 02 scaffolds the workspace, run the checks for the paths you changed:
+Run the checks for the paths you changed:
 
 - Rust: `cargo fmt --all --check`, `cargo clippy --workspace --all-targets -- -D warnings`, `cargo test --workspace`, `cargo run -p apexssl-protocol --bin export-types -- --check`
-- Web (`apps/web`, once milestone 04 scaffolds it): `bun run typecheck`, `bun run lint`, `bun run test`, `bun run e2e`
+- Web (`apps/web`, after `bun install`): `bun run typecheck`, `bun run lint`, `bun run test`, `bun run build`. `scripts/e2e.sh` builds the server and the UI, starts both on a temp data dir and runs the Playwright journeys with a virtual passkey authenticator; `bun run e2e` alone skips them.
 
 Documentation names a command only after the code adds it.
 
 ## Demo
 
 Filled in once the app runs. The data source is the real ops02 config from `fixtures/ops02`, imported with `apexssl import nginx`.
-
-## Gotchas
-
-- `prototype/` is a throwaway design prototype for milestone 04's review. Don't build on it; it is deleted when 04 closes.
 
 ## Writing
 

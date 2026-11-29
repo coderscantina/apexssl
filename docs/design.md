@@ -18,7 +18,7 @@ Agreed on 2026-11-29 at kickoff.
 
 ## Settled rules
 
-The `design-variants` skill adds a rule here when a surface reaches the bar: the rule, the date, and the rejected variants with the reason each lost. Prototype routes are in `prototype/` (`/v/<surface>/f` for the settled direction) until milestone 04 closes.
+The `design-variants` skill adds a rule here when a surface reaches the bar: the rule, the date, and the rejected variants with the reason each lost.
 
 ### Direction: bold, task-first
 
@@ -62,3 +62,40 @@ Settled on 2026-11-29 in round 3 (Fuchsia 9 of 10 on every screen).
 
 - Sign-in: the mark, a large "Sign in to ApexSSL", one tall "Sign in with a passkey" button, one line for people without an account.
 - Invite accept keeps the round 2 structure (inviter and project joined by a dashed line, "Join <project>", the role in one sentence, name and email, "Create passkey and join", the expiry) in the bold palette and type.
+
+### Stats
+
+Settled on 2026-11-29 in round 4 (B 9 of 10).
+
+- The work leads. Three figures (visits, share sent by a rule, share with no rule, the last as a fuchsia block), then the links with no rule as large rows, each with "Add a rule". The chart of visits per day and the busiest rules sit beside them. Picking a rule shows its own days in the chart.
+- Reached from the domain page's "Visits" button. The range control (7, 30, 90 days) sits beside the heading.
+- Rejected: the chart first with busiest rules and links with no rule side by side below (A, 8, no note).
+
+### Instance activity
+
+Settled on 2026-11-29 in round 4 (A 9 of 10).
+
+- The project Activity table, grouped by day, with what changed under each entry ("Public IPv6: None → 2001:db8::24"). An admin tab under Settings.
+- Rejected: a feed of sentences under day headings with initials and changes as chips (B, 8, no note).
+
+### Project picker
+
+Settled on 2026-11-29 in round 4 (B 9 of 10).
+
+- Each project names its domains, and in amber how many need the user, so a project is recognised by what it holds. "All projects" first, "Manage projects" last for admins, a filter field once the list is long.
+- Rejected: one line per project with its domain count (A, 8, no note).
+
+### Search
+
+Settled on 2026-11-29 in round 4 (B 9 of 10).
+
+- Cmd+K or Ctrl+K anywhere, or the search button in the top bar. One ranked list of the best 8, whatever their kind, in large two-line rows with the kind as a word on the right, under a big query line. Ranking: title starts with the query, then a word in it does, then it holds it, then the detail does; ties by kind (domain, rule, project, person, page), then title.
+- Rules come from each domain's rule search on the server.
+- Rejected: results grouped by kind in compact rows, three per group (A, 8, no note).
+
+### Move a domain
+
+Settled on 2026-11-29 in round 4 (A 9 of 10).
+
+- An admin opens it from the domain's settings. A side sheet lists the projects it can go to as large choices with their owners, then one sentence on what follows (rules, stats and settings go along; people of the old project lose access).
+- Rejected: from and to with the people in each, naming who loses and gains access (B, 8, no note).

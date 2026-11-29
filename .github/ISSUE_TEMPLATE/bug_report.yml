@@ -1,0 +1,80 @@
+name: Bug report
+description: Something isn't working as expected
+labels: ["bug"]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        Thanks for taking the time to report a bug. A report someone can reproduce without guessing saves hours, so please fill in as much as you can.
+  - type: input
+    id: version
+    attributes:
+      label: ApexSSL version
+      description: Run `apexssl --version`, or give the image tag or commit SHA.
+      placeholder: 26.11.29 (1a2b3c4)
+    validations:
+      required: true
+  - type: dropdown
+    id: install-method
+    attributes:
+      label: Install method
+      options:
+        - Binary with systemd
+        - Docker compose
+        - Built from source
+        - Other
+    validations:
+      required: true
+  - type: dropdown
+    id: component
+    attributes:
+      label: Component
+      options:
+        - Redirects (a request answered with the wrong target or not at all)
+        - Domain onboarding (DNS check, certificate)
+        - Rules screens or CSV import
+        - Sign-in, invites, projects or access
+        - API tokens or the API
+        - Stats or activity
+        - Command line (invite, recover, import)
+        - Packaging (binary, image, systemd unit, compose file, Caddyfile)
+        - Other
+    validations:
+      required: true
+  - type: input
+    id: environment
+    attributes:
+      label: Environment
+      description: OS, architecture, Caddy version, and the browser if the bug is in the admin UI.
+      placeholder: Debian 13 arm64, Caddy 2.11.9, Firefox 145
+    validations:
+      required: true
+  - type: textarea
+    id: steps
+    attributes:
+      label: Steps to reproduce
+      description: Be specific. For a redirect, give the rule and the full request URL.
+      placeholder: |
+        1. Add a rule ...
+        2. Request https://example.com/...
+        3. See ...
+    validations:
+      required: true
+  - type: textarea
+    id: expected
+    attributes:
+      label: Expected behavior
+    validations:
+      required: true
+  - type: textarea
+    id: actual
+    attributes:
+      label: Actual behavior
+    validations:
+      required: true
+  - type: textarea
+    id: logs
+    attributes:
+      label: Logs or screenshots
+      description: Relevant lines from the apexssl and Caddy logs, browser console output, or screenshots. Remove invite and recovery links and API tokens first. This field is rendered as code automatically.
+      render: shell

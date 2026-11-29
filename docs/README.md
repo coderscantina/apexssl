@@ -8,10 +8,11 @@ Build a self-hosted redirect manager for apex domains: Caddy issues certificates
 2. [Redirect rules contract](contracts/redirect-rules.md): how a request becomes a `Location`, and the ops02 fixture.
 3. [Domain lifecycle contract](contracts/domain-lifecycle.md): onboarding states, DNS checks, the ask endpoint.
 4. [Access contract](contracts/access.md): principals, roles, invites, refusals.
-5. [Milestone index](milestones/README.md): dependency order, parallel work, briefs.
-6. [Development workflow](development-workflow.md): ownership, shared interfaces, completion evidence.
-7. [Design rules](design.md) for any UI work.
-8. [Decisions](decisions/): the records behind the briefing. Read the ones your milestone links.
+5. [API contract](contracts/api.md) and [storage contract](contracts/storage.md): every route, error code and table.
+6. [Milestone index](milestones/README.md): dependency order, parallel work, briefs.
+7. [Development workflow](development-workflow.md): ownership, shared interfaces, completion evidence.
+8. [Design rules](design.md) for any UI work.
+9. [Decisions](decisions/): the records behind the briefing. Read the ones your milestone links.
 
 ## Requirements that drive the design
 

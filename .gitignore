@@ -4,6 +4,7 @@ dist/
 .demo/
 .claude/worktrees/
 .sources/
+.tools/
 *.sqlite
 *.sqlite-*
 .DS_Store

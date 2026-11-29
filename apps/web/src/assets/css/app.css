@@ -1,0 +1,58 @@
+@import 'tailwindcss';
+@import 'tw-animate-css';
+@import '@fontsource-variable/bricolage-grotesque/standard.css';
+@import './tokens.css';
+
+@layer base {
+  * {
+    border-color: var(--color-hairline);
+  }
+
+  body {
+    @apply bg-surface font-sans text-base text-primary antialiased;
+    -webkit-tap-highlight-color: transparent;
+  }
+
+  h1,
+  h2,
+  h3 {
+    font-family: var(--font-heading);
+    font-weight: 800;
+    letter-spacing: -0.025em;
+  }
+
+  /* Desktop feel: chrome does not highlight. Values, paths and messages stay selectable. */
+  header,
+  nav,
+  button,
+  label,
+  th,
+  h1,
+  h2,
+  h3 {
+    user-select: none;
+  }
+
+  ::selection {
+    background-color: var(--color-accent);
+    color: var(--color-accent-foreground);
+  }
+
+  /* One focus ring. Fields turn their own edge instead. */
+  :where(a[href], button, summary, [role='button'], [tabindex]:not([tabindex='-1'])):focus-visible {
+    outline: 2px solid var(--color-ring);
+    outline-offset: 2px;
+  }
+}
+
+/* A page title says what the page is for: 40px on a phone, 64px above. */
+@utility page-title {
+  font-family: var(--font-heading);
+  font-size: var(--text-display);
+  font-weight: 800;
+  line-height: var(--text-display--line-height);
+  @variant sm {
+    font-size: var(--text-hero);
+    line-height: var(--text-hero--line-height);
+  }
+}

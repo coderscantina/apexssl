@@ -1,0 +1,45 @@
+{
+  "domains": [
+    {
+      "name": "precedence.example",
+      "include_www": true,
+      "default_target": "https://target.example/default",
+      "default_status": 302,
+      "default_keep_path": false,
+      "default_keep_query": false,
+      "rules": [
+        { "kind": "exact", "source": "/docs/start", "target": "https://target.example/exact", "status": 301, "keep_query": false, "position": 0, "enabled": true },
+        { "kind": "regex", "source": "/docs/.*", "target": "https://target.example/regex-docs", "status": 307, "keep_query": false, "position": 1, "enabled": true },
+        { "kind": "prefix", "source": "/docs/*", "target": "https://target.example/prefix-docs", "status": 308, "keep_query": false, "position": 0, "enabled": true },
+        { "kind": "prefix", "source": "/docs/api/v2/*", "target": "https://target.example/prefix-v2", "status": 301, "keep_query": false, "position": 0, "enabled": true },
+        { "kind": "prefix", "source": "/docs/api/*", "target": "https://target.example/prefix-api", "status": 301, "keep_query": false, "position": 0, "enabled": true },
+        { "kind": "regex", "source": "/item/[a-z0-9]+", "target": "https://target.example/second", "status": 302, "keep_query": false, "position": 20, "enabled": true },
+        { "kind": "regex", "source": "/item/[0-9]+", "target": "https://target.example/first", "status": 301, "keep_query": false, "position": 10, "enabled": true },
+        { "kind": "regex", "source": "/item/.*", "target": "https://target.example/third", "status": 307, "keep_query": false, "position": 30, "enabled": true },
+        { "kind": "regex", "source": "/item/.+", "target": "https://target.example/disabled-regex", "status": 301, "keep_query": false, "position": 5, "enabled": false },
+        { "kind": "exact", "source": "/off/exact", "target": "https://target.example/disabled-exact", "status": 301, "keep_query": false, "position": 0, "enabled": false },
+        { "kind": "prefix", "source": "/off/*", "target": "https://target.example/enabled-prefix", "status": 301, "keep_query": false, "position": 0, "enabled": true },
+        { "kind": "prefix", "source": "/off/deep/*", "target": "https://target.example/disabled-prefix", "status": 301, "keep_query": false, "position": 0, "enabled": false },
+        { "kind": "exact", "source": "/gone", "target": "https://target.example/disabled-gone", "status": 301, "keep_query": false, "position": 0, "enabled": false }
+      ]
+    }
+  ],
+  "cases": [
+    { "url": "https://precedence.example/docs/start", "status": 301, "location": "https://target.example/exact", "note": "Precedence 1: exact wins over a matching prefix and regex" },
+    { "url": "https://precedence.example/docs/other", "status": 308, "location": "https://target.example/prefix-docs", "note": "Precedence 2: prefix wins over a matching regex" },
+    { "url": "https://precedence.example/docs/api/users", "status": 301, "location": "https://target.example/prefix-api", "note": "Precedence 2: the longest matching prefix wins" },
+    { "url": "https://precedence.example/docs/api/v2/users", "status": 301, "location": "https://target.example/prefix-v2", "note": "Precedence 2: the longest of three matching prefixes wins, whatever the list order" },
+    { "url": "https://precedence.example/item/42", "status": 301, "location": "https://target.example/first", "note": "Precedence 3: regex rules run in position order, not list order, and the first match wins" },
+    { "url": "https://precedence.example/item/abc", "status": 302, "location": "https://target.example/second", "note": "Precedence 3: a non-matching earlier regex is skipped" },
+    { "url": "https://precedence.example/item/a-b", "status": 307, "location": "https://target.example/third", "note": "Precedence 3: the last regex by position is reached when the earlier ones do not match" },
+    { "url": "https://precedence.example/off/exact", "status": 301, "location": "https://target.example/enabled-prefix", "note": "Rule record: a disabled exact rule is never matched, the prefix level answers" },
+    { "url": "https://precedence.example/off/deep/page", "status": 301, "location": "https://target.example/enabled-prefix", "note": "Rule record: a disabled longer prefix is never matched, the shorter enabled one answers" },
+    { "url": "https://precedence.example/gone", "status": 302, "location": "https://target.example/default", "note": "Rule record and precedence 4: with only a disabled rule matching, the default answers" },
+    { "url": "https://precedence.example/nothing-here", "status": 302, "location": "https://target.example/default", "note": "Precedence 4: no rule matches, the default target and default status answer" },
+    { "url": "https://precedence.example/", "status": 302, "location": "https://target.example/default", "note": "Precedence 4: the root without a rule uses the default" },
+    { "url": "https://precedence.example/DOCS/Start", "status": 301, "location": "https://target.example/exact", "note": "Precedence 1 and normalization 4: the exact lookup uses the case-folded path" },
+    { "url": "https://precedence.example/Docs/API/users", "status": 301, "location": "https://target.example/prefix-api", "note": "Precedence 2 and normalization 4: the longest prefix is found on the case-folded path" },
+    { "url": "https://precedence.example/docs//api/./v2/users", "status": 301, "location": "https://target.example/prefix-v2", "note": "Precedence 2 and normalization 2: prefixes match the path after slashes are merged and dot segments resolved" },
+    { "url": "https://precedence.example/docs/api/../start", "status": 301, "location": "https://target.example/exact", "note": "Precedence 1 and normalization 2: /docs/api/../start resolves to /docs/start before the exact lookup" }
+  ]
+}

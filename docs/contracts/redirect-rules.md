@@ -31,24 +31,30 @@ A request has a host, a scheme, a path and an optional query string. The host is
 
 ## Normalization
 
-1. Percent-decode unreserved characters only, keep the rest encoded.
-2. Remove trailing slashes, except for the root `/`. `/foo/` and `/foo` match the same rule (the nginx `map $uri $stq_path` behavior on ops02).
-3. Matching is case-sensitive, like nginx. Exact sources are stored normalized.
+Matching uses a normalized copy of the path, the same way nginx matches `$uri` in a `map`. Building the Location uses the request as received (see below).
+
+1. Percent-decode the whole path, `%2F` included, as UTF-8. A path with an invalid escape is matched as received, undecoded.
+2. Merge repeated slashes and resolve `.` and `..` segments, never above the root.
+3. Remove trailing slashes, except for the root `/`. `/foo/` and `/foo` match the same rule.
+4. Exact and prefix matching ignore ASCII case (`/Schlafexperte/WIEN` matches `/schlafexperte/wien`). Letters outside ASCII compare as they are. Regex rules match the normalized path with its case kept; a pattern can opt in with `(?i)`.
+5. Sources are stored as entered and normalized with steps 1 to 3 at save time, so `/d%C3%BCsseldorf` and `/düsseldorf` are the same source. Two sources that normalize to the same key on one domain are refused at save time.
 
 ## Precedence
 
-1. **Exact**: one hashmap lookup on the normalized path.
+1. **Exact**: one hashmap lookup on the normalized, case-folded path.
 2. **Prefix**: the longest matching prefix wins. A prefix `/blog/*` matches `/blog` and everything below it.
-3. **Regex**: rules in `position` order, first match wins. Compiled into one `RegexSet` per domain to find candidates, then the first matching rule's pattern resolves captures.
+3. **Regex**: rules in `position` order, first match wins. One multi-pattern set per domain finds the candidates, then the first matching rule's own pattern resolves captures. A domain whose enabled regex rules do not compile together is refused at save time (`regex_set_too_large`) and skipped with an error log at startup.
 4. **Default**: the domain's default target.
 
 ## Building the Location
 
-- Exact and regex: the target, with captures substituted for regex.
-- Prefix with a `/*` target: the target without `*`, plus the remainder after the matched prefix.
-- Default with `keep_path`: `default_target` without its trailing slash, plus the normalized path.
-- When `keep_query` is set and the request has a query, append `?query`, or `&query` when the target already holds one.
-- The result is always one absolute URL. ApexSSL never redirects to itself in a loop: a target whose host resolves to the same domain record and the same path is refused at save time.
+- Exact: the target.
+- Regex: the target with `$1` to `$9`, `${n}` and `${name}` replaced by the captures. `$1` is one digit, so `$10` is `$1` followed by `0`; use `${10}` for more. A group that did not take part in the match is empty. Captures are percent-encoded for a URL path (`/` kept) before they are inserted. Captures may only appear after the target's host; a target with a capture in the scheme or host is refused at save time.
+- Prefix with a `/*` target: the target without `*`, plus the remainder after the matched prefix, taken from the normalized path and percent-encoded. When `/blog/*` matches `/blog`, the remainder is empty, so `https://t.example/news/*` gives `https://t.example/news/`.
+- Default with `keep_path`: `default_target` without its trailing slash, plus the request path exactly as received (encoding, case and trailing slash unchanged). A default target that holds a query cannot use `keep_path`; that combination is refused at save time.
+- When `keep_query` is set and the request has a non-empty query, append `?query` as received, or `&query` when the target already holds one. An empty query (`/a?`) counts as no query.
+- A target that ends in a bare `?` is saved without it.
+- The result is always one absolute URL. ApexSSL never redirects to itself in a loop: an exact rule or a default whose target is the same domain record and the same normalized path is refused at save time. Prefix and regex targets are not checked.
 
 ## Unknown hosts and other methods
 
@@ -62,4 +68,11 @@ Every answered request increments the counter of the rule that matched, or the d
 
 ## ops02 fixture
 
-Milestone 01 captures `fixtures/ops02/`: the nginx config from `/etc/nginx/conf.d/redirects` and a `expectations.csv` of request URL, expected status and `Location`, generated with curl against the live host. It covers every domain, apex and `www`, http and https, every map entry, a trailing slash variant, a query string variant and an unknown path. The engine, the importer and the cutover in milestone 05 all test against it.
+`fixtures/ops02/` holds the nginx config of `/etc/nginx/conf.d/redirects` and `expectations.csv` (request URL, status, `Location`), captured with curl against the live host on 2026-11-29. It covers every domain, apex and `www`, http and https, every map entry, trailing slash and query variants, and an unknown path. The engine, the importer and the cutover in milestone 05 test against it.
+
+The test compares the final destination: when ops02 answers with a redirect to another of its own domains (http to https on the same host), follow it and compare the last `Location`. These differences from ops02 are intended and the test lists them as such:
+
+- One hop: `http://coderscantina.com/x` goes straight to `https://www.coderscantina.com/x` instead of via `https://coderscantina.com/x` (and the same for ravnmail.com, rockhouse.at, schmidtauto.at).
+- No bare `?`: fahrzeuge.motormobil.at without a query redirects to `.../lagernde-fahrzeuge/`, not `.../lagernde-fahrzeuge/?`.
+- No extra response headers: ops02 adds `X-Frame-Options`, `X-Content-Type-Options` and `X-XSS-Protection` on some vhosts; a redirect has no content for them to protect.
+- An unknown host over https fails the TLS handshake (Caddy has no certificate for it) instead of redirecting to www.coderscantina.com.

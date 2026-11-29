@@ -1,0 +1,69 @@
+{
+  "domain.test": {
+    "url": "/old"
+  },
+  "rule.create": {
+    "kind": "exact",
+    "source": "/new",
+    "target": "https://target.example/new"
+  },
+  "rule.update": {
+    "target": "https://target.example/changed"
+  },
+  "rule.reorder": {
+    "rule_ids": [
+      "{regex_rule_2_id}",
+      "{regex_rule_1_id}"
+    ]
+  },
+  "rule.disable": {
+    "enabled": false
+  },
+  "rule.replace": {
+    "rules": [
+      {
+        "kind": "exact",
+        "source": "/only",
+        "target": "https://target.example/only"
+      }
+    ]
+  },
+  "domain.update": {
+    "default_target": "https://target.example/moved",
+    "default_keep_path": true,
+    "default_keep_query": true
+  },
+  "domain.add": {
+    "name": "new.example",
+    "default_target": "https://target.example/"
+  },
+  "domain.include_www": {
+    "include_www": false
+  },
+  "domain.move": {
+    "project_id": "{other_project_id}"
+  },
+  "invite.create": {
+    "role": "viewer"
+  },
+  "member.update": {
+    "role": "editor"
+  },
+  "token.create": {
+    "name": "ci",
+    "role": "editor"
+  },
+  "project.rename": {
+    "name": "Renamed"
+  },
+  "project.create": {
+    "name": "New project"
+  },
+  "admin.settings_update": {
+    "public_ipv4": "203.0.113.10"
+  },
+  "admin.grant": {
+    "is_admin": true
+  },
+  "admin.invite_create": {}
+}

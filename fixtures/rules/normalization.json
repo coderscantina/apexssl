@@ -1,0 +1,78 @@
+{
+  "domains": [
+    {
+      "name": "normalize.example",
+      "include_www": true,
+      "default_target": "https://target.example/base",
+      "default_status": 302,
+      "default_keep_path": true,
+      "default_keep_query": false,
+      "rules": [
+        { "kind": "exact", "source": "/about", "target": "https://target.example/about-us", "status": 301, "keep_query": false, "position": 0, "enabled": true },
+        { "kind": "exact", "source": "/~team/a-b_c.d1", "target": "https://target.example/team", "status": 301, "keep_query": false, "position": 0, "enabled": true },
+        { "kind": "exact", "source": "/a/b", "target": "https://target.example/slash", "status": 301, "keep_query": false, "position": 0, "enabled": true },
+        { "kind": "exact", "source": "/with%20space", "target": "https://target.example/space", "status": 301, "keep_query": false, "position": 0, "enabled": true },
+        { "kind": "exact", "source": "/", "target": "https://target.example/home", "status": 301, "keep_query": false, "position": 0, "enabled": true },
+        { "kind": "exact", "source": "/düsseldorf", "target": "https://target.example/dus", "status": 301, "keep_query": false, "position": 0, "enabled": true },
+        { "kind": "exact", "source": "/Schlafexperte/WIEN", "target": "https://target.example/wien", "status": 301, "keep_query": false, "position": 0, "enabled": true },
+        { "kind": "exact", "source": "/bad%zz", "target": "https://target.example/bad-escape", "status": 301, "keep_query": false, "position": 0, "enabled": true },
+        { "kind": "regex", "source": "/n/[a-z]+", "target": "https://target.example/lower", "status": 301, "keep_query": false, "position": 1, "enabled": true },
+        { "kind": "regex", "source": "(?i)/i/[a-z]+", "target": "https://target.example/any-case", "status": 301, "keep_query": false, "position": 2, "enabled": true }
+      ]
+    },
+    {
+      "name": "xn--mnchen-3ya.example",
+      "include_www": true,
+      "default_target": "https://target.example/idn",
+      "default_status": 301,
+      "default_keep_path": false,
+      "default_keep_query": false,
+      "rules": []
+    }
+  ],
+  "cases": [
+    { "url": "https://normalize.example/%61bout", "status": 301, "location": "https://target.example/about-us", "note": "Normalization 1: an encoded letter is decoded before matching" },
+    { "url": "https://normalize.example/%7Eteam/a%2Db%5Fc%2Ed%31", "status": 301, "location": "https://target.example/team", "note": "Normalization 1: encoded tilde, hyphen, underscore, dot and digit are all decoded" },
+    { "url": "https://normalize.example/a%2Fb", "status": 301, "location": "https://target.example/slash", "note": "Normalization 1: an encoded slash is decoded too, so /a%2Fb matches /a/b" },
+    { "url": "https://normalize.example/with%20space", "status": 301, "location": "https://target.example/space", "note": "Normalization 1 and 5: the request and the stored source /with%20space both decode to /with space" },
+    { "url": "https://normalize.example/about%3F", "status": 302, "location": "https://target.example/base/about%3F", "note": "Normalization 1: an encoded question mark decodes into the path, not the query; keep-path appends the path as received" },
+    { "url": "https://normalize.example/%2561bout", "status": 302, "location": "https://target.example/base/%2561bout", "note": "Normalization 1: the path is decoded once, %2561bout becomes /%61bout and matches nothing" },
+    { "url": "https://normalize.example/%7Eother/x%20y", "status": 302, "location": "https://target.example/base/%7Eother/x%20y", "note": "Building the Location: keep-path appends the path as received, its encoding unchanged" },
+    { "url": "https://normalize.example/d%C3%BCsseldorf", "status": 301, "location": "https://target.example/dus", "note": "Normalization 1 and 5: an encoded umlaut matches the source /düsseldorf" },
+    { "url": "https://normalize.example/d%c3%bcsseldorf", "status": 301, "location": "https://target.example/dus", "note": "Normalization 1: lowercase hex digits decode to the same path" },
+    { "url": "https://normalize.example/bad%zz", "status": 301, "location": "https://target.example/bad-escape", "note": "Normalization 1 and 5: a path and a source with an invalid escape are matched undecoded" },
+    { "url": "https://normalize.example/b%61d%zz", "status": 302, "location": "https://target.example/base/b%61d%zz", "note": "Normalization 1: one invalid escape leaves the whole path undecoded, so the valid %61 is not decoded either" },
+    { "url": "https://normalize.example//about", "status": 301, "location": "https://target.example/about-us", "note": "Normalization 2: a repeated leading slash is merged" },
+    { "url": "https://normalize.example/a//b", "status": 301, "location": "https://target.example/slash", "note": "Normalization 2: repeated inner slashes are merged" },
+    { "url": "https://normalize.example/a%2F%2Fb", "status": 301, "location": "https://target.example/slash", "note": "Normalization 1 and 2: decoded slashes are merged like received ones" },
+    { "url": "https://normalize.example/x/../about", "status": 301, "location": "https://target.example/about-us", "note": "Normalization 2: a .. segment removes the segment before it" },
+    { "url": "https://normalize.example/./about", "status": 301, "location": "https://target.example/about-us", "note": "Normalization 2: a . segment is removed" },
+    { "url": "https://normalize.example/../../about", "status": 301, "location": "https://target.example/about-us", "note": "Normalization 2: .. never goes above the root" },
+    { "url": "https://normalize.example/a/b/c/..", "status": 301, "location": "https://target.example/slash", "note": "Normalization 2: a trailing .. segment is resolved" },
+    { "url": "https://normalize.example/x/%2E%2E/about", "status": 301, "location": "https://target.example/about-us", "note": "Normalization 1 and 2: encoded dots are decoded first, then resolved as a .. segment" },
+    { "url": "https://normalize.example/x/..", "status": 301, "location": "https://target.example/home", "note": "Normalization 2: resolving to the root matches the exact source /" },
+    { "url": "https://normalize.example/about/", "status": 301, "location": "https://target.example/about-us", "note": "Normalization 3: a trailing slash is removed before matching" },
+    { "url": "https://normalize.example/about///", "status": 301, "location": "https://target.example/about-us", "note": "Normalization 2 and 3: all trailing slashes are removed" },
+    { "url": "https://normalize.example/other/page/", "status": 302, "location": "https://target.example/base/other/page/", "note": "Building the Location: keep-path appends the received path with its trailing slash" },
+    { "url": "https://normalize.example/", "status": 301, "location": "https://target.example/home", "note": "Normalization 3: the root keeps its slash and matches the exact source /" },
+    { "url": "https://normalize.example/n/abc/", "status": 301, "location": "https://target.example/lower", "note": "Normalization 3: regex rules see the path without its trailing slash" },
+    { "url": "https://normalize.example/about/?x=1", "status": 301, "location": "https://target.example/about-us", "note": "Inputs: the query is not part of the path" },
+    { "url": "https://normalize.example/About", "status": 301, "location": "https://target.example/about-us", "note": "Normalization 4: exact matching ignores ASCII case" },
+    { "url": "https://normalize.example/%41BOUT", "status": 301, "location": "https://target.example/about-us", "note": "Normalization 1 and 4: %41 decodes to A, and the case is ignored" },
+    { "url": "https://normalize.example/schlafexperte/wien", "status": 301, "location": "https://target.example/wien", "note": "Normalization 4 and 5: a source entered with uppercase letters matches a lowercase request" },
+    { "url": "https://normalize.example/D%C3%BCSSELDORF", "status": 301, "location": "https://target.example/dus", "note": "Normalization 4: ASCII letters around a non-ASCII letter are folded" },
+    { "url": "https://normalize.example/D%C3%9CSSELDORF", "status": 302, "location": "https://target.example/base/D%C3%9CSSELDORF", "note": "Normalization 4: letters outside ASCII are not folded, Ü does not match ü" },
+    { "url": "https://normalize.example/n/ABC", "status": 302, "location": "https://target.example/base/n/ABC", "note": "Normalization 4: regex matching keeps the case" },
+    { "url": "https://normalize.example/i/ABC", "status": 301, "location": "https://target.example/any-case", "note": "Normalization 4: a pattern opts in to ignoring case with (?i)" },
+    { "url": "https://NORMALIZE.Example/about", "status": 301, "location": "https://target.example/about-us", "note": "Inputs: the host is lowercased" },
+    { "url": "https://normalize.example:8443/about", "status": 301, "location": "https://target.example/about-us", "note": "Inputs: the port is dropped from the host" },
+    { "url": "http://normalize.example/about", "status": 301, "location": "https://target.example/about-us", "note": "Inputs: http gets the same single redirect as https" },
+    { "url": "https://www.normalize.example/about", "status": 301, "location": "https://target.example/about-us", "note": "Inputs: with include_www, www belongs to the same domain record" },
+    { "url": "https://xn--mnchen-3ya.example/", "status": 301, "location": "https://target.example/idn", "note": "Domain record: an IDN domain is stored and requested as punycode" }
+  ],
+  "refused": [
+    { "domain": "normalize.example", "change": { "rules": [{ "kind": "exact", "source": "/d%C3%BCsseldorf", "target": "https://target.example/other", "status": 301, "keep_query": false, "position": 0, "enabled": true }] }, "code": "rule_exists", "field": "rules[10].source", "note": "Normalization 5: /d%C3%BCsseldorf and /düsseldorf are the same source" },
+    { "domain": "normalize.example", "change": { "rules": [{ "kind": "exact", "source": "/ABOUT/", "target": "https://target.example/other", "status": 301, "keep_query": false, "position": 0, "enabled": true }] }, "code": "rule_exists", "field": "rules[10].source", "note": "Normalization 4 and 5: /ABOUT/ normalizes to the same key as /about" },
+    { "domain": "normalize.example", "change": { "rules": [{ "kind": "exact", "source": "//a/./b", "target": "https://target.example/other", "status": 301, "keep_query": false, "position": 0, "enabled": true }] }, "code": "rule_exists", "field": "rules[10].source", "note": "Normalization 2 and 5: //a/./b normalizes to /a/b" }
+  ]
+}

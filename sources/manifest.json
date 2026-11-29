@@ -18,9 +18,28 @@
     {
       "name": "caddy",
       "repository": "https://github.com/caddyserver/caddy",
-      "revision": "to be pinned in milestone 01",
+      "version": "v2.11.9",
+      "revision": "0d98caea58f794f88e709b1bef2880996a471bca",
       "license": "Apache-2.0",
-      "contributes": "TLS termination, on-demand certificates with the ask hook, admin API for certificate state"
+      "contributes": "TLS termination, on-demand certificates with the ask permission hook, reverse proxy to the redirect listener. Runs as its own process, unmodified. Its admin API has no certificate state endpoint, see docs/contracts/domain-lifecycle.md"
+    },
+    {
+      "name": "webauthn-rs",
+      "repository": "https://github.com/kanidm/webauthn-rs",
+      "crate": "webauthn-rs",
+      "version": "0.6.2",
+      "revision": "ed367d0316a946c86dd402404a9abbafbcc2165d",
+      "license": "MPL-2.0",
+      "contributes": "Passkey registration and discoverable sign-in on the server. Used as an unmodified crates.io dependency with the features conditional-ui and danger-allow-state-serialisation, see docs/contracts/storage.md"
+    },
+    {
+      "name": "regex",
+      "repository": "https://github.com/rust-lang/regex",
+      "crate": "regex",
+      "version": "1.13.2",
+      "revision": "4226f214c56e584304520adb9080bcc4c792390e",
+      "license": "MIT OR Apache-2.0",
+      "contributes": "Linear-time matching for regex rules: one RegexSet per domain to find candidates, one Regex per rule for captures. Unmodified crates.io dependency"
     }
   ]
 }

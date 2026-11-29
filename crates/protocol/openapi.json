@@ -1,0 +1,4388 @@
+{
+  "openapi": "3.1.0",
+  "info": {
+    "title": "ApexSSL API",
+    "version": "26.11.29",
+    "description": "Generated from the routes in crates/protocol."
+  },
+  "paths": {
+    "/health": {
+      "get": {
+        "operationId": "health",
+        "summary": "Reports that the service is up, and its version.",
+        "responses": {
+          "200": {
+            "description": "Success",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Health"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/session/start": {
+      "post": {
+        "operationId": "sessionStart",
+        "summary": "Starts a usernameless passkey sign-in.",
+        "responses": {
+          "200": {
+            "description": "Success",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Ceremony"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/session/finish": {
+      "post": {
+        "operationId": "sessionFinish",
+        "summary": "Finishes a passkey sign-in and sets the session cookie.",
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/CeremonyFinish"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Success",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Me"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/session": {
+      "get": {
+        "operationId": "sessionGet",
+        "summary": "The signed-in user or the API token of the request.",
+        "responses": {
+          "200": {
+            "description": "Success",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Me"
+                }
+              }
+            }
+          }
+        }
+      },
+      "delete": {
+        "operationId": "sessionEnd",
+        "summary": "Signs out and clears the session cookie.",
+        "responses": {
+          "204": {
+            "description": "Success"
+          }
+        }
+      }
+    },
+    "/api/v1/sessions": {
+      "get": {
+        "operationId": "sessionsList",
+        "summary": "The caller's own sessions.",
+        "responses": {
+          "200": {
+            "description": "Success",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/SessionPage"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/sessions/{session_id}": {
+      "delete": {
+        "operationId": "sessionsRevoke",
+        "summary": "Ends one of the caller's sessions.",
+        "parameters": [
+          {
+            "name": "session_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "204": {
+            "description": "Success"
+          }
+        }
+      }
+    },
+    "/api/v1/account": {
+      "patch": {
+        "operationId": "accountUpdate",
+        "summary": "Changes the caller's name, theme or accent.",
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/AccountUpdate"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Success",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Account"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/passkeys": {
+      "get": {
+        "operationId": "passkeysList",
+        "summary": "The caller's own passkeys.",
+        "responses": {
+          "200": {
+            "description": "Success",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/PasskeyPage"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/passkeys/start": {
+      "post": {
+        "operationId": "passkeysStart",
+        "summary": "Starts adding a passkey to the caller's account.",
+        "responses": {
+          "200": {
+            "description": "Success",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Ceremony"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/passkeys/finish": {
+      "post": {
+        "operationId": "passkeysFinish",
+        "summary": "Finishes adding a passkey.",
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/PasskeyFinish"
+              }
+            }
+          }
+        },
+        "responses": {
+          "201": {
+            "description": "Success",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Passkey"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/passkeys/{passkey_id}": {
+      "patch": {
+        "operationId": "passkeysRename",
+        "summary": "Renames one of the caller's passkeys.",
+        "parameters": [
+          {
+            "name": "passkey_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/PasskeyRename"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Success",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Passkey"
+                }
+              }
+            }
+          }
+        }
+      },
+      "delete": {
+        "operationId": "passkeysRemove",
+        "summary": "Removes a passkey and ends the sessions it opened. The last one stays.",
+        "parameters": [
+          {
+            "name": "passkey_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "204": {
+            "description": "Success"
+          }
+        }
+      }
+    },
+    "/api/v1/projects/{project_id}/invites": {
+      "get": {
+        "operationId": "projectInvitesList",
+        "summary": "Pending invites to the project.",
+        "parameters": [
+          {
+            "name": "project_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Success",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/InvitePage"
+                }
+              }
+            }
+          }
+        }
+      },
+      "post": {
+        "operationId": "projectInvitesCreate",
+        "summary": "Creates an invite link to a project role.",
+        "parameters": [
+          {
+            "name": "project_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/ProjectInviteCreate"
+              }
+            }
+          }
+        },
+        "responses": {
+          "201": {
+            "description": "Success",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/InviteCreated"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/projects/{project_id}/invites/{invite_id}": {
+      "delete": {
+        "operationId": "projectInvitesRevoke",
+        "summary": "Revokes a pending invite.",
+        "parameters": [
+          {
+            "name": "project_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "invite_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "204": {
+            "description": "Success"
+          }
+        }
+      }
+    },
+    "/api/v1/admin/invites": {
+      "get": {
+        "operationId": "adminInvitesList",
+        "summary": "Pending instance admin invites.",
+        "responses": {
+          "200": {
+            "description": "Success",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/InvitePage"
+                }
+              }
+            }
+          }
+        }
+      },
+      "post": {
+        "operationId": "adminInvitesCreate",
+        "summary": "Creates an instance admin invite link.",
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/AdminInviteCreate"
+              }
+            }
+          }
+        },
+        "responses": {
+          "201": {
+            "description": "Success",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/InviteCreated"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/admin/invites/{invite_id}": {
+      "delete": {
+        "operationId": "adminInvitesRevoke",
+        "summary": "Revokes a pending admin invite.",
+        "parameters": [
+          {
+            "name": "invite_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "204": {
+            "description": "Success"
+          }
+        }
+      }
+    },
+    "/api/v1/invites/lookup": {
+      "post": {
+        "operationId": "invitesLookup",
+        "summary": "Shows what an invite link grants.",
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/LinkToken"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Success",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/InvitePreview"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/invites/start": {
+      "post": {
+        "operationId": "invitesStart",
+        "summary": "Starts registering a new user's passkey from an invite link.",
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/InviteStart"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Success",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Ceremony"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/invites/finish": {
+      "post": {
+        "operationId": "invitesFinish",
+        "summary": "Creates the invited user and signs them in.",
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/LinkFinish"
+              }
+            }
+          }
+        },
+        "responses": {
+          "201": {
+            "description": "Success",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Me"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/invites/accept": {
+      "post": {
+        "operationId": "invitesAccept",
+        "summary": "Accepts an invite as the signed-in user.",
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/LinkToken"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Success",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/InviteAccepted"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/admin/users/{user_id}/recovery-link": {
+      "post": {
+        "operationId": "adminRecoveryLink",
+        "summary": "Creates a recovery link for a user, replacing an unused one.",
+        "parameters": [
+          {
+            "name": "user_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "201": {
+            "description": "Success",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/LinkCreated"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/recovery/lookup": {
+      "post": {
+        "operationId": "recoveryLookup",
+        "summary": "Shows whose account a recovery link opens.",
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/LinkToken"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Success",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/RecoveryPreview"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/recovery/start": {
+      "post": {
+        "operationId": "recoveryStart",
+        "summary": "Starts registering a passkey from a recovery link.",
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/LinkToken"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Success",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Ceremony"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/recovery/finish": {
+      "post": {
+        "operationId": "recoveryFinish",
+        "summary": "Adds the passkey and signs the user in.",
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/LinkFinish"
+              }
+            }
+          }
+        },
+        "responses": {
+          "201": {
+            "description": "Success",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Me"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/projects": {
+      "get": {
+        "operationId": "projectsList",
+        "summary": "The caller's projects, every project for an admin, one for a token.",
+        "responses": {
+          "200": {
+            "description": "Success",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProjectPage"
+                }
+              }
+            }
+          }
+        }
+      },
+      "post": {
+        "operationId": "projectsCreate",
+        "summary": "Creates a project without members.",
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/ProjectName"
+              }
+            }
+          }
+        },
+        "responses": {
+          "201": {
+            "description": "Success",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Project"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/projects/{project_id}": {
+      "get": {
+        "operationId": "projectsGet",
+        "summary": "One project.",
+        "parameters": [
+          {
+            "name": "project_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Success",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Project"
+                }
+              }
+            }
+          }
+        }
+      },
+      "patch": {
+        "operationId": "projectsUpdate",
+        "summary": "Renames a project.",
+        "parameters": [
+          {
+            "name": "project_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/ProjectName"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Success",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Project"
+                }
+              }
+            }
+          }
+        }
+      },
+      "delete": {
+        "operationId": "projectsDelete",
+        "summary": "Deletes a project and everything in it.",
+        "parameters": [
+          {
+            "name": "project_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "204": {
+            "description": "Success"
+          }
+        }
+      }
+    },
+    "/api/v1/projects/{project_id}/members": {
+      "get": {
+        "operationId": "membersList",
+        "summary": "The project's members.",
+        "parameters": [
+          {
+            "name": "project_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Success",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/MemberPage"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/projects/{project_id}/members/{user_id}": {
+      "patch": {
+        "operationId": "membersUpdate",
+        "summary": "Changes a member's role. The last owner stays.",
+        "parameters": [
+          {
+            "name": "project_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "user_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/MemberUpdate"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Success",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Member"
+                }
+              }
+            }
+          }
+        }
+      },
+      "delete": {
+        "operationId": "membersRemove",
+        "summary": "Removes a member. The last owner stays.",
+        "parameters": [
+          {
+            "name": "project_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "user_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "204": {
+            "description": "Success"
+          }
+        }
+      }
+    },
+    "/api/v1/projects/{project_id}/tokens": {
+      "get": {
+        "operationId": "tokensList",
+        "summary": "The project's API tokens.",
+        "parameters": [
+          {
+            "name": "project_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Success",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/TokenPage"
+                }
+              }
+            }
+          }
+        }
+      },
+      "post": {
+        "operationId": "tokensCreate",
+        "summary": "Creates an API token. The secret is answered once.",
+        "parameters": [
+          {
+            "name": "project_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/TokenCreate"
+              }
+            }
+          }
+        },
+        "responses": {
+          "201": {
+            "description": "Success",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/TokenCreated"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/projects/{project_id}/tokens/{token_id}": {
+      "delete": {
+        "operationId": "tokensRevoke",
+        "summary": "Revokes and deletes an API token.",
+        "parameters": [
+          {
+            "name": "project_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "token_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "204": {
+            "description": "Success"
+          }
+        }
+      }
+    },
+    "/api/v1/projects/{project_id}/audit": {
+      "get": {
+        "operationId": "projectAudit",
+        "summary": "The project's audit log, newest first. Paged, query `domain_id`.",
+        "parameters": [
+          {
+            "name": "project_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Success",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/AuditEntryPage"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/admin/audit": {
+      "get": {
+        "operationId": "adminAudit",
+        "summary": "Audit entries that belong to no project, newest first. Paged.",
+        "responses": {
+          "200": {
+            "description": "Success",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/AuditEntryPage"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/admin/users": {
+      "get": {
+        "operationId": "adminUsersList",
+        "summary": "Every user. Paged, query `q`.",
+        "responses": {
+          "200": {
+            "description": "Success",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/AdminUserPage"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/admin/users/{user_id}": {
+      "get": {
+        "operationId": "adminUsersGet",
+        "summary": "One user.",
+        "parameters": [
+          {
+            "name": "user_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Success",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/AdminUser"
+                }
+              }
+            }
+          }
+        }
+      },
+      "patch": {
+        "operationId": "adminUsersUpdate",
+        "summary": "Grants or removes instance admin. The last admin stays.",
+        "parameters": [
+          {
+            "name": "user_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/AdminUserUpdate"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Success",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/AdminUser"
+                }
+              }
+            }
+          }
+        }
+      },
+      "delete": {
+        "operationId": "adminUsersRemove",
+        "summary": "Removes a user with their sessions, passkeys, memberships and invites.",
+        "parameters": [
+          {
+            "name": "user_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "204": {
+            "description": "Success"
+          }
+        }
+      }
+    },
+    "/api/v1/admin/projects": {
+      "get": {
+        "operationId": "adminProjectsList",
+        "summary": "Every project. Paged, query `q`.",
+        "responses": {
+          "200": {
+            "description": "Success",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/AdminProjectPage"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/domains": {
+      "get": {
+        "operationId": "domainsList",
+        "summary": "The domains of every project the caller sees, those that need attention first.",
+        "responses": {
+          "200": {
+            "description": "Success",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/DomainSummaryPage"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/projects/{project_id}/domains": {
+      "get": {
+        "operationId": "projectDomainsList",
+        "summary": "The domains of one project, those that need attention first.",
+        "parameters": [
+          {
+            "name": "project_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Success",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/DomainSummaryPage"
+                }
+              }
+            }
+          }
+        }
+      },
+      "post": {
+        "operationId": "projectDomainsCreate",
+        "summary": "Adds a domain, or starts a transfer when another project holds it.",
+        "parameters": [
+          {
+            "name": "project_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/DomainCreate"
+              }
+            }
+          }
+        },
+        "responses": {
+          "201": {
+            "description": "Success",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/DomainOrTransfer"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/domains/{domain_id}": {
+      "get": {
+        "operationId": "domainsGet",
+        "summary": "One domain with its DNS and certificate state.",
+        "parameters": [
+          {
+            "name": "domain_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Success",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Domain"
+                }
+              }
+            }
+          }
+        }
+      },
+      "patch": {
+        "operationId": "domainsUpdate",
+        "summary": "Changes a domain's default target or its www setting.",
+        "parameters": [
+          {
+            "name": "domain_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/DomainUpdate"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Success",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Domain"
+                }
+              }
+            }
+          }
+        }
+      },
+      "delete": {
+        "operationId": "domainsRemove",
+        "summary": "Removes a domain with its rules, counters and transfers.",
+        "parameters": [
+          {
+            "name": "domain_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "204": {
+            "description": "Success"
+          }
+        }
+      }
+    },
+    "/api/v1/domains/{domain_id}/check": {
+      "post": {
+        "operationId": "domainsCheck",
+        "summary": "Runs one DNS check, and one certificate check once DNS passed.",
+        "parameters": [
+          {
+            "name": "domain_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Success",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Domain"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/domains/{domain_id}/move": {
+      "post": {
+        "operationId": "domainsMove",
+        "summary": "Moves a domain to another project.",
+        "parameters": [
+          {
+            "name": "domain_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/DomainMove"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Success",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Domain"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/domains/{domain_id}/test": {
+      "post": {
+        "operationId": "domainsTest",
+        "summary": "Answers a URL from the live snapshot without counting a hit.",
+        "parameters": [
+          {
+            "name": "domain_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/TestRequest"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Success",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/TestResult"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/projects/{project_id}/transfers": {
+      "get": {
+        "operationId": "transfersList",
+        "summary": "Transfers the project started and transfers of its domains.",
+        "parameters": [
+          {
+            "name": "project_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Success",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/TransferPage"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/projects/{project_id}/transfers/{transfer_id}/check": {
+      "post": {
+        "operationId": "transfersCheck",
+        "summary": "Checks the TXT record of a transfer and moves the domain once it resolves.",
+        "parameters": [
+          {
+            "name": "project_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "transfer_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Success",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/DomainOrTransfer"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/projects/{project_id}/transfers/{transfer_id}": {
+      "delete": {
+        "operationId": "transfersCancel",
+        "summary": "Cancels a transfer.",
+        "parameters": [
+          {
+            "name": "project_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "transfer_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "204": {
+            "description": "Success"
+          }
+        }
+      }
+    },
+    "/api/v1/domains/{domain_id}/rules": {
+      "get": {
+        "operationId": "rulesList",
+        "summary": "The rules of a domain.",
+        "parameters": [
+          {
+            "name": "domain_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Success",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/RulePage"
+                }
+              }
+            }
+          }
+        }
+      },
+      "post": {
+        "operationId": "rulesCreate",
+        "summary": "Adds a rule. A regex rule goes last.",
+        "parameters": [
+          {
+            "name": "domain_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/RuleInput"
+              }
+            }
+          }
+        },
+        "responses": {
+          "201": {
+            "description": "Success",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Rule"
+                }
+              }
+            }
+          }
+        }
+      },
+      "put": {
+        "operationId": "rulesReplace",
+        "summary": "Replaces the whole rule set, from JSON or CSV. Query dry_run previews it.",
+        "parameters": [
+          {
+            "name": "domain_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/RuleSet"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Success",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ReplaceResult"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/domains/{domain_id}/rules.csv": {
+      "get": {
+        "operationId": "rulesExport",
+        "summary": "The rules and default of a domain as CSV.",
+        "parameters": [
+          {
+            "name": "domain_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Success"
+          }
+        }
+      }
+    },
+    "/api/v1/domains/{domain_id}/rules/order": {
+      "put": {
+        "operationId": "rulesOrder",
+        "summary": "Sets the order of the regex rules.",
+        "parameters": [
+          {
+            "name": "domain_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/RuleOrder"
+              }
+            }
+          }
+        },
+        "responses": {
+          "204": {
+            "description": "Success"
+          }
+        }
+      }
+    },
+    "/api/v1/domains/{domain_id}/rules/{rule_id}": {
+      "get": {
+        "operationId": "rulesGet",
+        "summary": "One rule.",
+        "parameters": [
+          {
+            "name": "domain_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "rule_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Success",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Rule"
+                }
+              }
+            }
+          }
+        }
+      },
+      "patch": {
+        "operationId": "rulesUpdate",
+        "summary": "Changes a rule.",
+        "parameters": [
+          {
+            "name": "domain_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "rule_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/RulePatch"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Success",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Rule"
+                }
+              }
+            }
+          }
+        }
+      },
+      "delete": {
+        "operationId": "rulesDelete",
+        "summary": "Deletes a rule.",
+        "parameters": [
+          {
+            "name": "domain_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "rule_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "204": {
+            "description": "Success"
+          }
+        }
+      }
+    },
+    "/api/v1/domains/{domain_id}/stats": {
+      "get": {
+        "operationId": "statsDomain",
+        "summary": "Hits of a domain per day. Query `from` and `to`, by default the last 30 days.",
+        "parameters": [
+          {
+            "name": "domain_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Success",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/DomainStats"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/domains/{domain_id}/rules/{rule_id}/stats": {
+      "get": {
+        "operationId": "statsRule",
+        "summary": "Hits of a rule per day. Query `from` and `to`, by default the last 30 days.",
+        "parameters": [
+          {
+            "name": "domain_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "rule_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Success",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/RuleStats"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/domains/{domain_id}/unmatched": {
+      "get": {
+        "operationId": "statsUnmatched",
+        "summary": "Paths the default target answered, most hits first. Paged, query `from` and `to`.",
+        "parameters": [
+          {
+            "name": "domain_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Success",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/UnmatchedPathPage"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/admin/settings": {
+      "get": {
+        "operationId": "adminSettingsGet",
+        "summary": "The instance settings.",
+        "responses": {
+          "200": {
+            "description": "Success",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Settings"
+                }
+              }
+            }
+          }
+        }
+      },
+      "patch": {
+        "operationId": "adminSettingsUpdate",
+        "summary": "Sets the public addresses DNS checks expect.",
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/SettingsUpdate"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Success",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Settings"
+                }
+              }
+            }
+          }
+        }
+      }
+    }
+  },
+  "components": {
+    "schemas": {
+      "Health": {
+        "type": "object",
+        "properties": {
+          "status": {
+            "$ref": "#/components/schemas/HealthStatus"
+          },
+          "version": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "status",
+          "version"
+        ],
+        "description": "Answer of `GET /health`."
+      },
+      "HealthStatus": {
+        "type": "string",
+        "enum": [
+          "ok"
+        ]
+      },
+      "Ceremony": {
+        "type": "object",
+        "properties": {
+          "challenge_id": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "options": {
+            "description": "The JSON `webauthn-rs` produces: `{ publicKey: ... }` for `navigator.credentials.get`\nor `create`."
+          }
+        },
+        "required": [
+          "challenge_id",
+          "options"
+        ],
+        "description": "First half of a passkey ceremony."
+      },
+      "CeremonyFinish": {
+        "type": "object",
+        "additionalProperties": false,
+        "properties": {
+          "challenge_id": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "credential": {
+            "description": "The browser's `PublicKeyCredential` as JSON."
+          }
+        },
+        "required": [
+          "challenge_id",
+          "credential"
+        ],
+        "description": "Second half of a sign-in ceremony."
+      },
+      "Me": {
+        "type": "object",
+        "properties": {
+          "kind": {
+            "$ref": "#/components/schemas/MeKind"
+          },
+          "user": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/Account"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "token": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/Token"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          }
+        },
+        "required": [
+          "kind"
+        ],
+        "description": "Who is calling: a signed-in user or an API token."
+      },
+      "MeKind": {
+        "type": "string",
+        "enum": [
+          "user",
+          "token"
+        ]
+      },
+      "Account": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "email": {
+            "type": "string"
+          },
+          "name": {
+            "type": "string"
+          },
+          "is_admin": {
+            "type": "boolean"
+          },
+          "theme": {
+            "$ref": "#/components/schemas/Theme"
+          },
+          "accent": {
+            "$ref": "#/components/schemas/Accent"
+          }
+        },
+        "required": [
+          "id",
+          "email",
+          "name",
+          "is_admin",
+          "theme",
+          "accent"
+        ]
+      },
+      "Theme": {
+        "type": "string",
+        "enum": [
+          "system",
+          "light",
+          "dark"
+        ]
+      },
+      "Accent": {
+        "type": "string",
+        "enum": [
+          "fuchsia",
+          "mint"
+        ]
+      },
+      "Token": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "project_id": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "name": {
+            "type": "string"
+          },
+          "role": {
+            "$ref": "#/components/schemas/TokenRole"
+          },
+          "prefix": {
+            "type": "string",
+            "description": "The first 12 characters of the secret, to tell tokens apart."
+          },
+          "created_by": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "description": "Name of the creating user, null once that user is removed."
+          },
+          "created_at": {
+            "type": "integer",
+            "format": "int64"
+          },
+          "last_used_at": {
+            "type": [
+              "integer",
+              "null"
+            ],
+            "format": "int64"
+          }
+        },
+        "required": [
+          "id",
+          "project_id",
+          "name",
+          "role",
+          "prefix",
+          "created_at"
+        ]
+      },
+      "TokenRole": {
+        "type": "string",
+        "enum": [
+          "editor",
+          "viewer"
+        ],
+        "description": "The roles an API token can hold."
+      },
+      "SessionPage": {
+        "type": "object",
+        "properties": {
+          "items": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/Session"
+            }
+          },
+          "next_cursor": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "description": "Pass as `cursor` for the next page. null on the last page."
+          }
+        },
+        "required": [
+          "items"
+        ],
+        "description": "A list answer. Lists that are not paged return everything with `next_cursor: null`."
+      },
+      "Session": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "passkey_name": {
+            "type": "string",
+            "description": "Name of the passkey that opened the session."
+          },
+          "created_at": {
+            "type": "integer",
+            "format": "int64"
+          },
+          "last_seen_at": {
+            "type": "integer",
+            "format": "int64"
+          },
+          "expires_at": {
+            "type": "integer",
+            "format": "int64"
+          },
+          "current": {
+            "type": "boolean"
+          }
+        },
+        "required": [
+          "id",
+          "passkey_name",
+          "created_at",
+          "last_seen_at",
+          "expires_at",
+          "current"
+        ]
+      },
+      "AccountUpdate": {
+        "type": "object",
+        "additionalProperties": false,
+        "properties": {
+          "name": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "default": null
+          },
+          "theme": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/Theme"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "default": null
+          },
+          "accent": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/Accent"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "default": null
+          }
+        }
+      },
+      "PasskeyPage": {
+        "type": "object",
+        "properties": {
+          "items": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/Passkey"
+            }
+          },
+          "next_cursor": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "description": "Pass as `cursor` for the next page. null on the last page."
+          }
+        },
+        "required": [
+          "items"
+        ],
+        "description": "A list answer. Lists that are not paged return everything with `next_cursor: null`."
+      },
+      "Passkey": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "name": {
+            "type": "string"
+          },
+          "created_at": {
+            "type": "integer",
+            "format": "int64"
+          },
+          "last_used_at": {
+            "type": [
+              "integer",
+              "null"
+            ],
+            "format": "int64"
+          }
+        },
+        "required": [
+          "id",
+          "name",
+          "created_at"
+        ]
+      },
+      "PasskeyFinish": {
+        "type": "object",
+        "additionalProperties": false,
+        "properties": {
+          "challenge_id": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "credential": true,
+          "name": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "challenge_id",
+          "credential",
+          "name"
+        ],
+        "description": "Second half of adding a passkey to the signed-in account."
+      },
+      "PasskeyRename": {
+        "type": "object",
+        "additionalProperties": false,
+        "properties": {
+          "name": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "name"
+        ]
+      },
+      "InvitePage": {
+        "type": "object",
+        "properties": {
+          "items": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/Invite"
+            }
+          },
+          "next_cursor": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "description": "Pass as `cursor` for the next page. null on the last page."
+          }
+        },
+        "required": [
+          "items"
+        ],
+        "description": "A list answer. Lists that are not paged return everything with `next_cursor: null`."
+      },
+      "Invite": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "project_id": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "format": "uuid",
+            "description": "null for an instance admin invite."
+          },
+          "role": {
+            "$ref": "#/components/schemas/AccessRole"
+          },
+          "email": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "description": "A note on who the link is for. Nothing is sent to it."
+          },
+          "created_by": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "description": "Name of the inviting user, null when the link came from `apexssl invite`."
+          },
+          "created_at": {
+            "type": "integer",
+            "format": "int64"
+          },
+          "expires_at": {
+            "type": "integer",
+            "format": "int64"
+          }
+        },
+        "required": [
+          "id",
+          "role",
+          "created_at",
+          "expires_at"
+        ]
+      },
+      "AccessRole": {
+        "type": "string",
+        "enum": [
+          "owner",
+          "editor",
+          "viewer",
+          "admin"
+        ],
+        "description": "A project role or instance admin: what an invite grants and what a refusal requires."
+      },
+      "ProjectInviteCreate": {
+        "type": "object",
+        "additionalProperties": false,
+        "properties": {
+          "role": {
+            "$ref": "#/components/schemas/ProjectInviteRole"
+          },
+          "email": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "default": null
+          }
+        },
+        "required": [
+          "role"
+        ]
+      },
+      "ProjectInviteRole": {
+        "type": "string",
+        "enum": [
+          "owner",
+          "editor",
+          "viewer"
+        ],
+        "description": "The project roles an owner can invite to."
+      },
+      "InviteCreated": {
+        "type": "object",
+        "properties": {
+          "invite": {
+            "$ref": "#/components/schemas/Invite"
+          },
+          "url": {
+            "type": "string",
+            "description": "The link with its token. Answered once."
+          }
+        },
+        "required": [
+          "invite",
+          "url"
+        ]
+      },
+      "AdminInviteCreate": {
+        "type": "object",
+        "additionalProperties": false,
+        "properties": {
+          "email": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "default": null
+          }
+        }
+      },
+      "LinkToken": {
+        "type": "object",
+        "additionalProperties": false,
+        "properties": {
+          "token": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "token"
+        ],
+        "description": "The token from the fragment of an invite or recovery link."
+      },
+      "InvitePreview": {
+        "type": "object",
+        "properties": {
+          "role": {
+            "$ref": "#/components/schemas/AccessRole"
+          },
+          "project_name": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "invited_by": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "email": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "expires_at": {
+            "type": "integer",
+            "format": "int64"
+          }
+        },
+        "required": [
+          "role",
+          "expires_at"
+        ]
+      },
+      "InviteStart": {
+        "type": "object",
+        "additionalProperties": false,
+        "properties": {
+          "token": {
+            "type": "string"
+          },
+          "email": {
+            "type": "string"
+          },
+          "name": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "token",
+          "email",
+          "name"
+        ]
+      },
+      "LinkFinish": {
+        "type": "object",
+        "additionalProperties": false,
+        "properties": {
+          "challenge_id": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "credential": true,
+          "passkey_name": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "challenge_id",
+          "credential",
+          "passkey_name"
+        ],
+        "description": "Second half of an invite or recovery ceremony."
+      },
+      "InviteAccepted": {
+        "type": "object",
+        "properties": {
+          "project_id": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "format": "uuid"
+          }
+        }
+      },
+      "LinkCreated": {
+        "type": "object",
+        "properties": {
+          "url": {
+            "type": "string"
+          },
+          "expires_at": {
+            "type": "integer",
+            "format": "int64"
+          }
+        },
+        "required": [
+          "url",
+          "expires_at"
+        ]
+      },
+      "RecoveryPreview": {
+        "type": "object",
+        "properties": {
+          "email": {
+            "type": "string"
+          },
+          "name": {
+            "type": "string"
+          },
+          "expires_at": {
+            "type": "integer",
+            "format": "int64"
+          }
+        },
+        "required": [
+          "email",
+          "name",
+          "expires_at"
+        ]
+      },
+      "ProjectPage": {
+        "type": "object",
+        "properties": {
+          "items": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/Project"
+            }
+          },
+          "next_cursor": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "description": "Pass as `cursor` for the next page. null on the last page."
+          }
+        },
+        "required": [
+          "items"
+        ],
+        "description": "A list answer. Lists that are not paged return everything with `next_cursor: null`."
+      },
+      "Project": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "name": {
+            "type": "string"
+          },
+          "role": {
+            "$ref": "#/components/schemas/Role",
+            "description": "The caller's role here. An admin without a membership sees \"owner\"."
+          },
+          "domain_count": {
+            "type": "integer",
+            "format": "int64"
+          },
+          "created_at": {
+            "type": "integer",
+            "format": "int64"
+          }
+        },
+        "required": [
+          "id",
+          "name",
+          "role",
+          "domain_count",
+          "created_at"
+        ]
+      },
+      "Role": {
+        "type": "string",
+        "enum": [
+          "owner",
+          "editor",
+          "viewer"
+        ],
+        "description": "A role in a project."
+      },
+      "ProjectName": {
+        "type": "object",
+        "additionalProperties": false,
+        "properties": {
+          "name": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "name"
+        ],
+        "description": "Body of creating or renaming a project."
+      },
+      "MemberPage": {
+        "type": "object",
+        "properties": {
+          "items": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/Member"
+            }
+          },
+          "next_cursor": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "description": "Pass as `cursor` for the next page. null on the last page."
+          }
+        },
+        "required": [
+          "items"
+        ],
+        "description": "A list answer. Lists that are not paged return everything with `next_cursor: null`."
+      },
+      "Member": {
+        "type": "object",
+        "properties": {
+          "user_id": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "email": {
+            "type": "string"
+          },
+          "name": {
+            "type": "string"
+          },
+          "role": {
+            "$ref": "#/components/schemas/Role"
+          },
+          "joined_at": {
+            "type": "integer",
+            "format": "int64"
+          },
+          "last_seen_at": {
+            "type": [
+              "integer",
+              "null"
+            ],
+            "format": "int64"
+          },
+          "passkey_count": {
+            "type": "integer",
+            "format": "int64"
+          }
+        },
+        "required": [
+          "user_id",
+          "email",
+          "name",
+          "role",
+          "joined_at",
+          "passkey_count"
+        ]
+      },
+      "MemberUpdate": {
+        "type": "object",
+        "additionalProperties": false,
+        "properties": {
+          "role": {
+            "$ref": "#/components/schemas/Role"
+          }
+        },
+        "required": [
+          "role"
+        ]
+      },
+      "TokenPage": {
+        "type": "object",
+        "properties": {
+          "items": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/Token"
+            }
+          },
+          "next_cursor": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "description": "Pass as `cursor` for the next page. null on the last page."
+          }
+        },
+        "required": [
+          "items"
+        ],
+        "description": "A list answer. Lists that are not paged return everything with `next_cursor: null`."
+      },
+      "TokenCreate": {
+        "type": "object",
+        "additionalProperties": false,
+        "properties": {
+          "name": {
+            "type": "string"
+          },
+          "role": {
+            "$ref": "#/components/schemas/TokenRole"
+          }
+        },
+        "required": [
+          "name",
+          "role"
+        ]
+      },
+      "TokenCreated": {
+        "type": "object",
+        "properties": {
+          "token": {
+            "$ref": "#/components/schemas/Token"
+          },
+          "secret": {
+            "type": "string",
+            "description": "`apx_` and 43 base64url characters, sent as `Authorization: Bearer <secret>`. Answered once."
+          }
+        },
+        "required": [
+          "token",
+          "secret"
+        ]
+      },
+      "AuditEntryPage": {
+        "type": "object",
+        "properties": {
+          "items": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/AuditEntry"
+            }
+          },
+          "next_cursor": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "description": "Pass as `cursor` for the next page. null on the last page."
+          }
+        },
+        "required": [
+          "items"
+        ],
+        "description": "A list answer. Lists that are not paged return everything with `next_cursor: null`."
+      },
+      "AuditEntry": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "at": {
+            "type": "integer",
+            "format": "int64"
+          },
+          "actor": {
+            "$ref": "#/components/schemas/AuditActor"
+          },
+          "action": {
+            "type": "string",
+            "description": "See the action table of the API contract."
+          },
+          "target": {
+            "$ref": "#/components/schemas/AuditTarget"
+          },
+          "before": {
+            "description": "JSON of the changed fields before and after. null on create or delete, and a summary\nfor bulk writes."
+          },
+          "after": true
+        },
+        "required": [
+          "id",
+          "at",
+          "actor",
+          "action",
+          "target"
+        ]
+      },
+      "AuditActor": {
+        "type": "object",
+        "properties": {
+          "kind": {
+            "$ref": "#/components/schemas/ActorKind"
+          },
+          "id": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "format": "uuid"
+          },
+          "name": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "kind",
+          "name"
+        ]
+      },
+      "ActorKind": {
+        "oneOf": [
+          {
+            "type": "string",
+            "enum": [
+              "user",
+              "token"
+            ]
+          },
+          {
+            "type": "string",
+            "const": "cli",
+            "description": "A command on the host."
+          },
+          {
+            "type": "string",
+            "const": "system",
+            "description": "The lifecycle worker."
+          }
+        ]
+      },
+      "AuditTarget": {
+        "type": "object",
+        "properties": {
+          "kind": {
+            "type": "string"
+          },
+          "id": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "format": "uuid"
+          },
+          "label": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "kind",
+          "label"
+        ]
+      },
+      "AdminUserPage": {
+        "type": "object",
+        "properties": {
+          "items": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/AdminUser"
+            }
+          },
+          "next_cursor": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "description": "Pass as `cursor` for the next page. null on the last page."
+          }
+        },
+        "required": [
+          "items"
+        ],
+        "description": "A list answer. Lists that are not paged return everything with `next_cursor: null`."
+      },
+      "AdminUser": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "email": {
+            "type": "string"
+          },
+          "name": {
+            "type": "string"
+          },
+          "is_admin": {
+            "type": "boolean"
+          },
+          "created_at": {
+            "type": "integer",
+            "format": "int64"
+          },
+          "last_seen_at": {
+            "type": [
+              "integer",
+              "null"
+            ],
+            "format": "int64"
+          },
+          "passkey_count": {
+            "type": "integer",
+            "format": "int64"
+          },
+          "memberships": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/UserMembership"
+            }
+          }
+        },
+        "required": [
+          "id",
+          "email",
+          "name",
+          "is_admin",
+          "created_at",
+          "passkey_count",
+          "memberships"
+        ]
+      },
+      "UserMembership": {
+        "type": "object",
+        "properties": {
+          "project_id": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "project_name": {
+            "type": "string"
+          },
+          "role": {
+            "$ref": "#/components/schemas/Role"
+          }
+        },
+        "required": [
+          "project_id",
+          "project_name",
+          "role"
+        ]
+      },
+      "AdminUserUpdate": {
+        "type": "object",
+        "additionalProperties": false,
+        "properties": {
+          "is_admin": {
+            "type": "boolean"
+          }
+        },
+        "required": [
+          "is_admin"
+        ]
+      },
+      "AdminProjectPage": {
+        "type": "object",
+        "properties": {
+          "items": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/AdminProject"
+            }
+          },
+          "next_cursor": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "description": "Pass as `cursor` for the next page. null on the last page."
+          }
+        },
+        "required": [
+          "items"
+        ],
+        "description": "A list answer. Lists that are not paged return everything with `next_cursor: null`."
+      },
+      "AdminProject": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "name": {
+            "type": "string"
+          },
+          "created_at": {
+            "type": "integer",
+            "format": "int64"
+          },
+          "domain_count": {
+            "type": "integer",
+            "format": "int64"
+          },
+          "member_count": {
+            "type": "integer",
+            "format": "int64"
+          },
+          "owners": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            },
+            "description": "Names of the owners."
+          }
+        },
+        "required": [
+          "id",
+          "name",
+          "created_at",
+          "domain_count",
+          "member_count",
+          "owners"
+        ]
+      },
+      "DomainSummaryPage": {
+        "type": "object",
+        "properties": {
+          "items": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/DomainSummary"
+            }
+          },
+          "next_cursor": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "description": "Pass as `cursor` for the next page. null on the last page."
+          }
+        },
+        "required": [
+          "items"
+        ],
+        "description": "A list answer. Lists that are not paged return everything with `next_cursor: null`."
+      },
+      "DomainSummary": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "project_id": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "project_name": {
+            "type": "string"
+          },
+          "name": {
+            "type": "string"
+          },
+          "include_www": {
+            "type": "boolean"
+          },
+          "state": {
+            "$ref": "#/components/schemas/DomainState"
+          },
+          "dns_ok": {
+            "type": "boolean",
+            "description": "false while the last DNS check did not pass. An active domain with false is shown as\n\"Invalid configuration\"."
+          },
+          "default_target": {
+            "type": "string"
+          },
+          "default_status": {
+            "type": "integer",
+            "format": "uint16",
+            "minimum": 0,
+            "maximum": 65535
+          },
+          "rule_count": {
+            "type": "integer",
+            "format": "uint32",
+            "minimum": 0
+          },
+          "hits_today": {
+            "type": "integer",
+            "format": "uint64",
+            "minimum": 0,
+            "description": "Hits today so far (UTC)."
+          },
+          "hits_30d": {
+            "type": "array",
+            "items": {
+              "type": "integer",
+              "format": "uint64",
+              "minimum": 0
+            },
+            "description": "Hits per day for the last 30 days, oldest first, today last."
+          },
+          "created_at": {
+            "type": "integer",
+            "format": "int64"
+          }
+        },
+        "required": [
+          "id",
+          "project_id",
+          "project_name",
+          "name",
+          "include_www",
+          "state",
+          "dns_ok",
+          "default_target",
+          "default_status",
+          "rule_count",
+          "hits_today",
+          "hits_30d",
+          "created_at"
+        ],
+        "description": "A domain in a list."
+      },
+      "DomainState": {
+        "type": "string",
+        "enum": [
+          "pending_dns",
+          "misconfigured",
+          "issuing",
+          "active",
+          "cert_failed"
+        ],
+        "description": "Where a domain is in onboarding. See `docs/contracts/domain-lifecycle.md`."
+      },
+      "DomainCreate": {
+        "type": "object",
+        "additionalProperties": false,
+        "properties": {
+          "name": {
+            "type": "string"
+          },
+          "default_target": {
+            "type": "string"
+          },
+          "include_www": {
+            "type": [
+              "boolean",
+              "null"
+            ],
+            "description": "Defaults to true.",
+            "default": null
+          },
+          "default_status": {
+            "type": [
+              "integer",
+              "null"
+            ],
+            "format": "uint16",
+            "minimum": 0,
+            "maximum": 65535,
+            "description": "Defaults to 301.",
+            "default": null
+          },
+          "default_keep_path": {
+            "type": [
+              "boolean",
+              "null"
+            ],
+            "description": "Defaults to false.",
+            "default": null
+          },
+          "default_keep_query": {
+            "type": [
+              "boolean",
+              "null"
+            ],
+            "description": "Defaults to false.",
+            "default": null
+          }
+        },
+        "required": [
+          "name",
+          "default_target"
+        ]
+      },
+      "DomainOrTransfer": {
+        "type": "object",
+        "properties": {
+          "domain": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/Domain"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "transfer": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/Transfer"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          }
+        },
+        "description": "The answer to adding a domain or checking a transfer: exactly one of the two is set."
+      },
+      "Domain": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "project_id": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "project_name": {
+            "type": "string"
+          },
+          "name": {
+            "type": "string"
+          },
+          "include_www": {
+            "type": "boolean"
+          },
+          "state": {
+            "$ref": "#/components/schemas/DomainState"
+          },
+          "dns_ok": {
+            "type": "boolean",
+            "description": "false while the last DNS check did not pass."
+          },
+          "default_target": {
+            "type": "string"
+          },
+          "default_status": {
+            "type": "integer",
+            "format": "uint16",
+            "minimum": 0,
+            "maximum": 65535
+          },
+          "default_keep_path": {
+            "type": "boolean"
+          },
+          "default_keep_query": {
+            "type": "boolean"
+          },
+          "rule_count": {
+            "type": "integer",
+            "format": "uint32",
+            "minimum": 0
+          },
+          "created_at": {
+            "type": "integer",
+            "format": "int64"
+          },
+          "state_changed_at": {
+            "type": "integer",
+            "format": "int64"
+          },
+          "dns": {
+            "$ref": "#/components/schemas/DomainDns"
+          },
+          "certificate": {
+            "$ref": "#/components/schemas/DomainCertificate"
+          },
+          "transfer_pending": {
+            "type": "boolean",
+            "description": "true while another project claims this domain."
+          },
+          "updated_at": {
+            "type": "integer",
+            "format": "int64"
+          }
+        },
+        "required": [
+          "id",
+          "project_id",
+          "project_name",
+          "name",
+          "include_www",
+          "state",
+          "dns_ok",
+          "default_target",
+          "default_status",
+          "default_keep_path",
+          "default_keep_query",
+          "rule_count",
+          "created_at",
+          "state_changed_at",
+          "dns",
+          "certificate",
+          "transfer_pending",
+          "updated_at"
+        ],
+        "description": "One domain with its lifecycle details."
+      },
+      "DomainDns": {
+        "type": "object",
+        "properties": {
+          "checked_at": {
+            "type": [
+              "integer",
+              "null"
+            ],
+            "format": "int64"
+          },
+          "next_check_at": {
+            "type": [
+              "integer",
+              "null"
+            ],
+            "format": "int64"
+          },
+          "records": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/DnsRecord"
+            }
+          }
+        },
+        "required": [
+          "records"
+        ]
+      },
+      "DnsRecord": {
+        "type": "object",
+        "properties": {
+          "name": {
+            "type": "string"
+          },
+          "type": {
+            "$ref": "#/components/schemas/DnsRecordType"
+          },
+          "expected": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            },
+            "description": "Empty for an AAAA record that must not exist."
+          },
+          "found": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            }
+          },
+          "status": {
+            "$ref": "#/components/schemas/DnsRecordStatus"
+          },
+          "resolvers_agree": {
+            "type": "boolean",
+            "description": "false while the two resolvers answer differently."
+          }
+        },
+        "required": [
+          "name",
+          "type",
+          "expected",
+          "found",
+          "status",
+          "resolvers_agree"
+        ],
+        "description": "One record of the expected records table of the lifecycle contract, with what the last\ncheck found."
+      },
+      "DnsRecordType": {
+        "type": "string",
+        "enum": [
+          "A",
+          "AAAA",
+          "CNAME",
+          "TXT"
+        ]
+      },
+      "DnsRecordStatus": {
+        "type": "string",
+        "enum": [
+          "ok",
+          "missing",
+          "wrong",
+          "unexpected"
+        ]
+      },
+      "DomainCertificate": {
+        "type": "object",
+        "properties": {
+          "checked_at": {
+            "type": [
+              "integer",
+              "null"
+            ],
+            "format": "int64"
+          },
+          "not_after": {
+            "type": [
+              "integer",
+              "null"
+            ],
+            "format": "int64"
+          },
+          "issuer": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "error": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/CertError"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          }
+        }
+      },
+      "CertError": {
+        "oneOf": [
+          {
+            "type": "string",
+            "const": "handshake_failed",
+            "description": "Caddy ended the handshake with an alert. Issuance failed or is still failing."
+          },
+          {
+            "type": "string",
+            "const": "handshake_timeout",
+            "description": "No certificate after 180 s."
+          },
+          {
+            "type": "string",
+            "const": "name_mismatch",
+            "description": "The certificate does not cover the name."
+          },
+          {
+            "type": "string",
+            "const": "expired",
+            "description": "The certificate is outside its validity period."
+          }
+        ],
+        "description": "What the certificate check found when it failed."
+      },
+      "Transfer": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "domain_name": {
+            "type": "string"
+          },
+          "direction": {
+            "$ref": "#/components/schemas/TransferDirection",
+            "description": "\"incoming\": this project claims the domain. \"outgoing\": another project claims a domain\nof this one."
+          },
+          "record": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/DnsRecord"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "The TXT record to set. null on an outgoing transfer."
+          },
+          "checked_at": {
+            "type": [
+              "integer",
+              "null"
+            ],
+            "format": "int64"
+          },
+          "next_check_at": {
+            "type": [
+              "integer",
+              "null"
+            ],
+            "format": "int64"
+          },
+          "created_at": {
+            "type": "integer",
+            "format": "int64"
+          }
+        },
+        "required": [
+          "id",
+          "domain_name",
+          "direction",
+          "created_at"
+        ],
+        "description": "A claim on a domain another project holds, proven with a TXT record."
+      },
+      "TransferDirection": {
+        "type": "string",
+        "enum": [
+          "incoming",
+          "outgoing"
+        ]
+      },
+      "DomainUpdate": {
+        "type": "object",
+        "additionalProperties": false,
+        "properties": {
+          "default_target": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "default": null
+          },
+          "include_www": {
+            "type": [
+              "boolean",
+              "null"
+            ],
+            "default": null
+          },
+          "default_status": {
+            "type": [
+              "integer",
+              "null"
+            ],
+            "format": "uint16",
+            "minimum": 0,
+            "maximum": 65535,
+            "default": null
+          },
+          "default_keep_path": {
+            "type": [
+              "boolean",
+              "null"
+            ],
+            "default": null
+          },
+          "default_keep_query": {
+            "type": [
+              "boolean",
+              "null"
+            ],
+            "default": null
+          }
+        },
+        "description": "Changes only the fields it names."
+      },
+      "DomainMove": {
+        "type": "object",
+        "additionalProperties": false,
+        "properties": {
+          "project_id": {
+            "type": "string",
+            "format": "uuid"
+          }
+        },
+        "required": [
+          "project_id"
+        ]
+      },
+      "TestRequest": {
+        "type": "object",
+        "additionalProperties": false,
+        "properties": {
+          "url": {
+            "type": "string",
+            "description": "An absolute URL on the domain or its `www`, or a path starting with `/`."
+          }
+        },
+        "required": [
+          "url"
+        ]
+      },
+      "TestResult": {
+        "type": "object",
+        "properties": {
+          "normalized_path": {
+            "type": "string"
+          },
+          "matched": {
+            "$ref": "#/components/schemas/TestMatch"
+          },
+          "rule_id": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "format": "uuid"
+          },
+          "status": {
+            "type": "integer",
+            "format": "uint16",
+            "minimum": 0,
+            "maximum": 65535
+          },
+          "location": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "normalized_path",
+          "matched",
+          "status",
+          "location"
+        ],
+        "description": "How the live snapshot answers a URL."
+      },
+      "TestMatch": {
+        "type": "string",
+        "enum": [
+          "exact",
+          "prefix",
+          "regex",
+          "default"
+        ]
+      },
+      "TransferPage": {
+        "type": "object",
+        "properties": {
+          "items": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/Transfer"
+            }
+          },
+          "next_cursor": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "description": "Pass as `cursor` for the next page. null on the last page."
+          }
+        },
+        "required": [
+          "items"
+        ],
+        "description": "A list answer. Lists that are not paged return everything with `next_cursor: null`."
+      },
+      "RulePage": {
+        "type": "object",
+        "properties": {
+          "items": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/Rule"
+            }
+          },
+          "next_cursor": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "description": "Pass as `cursor` for the next page. null on the last page."
+          }
+        },
+        "required": [
+          "items"
+        ],
+        "description": "A list answer. Lists that are not paged return everything with `next_cursor: null`."
+      },
+      "Rule": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "domain_id": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "kind": {
+            "$ref": "#/components/schemas/RuleKind"
+          },
+          "source": {
+            "type": "string"
+          },
+          "target": {
+            "type": "string"
+          },
+          "status": {
+            "type": "integer",
+            "format": "uint16",
+            "minimum": 0,
+            "maximum": 65535
+          },
+          "keep_query": {
+            "type": "boolean"
+          },
+          "position": {
+            "type": "integer",
+            "format": "int64",
+            "description": "1, 2, 3 ... among the regex rules of the domain. 0 on exact and prefix rules."
+          },
+          "enabled": {
+            "type": "boolean"
+          },
+          "hits": {
+            "type": "integer",
+            "format": "uint64",
+            "minimum": 0,
+            "description": "Hits in the `from` to `to` range of the request, by default the last 30 days."
+          },
+          "created_at": {
+            "type": "integer",
+            "format": "int64"
+          },
+          "updated_at": {
+            "type": "integer",
+            "format": "int64"
+          }
+        },
+        "required": [
+          "id",
+          "domain_id",
+          "kind",
+          "source",
+          "target",
+          "status",
+          "keep_query",
+          "position",
+          "enabled",
+          "hits",
+          "created_at",
+          "updated_at"
+        ]
+      },
+      "RuleKind": {
+        "type": "string",
+        "enum": [
+          "exact",
+          "prefix",
+          "regex"
+        ]
+      },
+      "RuleInput": {
+        "type": "object",
+        "additionalProperties": false,
+        "properties": {
+          "kind": {
+            "$ref": "#/components/schemas/RuleKind"
+          },
+          "source": {
+            "type": "string"
+          },
+          "target": {
+            "type": "string"
+          },
+          "status": {
+            "type": [
+              "integer",
+              "null"
+            ],
+            "format": "uint16",
+            "minimum": 0,
+            "maximum": 65535,
+            "description": "Defaults to 301.",
+            "default": null
+          },
+          "keep_query": {
+            "type": [
+              "boolean",
+              "null"
+            ],
+            "description": "Defaults to false.",
+            "default": null
+          },
+          "enabled": {
+            "type": [
+              "boolean",
+              "null"
+            ],
+            "description": "Defaults to true.",
+            "default": null
+          }
+        },
+        "required": [
+          "kind",
+          "source",
+          "target"
+        ]
+      },
+      "RuleSet": {
+        "type": "object",
+        "additionalProperties": false,
+        "properties": {
+          "default": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/RuleSetDefault"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "Left out: the domain's default stays as it is.",
+            "default": null
+          },
+          "rules": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/RuleInput"
+            },
+            "description": "Regex rules get their position from their order here."
+          }
+        },
+        "required": [
+          "rules"
+        ],
+        "description": "The whole rule set of a domain, for `PUT .../rules`."
+      },
+      "RuleSetDefault": {
+        "type": "object",
+        "additionalProperties": false,
+        "properties": {
+          "target": {
+            "type": "string"
+          },
+          "status": {
+            "type": "integer",
+            "format": "uint16",
+            "minimum": 0,
+            "maximum": 65535
+          },
+          "keep_path": {
+            "type": "boolean"
+          },
+          "keep_query": {
+            "type": "boolean"
+          }
+        },
+        "required": [
+          "target",
+          "status",
+          "keep_path",
+          "keep_query"
+        ]
+      },
+      "ReplaceResult": {
+        "type": "object",
+        "properties": {
+          "dry_run": {
+            "type": "boolean"
+          },
+          "added": {
+            "type": "integer",
+            "format": "uint32",
+            "minimum": 0
+          },
+          "changed": {
+            "type": "integer",
+            "format": "uint32",
+            "minimum": 0
+          },
+          "removed": {
+            "type": "integer",
+            "format": "uint32",
+            "minimum": 0
+          },
+          "unchanged": {
+            "type": "integer",
+            "format": "uint32",
+            "minimum": 0
+          },
+          "default_changed": {
+            "type": "boolean"
+          },
+          "changes": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/RuleChange"
+            },
+            "description": "The first 1,000 differences."
+          },
+          "changes_truncated": {
+            "type": "boolean"
+          },
+          "errors": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/FieldProblem"
+            },
+            "description": "Only on a dry run of an invalid body: up to 100 problems. A real write answers 422 with\nthe first."
+          }
+        },
+        "required": [
+          "dry_run",
+          "added",
+          "changed",
+          "removed",
+          "unchanged",
+          "default_changed",
+          "changes",
+          "changes_truncated",
+          "errors"
+        ]
+      },
+      "RuleChange": {
+        "type": "object",
+        "properties": {
+          "change": {
+            "$ref": "#/components/schemas/ChangeKind"
+          },
+          "kind": {
+            "$ref": "#/components/schemas/RuleKind"
+          },
+          "source": {
+            "type": "string"
+          },
+          "before": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/RuleValues"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "after": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/RuleValues"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          }
+        },
+        "required": [
+          "change",
+          "kind",
+          "source"
+        ]
+      },
+      "ChangeKind": {
+        "type": "string",
+        "enum": [
+          "added",
+          "changed",
+          "removed"
+        ]
+      },
+      "RuleValues": {
+        "type": "object",
+        "properties": {
+          "target": {
+            "type": "string"
+          },
+          "status": {
+            "type": "integer",
+            "format": "uint16",
+            "minimum": 0,
+            "maximum": 65535
+          },
+          "keep_query": {
+            "type": "boolean"
+          },
+          "enabled": {
+            "type": "boolean"
+          }
+        },
+        "required": [
+          "target",
+          "status",
+          "keep_query",
+          "enabled"
+        ],
+        "description": "A rule's values besides its kind and source."
+      },
+      "FieldProblem": {
+        "type": "object",
+        "properties": {
+          "field": {
+            "type": "string"
+          },
+          "message": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "field",
+          "message"
+        ]
+      },
+      "RuleOrder": {
+        "type": "object",
+        "additionalProperties": false,
+        "properties": {
+          "rule_ids": {
+            "type": "array",
+            "items": {
+              "type": "string",
+              "format": "uuid"
+            }
+          }
+        },
+        "required": [
+          "rule_ids"
+        ],
+        "description": "The ids of every regex rule of a domain, in their new order."
+      },
+      "RulePatch": {
+        "type": "object",
+        "additionalProperties": false,
+        "properties": {
+          "kind": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/RuleKind"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "default": null
+          },
+          "source": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "default": null
+          },
+          "target": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "default": null
+          },
+          "status": {
+            "type": [
+              "integer",
+              "null"
+            ],
+            "format": "uint16",
+            "minimum": 0,
+            "maximum": 65535,
+            "default": null
+          },
+          "keep_query": {
+            "type": [
+              "boolean",
+              "null"
+            ],
+            "default": null
+          },
+          "enabled": {
+            "type": [
+              "boolean",
+              "null"
+            ],
+            "default": null
+          }
+        },
+        "description": "Changes only the fields it names."
+      },
+      "DomainStats": {
+        "type": "object",
+        "properties": {
+          "from": {
+            "type": "string"
+          },
+          "to": {
+            "type": "string"
+          },
+          "days": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/DomainDay"
+            },
+            "description": "One entry per day of the range, days without hits included."
+          }
+        },
+        "required": [
+          "from",
+          "to",
+          "days"
+        ],
+        "description": "Hits of a domain per day. Days are `YYYY-MM-DD` in UTC, `from` and `to` included."
+      },
+      "DomainDay": {
+        "type": "object",
+        "properties": {
+          "day": {
+            "type": "string"
+          },
+          "rule_hits": {
+            "type": "integer",
+            "format": "uint64",
+            "minimum": 0,
+            "description": "Answers from a rule."
+          },
+          "default_hits": {
+            "type": "integer",
+            "format": "uint64",
+            "minimum": 0,
+            "description": "Answers from the default target."
+          },
+          "unmatched_hits": {
+            "type": "integer",
+            "format": "uint64",
+            "minimum": 0,
+            "description": "The part of `default_hits` whose path was not `/`, paths beyond the daily cap included."
+          }
+        },
+        "required": [
+          "day",
+          "rule_hits",
+          "default_hits",
+          "unmatched_hits"
+        ]
+      },
+      "RuleStats": {
+        "type": "object",
+        "properties": {
+          "from": {
+            "type": "string"
+          },
+          "to": {
+            "type": "string"
+          },
+          "days": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/RuleDay"
+            },
+            "description": "One entry per day of the range, days without hits included."
+          }
+        },
+        "required": [
+          "from",
+          "to",
+          "days"
+        ],
+        "description": "Hits of a rule per day."
+      },
+      "RuleDay": {
+        "type": "object",
+        "properties": {
+          "day": {
+            "type": "string"
+          },
+          "hits": {
+            "type": "integer",
+            "format": "uint64",
+            "minimum": 0
+          }
+        },
+        "required": [
+          "day",
+          "hits"
+        ]
+      },
+      "UnmatchedPathPage": {
+        "type": "object",
+        "properties": {
+          "items": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/UnmatchedPath"
+            }
+          },
+          "next_cursor": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "description": "Pass as `cursor` for the next page. null on the last page."
+          }
+        },
+        "required": [
+          "items"
+        ],
+        "description": "A list answer. Lists that are not paged return everything with `next_cursor: null`."
+      },
+      "UnmatchedPath": {
+        "type": "object",
+        "properties": {
+          "path": {
+            "type": "string"
+          },
+          "hits": {
+            "type": "integer",
+            "format": "uint64",
+            "minimum": 0
+          },
+          "last_day": {
+            "type": "string",
+            "description": "The last day of the range with a hit on this path."
+          }
+        },
+        "required": [
+          "path",
+          "hits",
+          "last_day"
+        ],
+        "description": "A normalized path the default target answered, with its hits in the range."
+      },
+      "Settings": {
+        "type": "object",
+        "properties": {
+          "public_url": {
+            "type": "string"
+          },
+          "public_ipv4": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "description": "The addresses DNS checks expect. null until an admin sets them."
+          },
+          "public_ipv6": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "detected_ipv4": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "description": "What the instance detected at start, to offer for confirmation."
+          },
+          "detected_ipv6": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "dns_resolvers": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            }
+          },
+          "invite_ttl_days": {
+            "type": "integer",
+            "format": "uint32",
+            "minimum": 0
+          },
+          "recovery_ttl_hours": {
+            "type": "integer",
+            "format": "uint32",
+            "minimum": 0
+          },
+          "version": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "public_url",
+          "dns_resolvers",
+          "invite_ttl_days",
+          "recovery_ttl_hours",
+          "version"
+        ],
+        "description": "The instance settings an admin sees."
+      },
+      "SettingsUpdate": {
+        "type": "object",
+        "properties": {
+          "public_ipv4": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "public_ipv6": {
+            "type": [
+              "string",
+              "null"
+            ]
+          }
+        },
+        "description": "Changes only the fields it names. null clears an address."
+      },
+      "ErrorBody": {
+        "type": "object",
+        "properties": {
+          "error": {
+            "$ref": "#/components/schemas/ErrorDetail"
+          }
+        },
+        "required": [
+          "error"
+        ],
+        "description": "Body of every error answer."
+      },
+      "ErrorDetail": {
+        "type": "object",
+        "properties": {
+          "code": {
+            "$ref": "#/components/schemas/ErrorCode"
+          },
+          "message": {
+            "type": "string"
+          },
+          "field": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "description": "The request field at fault, for example \"target\" or \"rules[12].source\"."
+          },
+          "required_role": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/AccessRole"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "Only with `forbidden` from a role check."
+          }
+        },
+        "required": [
+          "code",
+          "message"
+        ]
+      },
+      "ErrorCode": {
+        "type": "string",
+        "enum": [
+          "bad_request",
+          "passkey_failed",
+          "unauthenticated",
+          "forbidden",
+          "bad_origin",
+          "not_found",
+          "email_taken",
+          "already_member",
+          "last_owner",
+          "last_admin",
+          "last_passkey",
+          "domain_exists",
+          "domain_conflict",
+          "rule_exists",
+          "link_used",
+          "link_revoked",
+          "link_expired",
+          "too_large",
+          "validation",
+          "rate_limited",
+          "internal"
+        ],
+        "description": "The error codes of the API contract, with their HTTP status in [`ErrorCode::status`]."
+      }
+    }
+  }
+}

@@ -10,7 +10,7 @@ Requires 02, 03 and 04. The integration role owns `release.sh`, `.github/`, `dep
 
 ## Work
 
-1. Packaging per [0007](../decisions/0007-distribution-and-release.md): static musl binaries for amd64 and arm64, web tarball, systemd unit, Caddyfile, Dockerfile, compose file.
+1. Packaging per [0007](../decisions/0007-distribution-and-release.md): static musl binaries for amd64 and arm64, web tarball, systemd unit, Caddyfile, Dockerfile, compose file in which the `apexssl` service shares Caddy's network namespace (the ask URL and the certificate check use `127.0.0.1`).
 2. CI and release workflows, `release.sh` copied from holocron and adapted.
 3. Community files in the house style (README, CONTRIBUTING, CODE_OF_CONDUCT, SECURITY, CHANGELOG, issue forms, PR template, dependabot).
 4. User guide in `docs/guide/`: install with systemd, install with compose, first admin, onboarding a domain, importing from nginx, API tokens, backup and restore, upgrading.
