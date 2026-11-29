@@ -424,3 +424,18 @@ async fn lists_only_the_domains_of_visible_projects() {
     let answer = app.call("GET", &missing, &owner.auth, None).await;
     assert_eq!((answer.status, answer.code()), (404, "not_found"));
 }
+
+#[tokio::test]
+async fn projects_count_their_domains() {
+    let app = TestApp::start().await;
+    app.add_domain("one.example").await;
+    app.add_domain("two.example").await;
+
+    let project = app.projects[0];
+    let read = app
+        .api("GET", &format!("/api/v1/projects/{project}"), None)
+        .await
+        .json();
+    assert_eq!(read["domain_count"], 2);
+    app.stop().await;
+}

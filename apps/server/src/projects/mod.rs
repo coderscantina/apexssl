@@ -20,12 +20,12 @@ use crate::audit::{self, Entry};
 use crate::identity::valid_name;
 use crate::state::AppState;
 
-/// SQL for the number of domains of project `p`. `0003_redirects.sql` (milestone 02) adds the
-/// `domains` table; then this becomes `(SELECT count(*) FROM domains d WHERE d.project_id = p.id)`.
-const DOMAIN_COUNT: &str = "0";
+/// SQL for the number of domains of project `p`.
+const DOMAIN_COUNT: &str = "(SELECT count(*) FROM domains d WHERE d.project_id = p.id)";
 /// SQL for a JSON array of the domain names of project `p`, kept in the audit entry of a
-/// deleted project. With `domains`: `(SELECT json_group_array(name) FROM domains d WHERE d.project_id = p.id)`.
-const DOMAIN_NAMES: &str = "'[]'";
+/// deleted project.
+const DOMAIN_NAMES: &str =
+    "(SELECT json_group_array(d.name) FROM domains d WHERE d.project_id = p.id)";
 
 pub fn routes() -> Router<AppState> {
     Router::new()
