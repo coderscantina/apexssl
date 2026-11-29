@@ -506,7 +506,7 @@ type AuditEntry = {
 | `GET` | `/api/v1/projects/{project_id}/audit` | owner | Query `domain_id` | 200 `Page<AuditEntry>`, paged, newest first |
 | `GET` | `/api/v1/admin/audit` | admin | | 200 `Page<AuditEntry>`, paged, newest first: entries that belong to no project |
 
-Every write route writes one entry, except the ceremony `start` calls, sign-in, sign-out and `lookup`. Actor `cli` is a command on the host, `system` the lifecycle worker.
+Every write route writes one entry, except the ceremony `start` calls, sign-in, sign-out, `lookup`, the URL tester and "Check now" (they change no stored data; a check that finishes a transfer writes the move entries). A write that changes nothing writes no entry. Actor `cli` is a command on the host, `system` the lifecycle worker.
 
 | Scope | Actions |
 | --- | --- |
