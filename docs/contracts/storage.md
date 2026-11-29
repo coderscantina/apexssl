@@ -363,7 +363,7 @@ CREATE TABLE unmatched_paths (
 - The flusher adds the in-memory counts every 5 seconds in one transaction, with an upsert per row (`hits = hits + excluded.hits`).
 - `domain_hits.rule_hits` is kept beside `rule_hits` so a domain's totals survive the deletion of a rule, which takes its `rule_hits` rows with it.
 - `unmatched_paths` holds at most 1,000 distinct paths per domain and day, and only paths of at most 1,024 bytes. Hits beyond either limit count in `domain_hits.unmatched_hits` only.
-- A daily job deletes counter rows older than 13 months, expired sessions, challenges, and invites and recovery links past their expiry. The counter tables have no index on `day`: the job walks them in primary key ranges, a bounded batch per transaction, so no other write waits long.
+- A daily job (`stats::run`, once at start and then once per day) deletes counter rows older than 13 months, expired sessions, challenges, and invites and recovery links past their expiry, used and revoked ones included. The counter tables have no index on `day`: the job walks them in primary key ranges, a bounded batch per transaction, so no other write waits long.
 - Removing a domain removes its rules and all three counters through the cascades.
 
 ## Contract records and their tables
