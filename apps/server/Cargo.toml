@@ -18,16 +18,31 @@ name = "apexssl"
 path = "src/main.rs"
 
 [dependencies]
+apexssl-engine.workspace = true
 apexssl-protocol = { path = "../../crates/protocol" }
 anyhow = "1"
+arc-swap.workspace = true
 axum.workspace = true
+bytes = "1"
 clap.workspace = true
+csv.workspace = true
+futures-util = { version = "0.3", default-features = false, features = ["alloc"] }
+hickory-resolver.workspace = true
+http-body-util.workspace = true
+hyper.workspace = true
+hyper-util.workspace = true
+idna.workspace = true
+serde.workspace = true
+serde_json.workspace = true
 sqlx.workspace = true
-tokio = { workspace = true, features = ["net", "signal", "fs"] }
+tokio = { workspace = true, features = ["net", "signal", "fs", "io-util"] }
+tokio-rustls.workspace = true
 tracing.workspace = true
 tracing-subscriber.workspace = true
+uuid.workspace = true
+x509-parser.workspace = true
 
 [dev-dependencies]
-serde_json.workspace = true
+rcgen.workspace = true
 tempfile = "3"
-tokio = { workspace = true, features = ["io-util"] }
+tower = { version = "0.5", features = ["util"] }

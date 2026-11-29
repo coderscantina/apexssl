@@ -5,15 +5,18 @@ use std::net::SocketAddr;
 
 use anyhow::Context;
 use apexssl_protocol::{Health, HealthStatus, routes};
-use axum::http::StatusCode;
+use axum::extract::DefaultBodyLimit;
 use axum::routing::get;
 use axum::{Json, Router};
 use tokio::net::TcpListener;
 use tokio::sync::watch;
 
 use crate::config::Config;
-use crate::db;
-use crate::state::AppState;
+use crate::state::{AppState, Services};
+use crate::{domains, redirects};
+
+/// 1 MiB, the request body limit of the API contract. The rule replace route sets its own.
+const API_BODY_LIMIT: usize = 1 << 20;
 
 /// A server with a migrated database and bound listeners, ready to [`run`](Self::run).
 pub struct Server {
@@ -25,12 +28,17 @@ pub struct Server {
 
 impl Server {
     pub async fn bind(config: Config) -> anyhow::Result<Self> {
-        let db = db::open(&config.data_dir).await?;
+        let services = Services::system(&config)?;
+        Self::bind_with(config, services).await
+    }
+
+    /// [`bind`](Self::bind) with other services, for tests.
+    pub async fn bind_with(config: Config, services: Services) -> anyhow::Result<Self> {
         let admin = listen("admin", config.admin_addr).await?;
         let redirect = listen("redirect", config.redirect_addr).await?;
         let internal = listen("internal", config.internal_addr).await?;
         Ok(Self {
-            state: AppState::new(db, config),
+            state: AppState::open(config, services).await?,
             admin,
             redirect,
             internal,
@@ -40,6 +48,19 @@ impl Server {
     /// The bound admin address, which has the real port when the config asked for port 0.
     pub fn admin_addr(&self) -> std::io::Result<SocketAddr> {
         self.admin.local_addr()
+    }
+
+    pub fn redirect_addr(&self) -> std::io::Result<SocketAddr> {
+        self.redirect.local_addr()
+    }
+
+    pub fn internal_addr(&self) -> std::io::Result<SocketAddr> {
+        self.internal.local_addr()
+    }
+
+    /// The shared state, for tests that drive the lifecycle directly.
+    pub fn state(&self) -> AppState {
+        self.state.clone()
     }
 
     /// Serves until `shutdown` completes, lets open requests finish and closes the database.
@@ -68,11 +89,20 @@ impl Server {
             version = env!("APEXSSL_VERSION"),
             "apexssl listening"
         );
-        tokio::try_join!(
-            serve(self.admin, admin_router(self.state.clone())),
-            serve(self.redirect, unavailable_router()),
-            serve(self.internal, unavailable_router()),
-        )?;
+        let worker = tokio::spawn(domains::lifecycle::run(self.state.clone(), stopped.clone()));
+        let redirect =
+            redirects::listener::serve(self.redirect, self.state.clone(), stopped.clone());
+        let (served, ()) = tokio::join!(
+            async {
+                tokio::try_join!(
+                    serve(self.admin, admin_router(self.state.clone())),
+                    serve(self.internal, domains::ask::router(self.state.clone())),
+                )
+            },
+            redirect,
+        );
+        served?;
+        worker.await?;
         self.state.db.close().await;
         tracing::info!("stopped");
         Ok(())
@@ -86,15 +116,14 @@ async fn listen(name: &str, addr: SocketAddr) -> anyhow::Result<TcpListener> {
 }
 
 fn admin_router(state: AppState) -> Router {
+    let api = Router::new()
+        .merge(domains::routes())
+        .merge(redirects::routes())
+        .layer(DefaultBodyLimit::max(API_BODY_LIMIT));
     Router::new()
         .route(routes::HEALTH.path, get(health))
+        .merge(api)
         .with_state(state)
-}
-
-/// Stub for the redirect and internal listeners: they hold their addresses and answer 503
-/// to every request.
-fn unavailable_router() -> Router {
-    Router::new().fallback(async || StatusCode::SERVICE_UNAVAILABLE)
 }
 
 async fn health() -> Json<Health> {
