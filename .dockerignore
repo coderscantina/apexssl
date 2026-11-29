@@ -1,0 +1,12 @@
+*
+!Cargo.toml
+!Cargo.lock
+!apps/server
+!apps/web
+!crates
+!tools
+apps/web/node_modules
+apps/web/dist
+apps/web/e2e
+apps/web/test-results
+**/.DS_Store

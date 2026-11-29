@@ -1,0 +1,300 @@
+name: Release
+
+# Runs on release tags that `release.sh` creates: vYY.M.D-<short commit>, e.g.
+# v26.11.29-1a2b3c4, or vYY.M.D.N-<short commit> for the Nth release of a day. Waits for CI
+# on the release commit, builds the static binaries, the web UI tarball and the image on a
+# native runner per platform, and creates a GitHub release whose notes are the version's
+# CHANGELOG.md section.
+on:
+  push:
+    tags:
+      - 'v*'
+
+concurrency:
+  # Not keyed on the ref: two releases building in parallel would race for the `latest` tag.
+  group: release
+  cancel-in-progress: false
+
+permissions:
+  contents: write
+  packages: write
+  actions: read
+
+env:
+  BUN_VERSION: '1.4.5'
+  CARGO_TERM_COLOR: always
+  IMAGE: ghcr.io/coderscantina/apexssl
+
+jobs:
+  check:
+    runs-on: ubuntu-latest
+    timeout-minutes: 45
+    outputs:
+      release: ${{ steps.version.outputs.release }}
+      version: ${{ steps.version.outputs.version }}
+      sha: ${{ steps.version.outputs.sha }}
+
+    steps:
+      - name: Checkout code
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+
+      - name: Check tag and extract release notes
+        id: version
+        run: |
+          release="${GITHUB_REF_NAME#v}"
+          version="${release%-*}"
+          sha="${release##*-}"
+          crate=$(sed -n 's/^version = "\(.*\)"$/\1/p' Cargo.toml | head -n1)
+          # A same-day release YY.M.D.N has the crate version YY.M.D-N; release.sh sets both.
+          expected=$(printf '%s' "$crate" | sed -E 's/^([0-9]+\.[0-9]+\.[0-9]+)-([0-9]+)$/\1.\2/')
+          if [ "$release" = "$version" ] || [ "$version" != "$expected" ]; then
+            echo "::error::tag $GITHUB_REF_NAME does not match v$expected-<short commit>"
+            exit 1
+          fi
+          if [ "$(git rev-parse --short="${#sha}" HEAD)" != "$sha" ]; then
+            echo "::error::tag $GITHUB_REF_NAME does not name its commit $(git rev-parse --short HEAD)"
+            exit 1
+          fi
+          awk -v heading="## $version" '$0 == heading { found = 1; next } found && /^## / { exit } found' \
+            CHANGELOG.md > release-notes.md
+          if ! grep -q '[^[:space:]]' release-notes.md; then
+            echo "::error::CHANGELOG.md has no section $version"
+            exit 1
+          fi
+          {
+            echo "release=$release"
+            echo "version=$version"
+            echo "sha=$sha"
+          } >> "$GITHUB_OUTPUT"
+
+      - name: Upload release notes
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: release-notes
+          path: release-notes.md
+          retention-days: 1
+
+      # release.sh pushes main and the tag together, so CI is already running on this
+      # commit. Publishing waits for it instead of running the same checks again.
+      - name: Wait for CI on the release commit
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          for _ in $(seq 30); do
+            run=$(gh run list -R "$GITHUB_REPOSITORY" --workflow ci.yml --commit "$GITHUB_SHA" \
+              --event push --limit 1 --json databaseId --jq '.[0].databaseId // empty')
+            [ -n "$run" ] && break
+            sleep 10
+          done
+          if [ -z "$run" ]; then
+            echo "::error::no CI run on $GITHUB_SHA. Push main before the tag."
+            exit 1
+          fi
+          gh run watch "$run" -R "$GITHUB_REPOSITORY" --exit-status --interval 30 > /dev/null
+
+  # Static binaries: musl-gcc from musl-tools compiles SQLite and ring for the runner's own
+  # architecture, so no cross toolchain is needed.
+  binary:
+    needs: check
+    strategy:
+      matrix:
+        include:
+          - arch: amd64
+            runner: ubuntu-latest
+            target: x86_64-unknown-linux-musl
+          - arch: arm64
+            runner: ubuntu-24.04-arm
+            target: aarch64-unknown-linux-musl
+    runs-on: ${{ matrix.runner }}
+    timeout-minutes: 30
+
+    steps:
+      - name: Checkout code
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+
+      - name: Install the musl toolchain
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y --no-install-recommends musl-tools
+          rustup toolchain install stable --profile minimal --target "${{ matrix.target }}"
+          rustup default stable
+
+      - name: Build
+        env:
+          APEXSSL_GIT_SHA: ${{ needs.check.outputs.sha }}
+          TARGET: ${{ matrix.target }}
+        run: |
+          export "CC_${TARGET//-/_}=musl-gcc"
+          cargo build --release --locked --target "$TARGET" -p apexssl-server --bin apexssl
+          ldd "target/$TARGET/release/apexssl" 2>&1 | grep -q 'not a dynamic executable\|statically linked'
+          "target/$TARGET/release/apexssl" --version
+          tar -czf "apexssl-linux-${{ matrix.arch }}.tar.gz" -C "target/$TARGET/release" apexssl
+
+      - name: Upload binary
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: binary-${{ matrix.arch }}
+          path: apexssl-linux-${{ matrix.arch }}.tar.gz
+          if-no-files-found: error
+          retention-days: 1
+
+  web:
+    needs: check
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+
+    steps:
+      - name: Checkout code
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+
+      - name: Setup Bun
+        uses: oven-sh/setup-bun@0c5077e51419868618aeaa5fe8019c62421857d6 # v2.2.0
+        with:
+          bun-version: ${{ env.BUN_VERSION }}
+
+      # The tarball holds the contents of dist, to unpack into APEXSSL_WEB_DIR.
+      - name: Build
+        working-directory: apps/web
+        run: |
+          bun install --frozen-lockfile
+          bun run build
+          tar -czf "$GITHUB_WORKSPACE/apexssl-web.tar.gz" -C dist .
+
+      - name: Upload web UI
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: web
+          path: apexssl-web.tar.gz
+          if-no-files-found: error
+          retention-days: 1
+
+  image:
+    needs: check
+    strategy:
+      matrix:
+        include:
+          - platform: linux/amd64
+            runner: ubuntu-latest
+            arch: amd64
+          - platform: linux/arm64
+            runner: ubuntu-24.04-arm
+            arch: arm64
+    runs-on: ${{ matrix.runner }}
+    timeout-minutes: 45
+
+    steps:
+      - name: Checkout code
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+
+      - name: Set up Docker Buildx
+        uses: docker/setup-buildx-action@f87e5991a6d7451dcb8d9637bfbc97413f497069 # v4.4.1
+
+      - name: Login to GitHub Container Registry
+        uses: docker/login-action@81c6f93d4bc991e510b342a00b419b3bb4efc5c6 # v4.7.0
+        with:
+          registry: ghcr.io
+          username: ${{ github.actor }}
+          password: ${{ secrets.GITHUB_TOKEN }}
+
+      - name: Build and push by digest
+        id: build
+        uses: docker/build-push-action@c3c9e263c25d99ce0380d002d59b67737d91b0dc # v7.4.0
+        with:
+          context: .
+          platforms: ${{ matrix.platform }}
+          outputs: type=image,name=${{ env.IMAGE }},push-by-digest=true,name-canonical=true,push=true
+          build-args: |
+            APEXSSL_GIT_SHA=${{ needs.check.outputs.sha }}
+          labels: |
+            org.opencontainers.image.title=ApexSSL
+            org.opencontainers.image.description=Self-hosted redirect manager for apex domains
+            org.opencontainers.image.licenses=MIT
+            org.opencontainers.image.version=${{ needs.check.outputs.version }}
+            org.opencontainers.image.revision=${{ github.sha }}
+            org.opencontainers.image.source=${{ github.server_url }}/${{ github.repository }}
+
+      - name: Export digest
+        env:
+          DIGEST: ${{ steps.build.outputs.digest }}
+        run: |
+          mkdir -p "$RUNNER_TEMP/digests"
+          touch "$RUNNER_TEMP/digests/${DIGEST#sha256:}"
+
+      - name: Upload digest
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: digests-${{ matrix.arch }}
+          path: ${{ runner.temp }}/digests/*
+          if-no-files-found: error
+          retention-days: 1
+
+  release:
+    needs: [check, binary, web, image]
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+
+    steps:
+      - name: Checkout code
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+
+      - name: Download digests
+        uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
+        with:
+          path: ${{ runner.temp }}/digests
+          pattern: digests-*
+          merge-multiple: true
+
+      - name: Download binaries, web UI and release notes
+        uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
+        with:
+          path: ${{ runner.temp }}/assets
+          pattern: '{binary-*,web,release-notes}'
+          merge-multiple: true
+
+      - name: Set up Docker Buildx
+        uses: docker/setup-buildx-action@f87e5991a6d7451dcb8d9637bfbc97413f497069 # v4.4.1
+
+      - name: Login to GitHub Container Registry
+        uses: docker/login-action@81c6f93d4bc991e510b342a00b419b3bb4efc5c6 # v4.7.0
+        with:
+          registry: ghcr.io
+          username: ${{ github.actor }}
+          password: ${{ secrets.GITHUB_TOKEN }}
+
+      - name: Tag the multi-platform image
+        working-directory: ${{ runner.temp }}/digests
+        env:
+          RELEASE: ${{ needs.check.outputs.release }}
+          VERSION: ${{ needs.check.outputs.version }}
+        run: |
+          digests=()
+          for digest in *; do digests+=("$IMAGE@sha256:$digest"); done
+          docker buildx imagetools create \
+            -t "$IMAGE:$RELEASE" -t "$IMAGE:$VERSION" -t "$IMAGE:latest" "${digests[@]}"
+
+      # Asset names carry no version, so the guide can link releases/latest/download/<name>.
+      - name: Collect release files
+        id: files
+        env:
+          ASSETS: ${{ runner.temp }}/assets
+        run: |
+          cp deploy/Caddyfile deploy/compose.yml deploy/apexssl.env.example \
+            deploy/systemd/apexssl.service deploy/systemd/caddy-apexssl.conf "$ASSETS/"
+          cd "$ASSETS"
+          sha256sum apexssl-* Caddyfile compose.yml apexssl.env.example apexssl.service \
+            caddy-apexssl.conf > SHA256SUMS
+          cat SHA256SUMS
+
+      - name: Create GitHub release
+        uses: softprops/action-gh-release@efb35369e0ad2afab669f228072c1b0d510eae64 # v3.0.3
+        with:
+          name: ${{ github.ref_name }}
+          body_path: ${{ runner.temp }}/assets/release-notes.md
+          files: |
+            ${{ runner.temp }}/assets/apexssl-*.tar.gz
+            ${{ runner.temp }}/assets/Caddyfile
+            ${{ runner.temp }}/assets/compose.yml
+            ${{ runner.temp }}/assets/apexssl.env.example
+            ${{ runner.temp }}/assets/apexssl.service
+            ${{ runner.temp }}/assets/caddy-apexssl.conf
+            ${{ runner.temp }}/assets/SHA256SUMS
