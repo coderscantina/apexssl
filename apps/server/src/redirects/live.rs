@@ -58,14 +58,15 @@ impl Live {
     /// Builds the snapshot from every domain in the database. A domain that does not build is
     /// logged and left out, so its hosts are unknown until a write rebuilds it.
     pub async fn load(db: &SqlitePool) -> anyhow::Result<Self> {
-        let domains = store::load_all(db).await.context("load domains")?;
-        let states = domains.iter().map(|d| (d.record.id, d.state)).collect();
-        let records: Vec<_> = domains.into_iter().map(|d| d.record).collect();
-        let (snapshot, skipped) = Snapshot::build(&records);
-        for error in &skipped {
-            tracing::error!(%error, "domain left out of the redirect snapshot");
-        }
-        let view = View { snapshot, states };
+        let mut view = View::default();
+        store::load_each(db, |stored| {
+            if let Err(error) = view.snapshot.add(&stored.record) {
+                tracing::error!(%error, "domain left out of the redirect snapshot");
+            }
+            view.states.insert(stored.record.id, stored.state);
+        })
+        .await
+        .context("load domains")?;
         Ok(Self {
             view: ArcSwap::from_pointee(view),
             refresh: Mutex::new(()),
