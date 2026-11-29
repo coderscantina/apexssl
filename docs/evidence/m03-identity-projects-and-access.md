@@ -26,7 +26,7 @@ Integration branch `integration/first-release`, merge `4c8ebaa`, 2026-11-29. Rus
 | Criterion | Status |
 | --- | --- |
 | Every access fixture row passes for sessions and tokens | Met for milestone 03 routes; domain, transfer and settings rows belong to milestone 02 |
-| Sign-in, invite acceptance and recovery pass in Playwright with a virtual authenticator | Open: needs the milestone 04 screens |
+| Sign-in, invite acceptance and recovery pass in Playwright with a virtual authenticator | Met: `scripts/e2e.sh` on the integration branch after the m04-identity-ui merge, 1 journey passed in 15 s (Chrome, CDP virtual authenticator): admin invite, sign-out and sign-in, project, editor invite in a fresh context, editor refused on Members, token, recovery on a new device. The UI is served by `vite preview` until the server serves `APEXSSL_WEB_DIR` |
 | Links fail on second use and after expiry | Met |
 | Last owner cannot be removed or demoted | Met |
 | Every write route produces an audit entry | Met for milestone 03 routes; the walk test fails for new write routes without a case, so milestone 02 adds its cases |

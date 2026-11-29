@@ -21,7 +21,7 @@ Read [docs/STATUS.md](docs/STATUS.md), then [docs/README.md](docs/README.md) and
 Run the checks for the paths you changed:
 
 - Rust: `cargo fmt --all --check`, `cargo clippy --workspace --all-targets -- -D warnings`, `cargo test --workspace`, `cargo run -p apexssl-protocol --bin export-types -- --check`
-- Web (`apps/web`, after `bun install`): `bun run typecheck`, `bun run lint`, `bun run test`, `bun run build`. `bun run e2e` runs Playwright and reports "no tests found" until milestone 04 adds the first spec.
+- Web (`apps/web`, after `bun install`): `bun run typecheck`, `bun run lint`, `bun run test`, `bun run build`. `scripts/e2e.sh` builds the server and the UI, starts both on a temp data dir and runs the Playwright journeys with a virtual passkey authenticator; `bun run e2e` alone skips them.
 
 Documentation names a command only after the code adds it.
 
