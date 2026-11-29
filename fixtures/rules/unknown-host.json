@@ -1,0 +1,34 @@
+{
+  "domains": [
+    {
+      "name": "known.example",
+      "include_www": true,
+      "default_target": "https://target.example/",
+      "default_status": 301,
+      "default_keep_path": false,
+      "default_keep_query": false,
+      "rules": []
+    },
+    {
+      "name": "nowww.example",
+      "include_www": false,
+      "default_target": "https://target.example/nowww",
+      "default_status": 301,
+      "default_keep_path": false,
+      "default_keep_query": false,
+      "rules": []
+    }
+  ],
+  "cases": [
+    { "url": "https://unknown.example/", "status": 444, "location": null, "note": "Unknown hosts: a host that is no domain record gets the connection closed" },
+    { "url": "http://unknown.example/some/path?a=1", "status": 444, "location": null, "note": "Unknown hosts: also over http and with a path and query" },
+    { "url": "https://sub.known.example/", "status": 444, "location": null, "note": "Inputs and unknown hosts: only www and the apex belong to a record, other subdomains do not" },
+    { "url": "https://www.www.known.example/", "status": 444, "location": null, "note": "Inputs and unknown hosts: only one www label belongs to the record" },
+    { "url": "https://www.nowww.example/", "status": 444, "location": null, "note": "Inputs and unknown hosts: with include_www off, the www host is unknown" },
+    { "url": "https://nowww.example/", "status": 301, "location": "https://target.example/nowww", "note": "Inputs: with include_www off, the name itself still answers" },
+    { "method": "HEAD", "url": "https://known.example/", "status": 301, "location": "https://target.example/", "note": "Other methods: HEAD gets the redirect, with headers only" },
+    { "method": "POST", "url": "https://known.example/form", "status": 301, "location": "https://target.example/", "note": "Other methods: POST gets the redirect" },
+    { "method": "DELETE", "url": "https://known.example/item", "status": 301, "location": "https://target.example/", "note": "Other methods: DELETE gets the redirect" },
+    { "method": "OPTIONS", "url": "https://known.example/", "status": 301, "location": "https://target.example/", "note": "Other methods: OPTIONS gets the redirect" }
+  ]
+}

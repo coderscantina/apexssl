@@ -1,0 +1,33 @@
+{
+  "domains": [
+    {
+      "name": "loop.example",
+      "include_www": true,
+      "default_target": "https://www.target.example/",
+      "default_status": 301,
+      "default_keep_path": false,
+      "default_keep_query": false,
+      "rules": [
+        { "kind": "exact", "source": "/old", "target": "https://loop.example/new", "status": 301, "keep_query": false, "position": 0, "enabled": true }
+      ]
+    },
+    {
+      "name": "apex-only.example",
+      "include_www": false,
+      "default_target": "https://www.apex-only.example/",
+      "default_status": 301,
+      "default_keep_path": true,
+      "default_keep_query": false,
+      "rules": []
+    }
+  ],
+  "cases": [
+    { "url": "https://loop.example/old", "status": 301, "location": "https://loop.example/new", "note": "Building the Location: a target on the same domain record with another path is allowed" },
+    { "url": "https://apex-only.example/page", "status": 301, "location": "https://www.apex-only.example/page", "note": "Building the Location: with include_www off, www is not the same domain record, so apex to www with the same path is allowed" }
+  ],
+  "refused": [
+    { "domain": "loop.example", "change": { "rules": [{ "kind": "exact", "source": "/same", "target": "https://loop.example/same", "status": 301, "keep_query": false, "position": 0, "enabled": true }] }, "note": "Building the Location: a rule target with the same host and path is refused at save time" },
+    { "domain": "loop.example", "change": { "rules": [{ "kind": "exact", "source": "/same", "target": "https://www.loop.example/same", "status": 301, "keep_query": false, "position": 0, "enabled": true }] }, "note": "Building the Location: www resolves to the same domain record when include_www is on" },
+    { "domain": "loop.example", "change": { "default_target": "https://www.loop.example/", "default_keep_path": true }, "note": "Building the Location: a keep-path default pointing at its own record keeps every path and is refused" }
+  ]
+}
