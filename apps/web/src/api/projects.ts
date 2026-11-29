@@ -54,4 +54,6 @@ export const admin = {
   revokeInvite: (id: string) => api.request<void>('DELETE', `/admin/invites/${id}`),
 
   projects: () => api.request<Page<AdminProject>>('GET', '/admin/projects', { query: { limit: 1000 } }),
+  /** Entries that belong to no project, newest first. */
+  audit: (cursor?: string) => api.request<Page<AuditEntry>>('GET', '/admin/audit', { query: { cursor, limit: 50 } }),
 }

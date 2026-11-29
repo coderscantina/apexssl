@@ -69,6 +69,15 @@ const certError = computed(() => `domain.certErrors.${domain.value?.certificate.
           as-child
           variant="ghost"
         >
+          <RouterLink :to="{ name: 'domain-stats', params: { id: domain.id } }">
+            <Icon name="lucide:chart-column" />
+            {{ t('stats.open') }}
+          </RouterLink>
+        </Button>
+        <Button
+          as-child
+          variant="ghost"
+        >
           <RouterLink :to="{ name: 'rules-domain', params: { domainId: domain.id } }">
             <Icon name="lucide:signpost" />
             {{ t('domain.rules') }}

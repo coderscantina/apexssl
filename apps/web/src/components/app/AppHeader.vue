@@ -2,7 +2,9 @@
 import AccountMenu from '@/components/app/AccountMenu.vue'
 import AppMark from '@/components/app/AppMark.vue'
 import ProjectPicker from '@/components/app/ProjectPicker.vue'
+import ProjectPickerB from '@/components/app/ProjectPickerB.vue'
 import Icon from '@/components/Icon.vue'
+import SearchButton from '@/components/search/SearchButton.vue'
 import { Button } from '@/components/ui/button'
 import {
   DropdownMenu,
@@ -12,11 +14,13 @@ import {
 } from '@/components/ui/dropdown-menu'
 import { useScope } from '@/composables/useScope'
 import { destinations } from '@/lib/navigation'
+import { useReviewVariant } from '@/lib/reviewVariant'
 import { useI18n } from '@/plugins/i18n'
 
 const { t } = useI18n()
 const route = useRoute()
 const { canManage } = useScope()
+const variant = useReviewVariant()
 
 const shown = computed(() => destinations.filter((destination) => !('owners' in destination) || canManage.value))
 /** Nested pages light up their destination: /settings/tokens is Settings. */
@@ -55,7 +59,9 @@ const isCurrent = (name: string) => route.name === name || route.meta.section ==
       </RouterLink>
     </nav>
     <div class="ml-auto flex min-w-0 items-center gap-1 sm:gap-2">
-      <ProjectPicker />
+      <SearchButton />
+      <ProjectPickerB v-if="variant === 'b'" />
+      <ProjectPicker v-else />
       <DropdownMenu>
         <DropdownMenuTrigger as-child>
           <Button

@@ -33,6 +33,12 @@ export const router = createRouter({
       meta: { section: 'domains' },
     },
     {
+      path: '/domains/:id/stats',
+      name: 'domain-stats',
+      component: () => import('@/pages/StatsPage.vue'),
+      meta: { section: 'domains' },
+    },
+    {
       path: '/domains/:id/settings',
       name: 'domain-settings',
       component: () => import('@/pages/DomainSettingsPage.vue'),
@@ -64,6 +70,12 @@ export const router = createRouter({
       name: 'settings-activity',
       component: () => import('@/pages/settings/ActivityPage.vue'),
       meta: { section: 'settings' },
+    },
+    {
+      path: '/settings/instance',
+      name: 'settings-instance',
+      component: () => import('@/pages/settings/InstanceActivityPage.vue'),
+      meta: { section: 'settings', access: 'admin' },
     },
     {
       path: '/settings/users',

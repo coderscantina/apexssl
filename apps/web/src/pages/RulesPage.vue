@@ -65,7 +65,8 @@ const { unmatched } = useDomainStats(domainId)
 
 const kinds: readonly RuleKind[] = ['exact', 'prefix', 'regex']
 const kind = ref<RuleKind | null>(null)
-const search = ref('')
+/** Search can open a domain's rules with `?q=` already filled in. */
+const search = ref(typeof route.query.q === 'string' ? route.query.q : '')
 const countOf = (of: RuleKind | null) => allRules.value.filter((rule) => !of || rule.kind === of).length
 const shown = computed(() => {
   const needle = search.value.trim().toLowerCase()

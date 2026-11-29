@@ -31,7 +31,8 @@
     "account": "Account",
     "passkeys": "Passkeys and sessions",
     "appearance": "Appearance",
-    "signOut": "Sign out"
+    "signOut": "Sign out",
+    "search": "Search"
   },
   "projects": {
     "label": "Project",
@@ -182,7 +183,8 @@
     "users": "Users",
     "projects": "Projects",
     "ownersOnlyTitle": "Only owners manage this",
-    "ownersOnlyBody": "Ask an owner of {project} for help."
+    "ownersOnlyBody": "Ask an owner of {project} for help.",
+    "instance": "Instance activity"
   },
   "tokens": {
     "title": "API tokens for {project}",
@@ -234,8 +236,35 @@
       "rule_delete": "removed the rule {target}",
       "rule_reorder": "reordered the pattern rules of {target}",
       "rule_replace": "replaced the rules of {target}",
-      "other": "did {action} on {target}"
-    }
+      "other": "did {action} on {target}",
+      "project_create": "created the project {target}",
+      "project_delete": "deleted the project {target}",
+      "user_create": "joined ApexSSL as {target}",
+      "user_update": "changed the account of {target}",
+      "user_remove": "removed the user {target}",
+      "user_recovery_link": "created a recovery link for {target}",
+      "invite_admin": "created an admin invite",
+      "invite_admin_for": "created an admin invite for {target}",
+      "settings_update": "changed the instance settings",
+      "account_update": "changed their account",
+      "passkey_add": "added the passkey {target}",
+      "passkey_rename": "renamed a passkey to {target}",
+      "passkey_remove": "removed the passkey {target}",
+      "session_revoke": "ended the session {target}"
+    },
+    "fields": {
+      "is_admin": "Admin",
+      "public_ipv4": "Public IPv4",
+      "public_ipv6": "Public IPv6",
+      "theme": "Theme",
+      "accent": "Accent",
+      "name": "Name",
+      "email": "Email",
+      "role": "Role",
+      "domains": "Domains"
+    },
+    "yes": "yes",
+    "no": "no"
   },
   "users": {
     "title": "Everyone on this ApexSSL",
@@ -575,5 +604,95 @@
       "regex": "Pattern"
     },
     "count": "No rules | 1 rule | {count} rules"
+  },
+  "instance": {
+    "title": "Instance activity",
+    "lead": "People, projects, sign-ins and settings. Changes inside a project are on that project's Activity page.",
+    "empty": "Nothing happened yet"
+  },
+  "stats": {
+    "open": "Visits",
+    "title": "Visits to {domain}",
+    "lead": "No visits in the last {days} days. | 1 visit in the last {days} days. | {count} visits in the last {days} days.",
+    "ruleShare": "A rule answered {share} of them.",
+    "range": "Time range",
+    "days": "{count} days",
+    "chart": "Visits per day",
+    "series": {
+      "rule": "Sent by a rule",
+      "noRule": "No rule for the link",
+      "home": "Home page",
+      "visits": "Visits"
+    },
+    "visits": "No visits | 1 visit | {count} visits",
+    "inRange": "Last {days} days",
+    "busiest": "Busiest rules",
+    "busiestEmpty": "No rule answered in this time.",
+    "allRules": "All {count} rules",
+    "ruleTitle": "When someone opens {source}",
+    "showAll": "Show all visits",
+    "noRuleTitle": "Links with no rule",
+    "noRuleLead": "These got the default target. Give the busy ones a rule.",
+    "noRuleEmpty": "Every link had a rule.",
+    "noRuleHeadline": "No visit found no rule | 1 visit found no rule | {count} visits found no rule",
+    "lastOn": "last on {day}",
+    "addRule": "Add a rule",
+    "rule": "Rule",
+    "over": "Over time"
+  },
+  "search": {
+    "open": "Search",
+    "shortcut": "Search, Cmd K",
+    "placeholder": "Jump to a domain, rule, project or person",
+    "empty": "Nothing found for {q}",
+    "groups": {
+      "domain": "Domains",
+      "rule": "Rules",
+      "project": "Projects",
+      "member": "People",
+      "page": "Settings"
+    },
+    "kinds": {
+      "domain": "Domain",
+      "rule": "Rule",
+      "project": "Project",
+      "member": "Person",
+      "page": "Page"
+    },
+    "ruleOn": "on {domain}",
+    "pages": {
+      "addDomain": "Add a domain"
+    }
+  },
+  "picker": {
+    "find": "Find a project",
+    "manage": "Manage projects",
+    "noMatch": "No project matches",
+    "more": "and {count} more",
+    "needsYou": "1 needs you | {count} need you",
+    "noDomains": "No domains yet"
+  },
+  "move": {
+    "section": "Move to another project",
+    "sectionLead": "As an admin you can hand {domain} to another project at once, without a TXT record.",
+    "button": "Move",
+    "title": "Move {domain}",
+    "lead": "It belongs to {project} now.",
+    "which": "Which project gets it?",
+    "ownedBy": "owned by {names}",
+    "noOwner": "no owner yet",
+    "carries": "Its rules, stats and settings go along.",
+    "access": "People in {from} lose access to it, people in {to} get it.",
+    "submit": "Move to {project}",
+    "pick": "Pick a project",
+    "from": "From",
+    "to": "To",
+    "lose": "Lose access",
+    "gain": "Get access",
+    "nobody": "Nobody",
+    "keeps": "Goes along",
+    "keepsList": "{rules}, the stats, the default target and the certificate",
+    "transfer": "The open claim from another project is dropped.",
+    "keepsNoRules": "The stats, the default target and the certificate"
   }
 }
