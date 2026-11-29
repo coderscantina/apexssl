@@ -19,9 +19,7 @@ None. The fresh-host test VM on Scaleway is deleted, b10cks.dev is back on Namec
 ## Waiting on Mike
 
 - Make the ghcr.io package public (github.com/orgs/coderscantina/packages/container/apexssl/settings, Change visibility). Until then the compose install fails for anyone else.
-- Keyset paging: a rule whose hits rise past the page boundary between two requests is not shown in that walk (no row repeats, unchanged rows are never skipped). Recommendation: accept, the API contract says so.
 - The ops02 cutover evening (decision 0008, a yes for each write on ops02).
-- Two open dependabot PRs (actions group, web group).
 
 ## Next
 

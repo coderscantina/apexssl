@@ -17,6 +17,11 @@ updates:
     groups:
       web:
         patterns: ['*']
+    ignore:
+      # TypeScript 7 is the native compiler without the JS API that @vue/compiler-sfc and
+      # vue-tsc call, so the build fails to resolve imported prop types.
+      - dependency-name: typescript
+        update-types: ['version-update:semver-major']
 
   - package-ecosystem: github-actions
     directory: /
