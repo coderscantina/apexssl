@@ -237,6 +237,41 @@ test('add a domain, see its records, maintain its rules, and a viewer only reads
     await admin.keyboard.press('Escape')
   })
 
+  await test.step('the admin reads visits, searches, picks a project and opens the move', async () => {
+    await admin.goto(domainPath)
+    await admin.getByRole('link', { name: 'Visits' }).click()
+    await expect(admin.getByRole('heading', { name: 'Visits to schlafteq.test' })).toBeVisible()
+    await lookAt(admin, 'stats')
+
+    await admin.goto('/settings/projects')
+    await admin.getByRole('button', { name: 'New project' }).click()
+    await admin.getByLabel('Name').fill('Motormobil')
+    await admin.getByRole('button', { name: 'Create project' }).click()
+    await expect(admin.getByTestId('project-row')).toHaveCount(2)
+
+    await admin.getByTestId('search-open').click()
+    await admin.getByPlaceholder('Jump to a domain, rule, project or person').fill('schlaf')
+    await expect(admin.getByRole('option').first()).toContainText('schlafteq.test')
+    await lookAt(admin, 'search')
+    await admin.keyboard.press('Escape')
+
+    await admin.getByTestId('project-picker').click()
+    await expect(admin.getByTestId('project-picker-menu')).toContainText('Motormobil')
+    await lookAt(admin, 'picker')
+    await admin.keyboard.press('Escape')
+
+    await admin.goto(`${domainPath}/settings`)
+    await admin.getByTestId('move-open').click()
+    await expect(admin.getByTestId('move-sheet')).toContainText('Motormobil')
+    await lookAt(admin, 'move')
+    await admin.keyboard.press('Escape')
+
+    await admin.goto('/settings/instance')
+    await expect(admin.getByRole('heading', { name: 'Instance activity' })).toBeVisible()
+    await expect(admin.getByTestId('audit-row').first()).toBeVisible()
+    await lookAt(admin, 'instance-activity')
+  })
+
   await test.step('the viewer sees everything and changes nothing', async () => {
     const viewer = await personWithDevice(browser)
     await viewer.goto(pathOf(viewerInvite))

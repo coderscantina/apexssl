@@ -33,11 +33,13 @@ export const pathOf = (link: string): string => {
 
 const widths = [
   { width: 1440, height: 900 },
+  { width: 1024, height: 800 },
+  { width: 768, height: 1000 },
   { width: 390, height: 844 },
 ] as const
 
 /**
- * Checks a screen for horizontal overflow in dark and light at 1440 and 390 px, and with
+ * Checks a screen for horizontal overflow in dark and light at every reviewed width, and with
  * APEXSSL_E2E_SHOTS set saves each as `identity-<name>-<scheme>-<width>.png` there. Leaves the
  * page at 1440 px in dark.
  */
