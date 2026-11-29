@@ -8,12 +8,13 @@ import { Button } from '@/components/ui/button'
 import { EmptyState } from '@/components/ui/empty-state'
 import { Table, TableBody, TableCell, TableGroupRow, TableHead, TableHeader, TableRow } from '@/components/ui/table'
 import TableLoadingRow from '@/components/ui/TableLoadingRow.vue'
+import { byDay, useAuditText } from '@/composables/useAuditText'
 import { useScope } from '@/composables/useScope'
-import type { AuditEntry } from '@/generated'
-import { dayKey, formatDateTime, formatDay, formatTime } from '@/lib/time'
+import { formatDateTime, formatTime } from '@/lib/time'
 import { useI18n } from '@/plugins/i18n'
 
-const { t, te } = useI18n()
+const { t } = useI18n()
+const { actor, what } = useAuditText()
 const { project, canManage } = useScope()
 const projectId = computed(() => project.value?.id ?? '')
 
@@ -25,30 +26,7 @@ const log = useInfiniteQuery({
   enabled: computed(() => projectId.value !== '' && canManage.value),
 })
 
-/** Entries newest first, with a day heading wherever the day changes. */
-const days = computed(() => {
-  const groups: { day: string; label: string; entries: AuditEntry[] }[] = []
-  for (const entry of log.data.value?.pages.flatMap((page) => page.items) ?? []) {
-    const day = dayKey(entry.at)
-    const last = groups.at(-1)
-    if (last?.day === day) last.entries.push(entry)
-    else groups.push({ day, label: formatDay(entry.at), entries: [entry] })
-  }
-  return groups
-})
-
-function actor(entry: AuditEntry): string {
-  if (entry.actor.kind === 'cli') return t('activity.actors.cli')
-  if (entry.actor.kind === 'system') return t('activity.actors.system')
-  return entry.actor.name
-}
-
-function what(entry: AuditEntry): string {
-  const key = `activity.actions.${entry.action.replaceAll('.', '_')}`
-  return te(key)
-    ? t(key, { target: entry.target.label })
-    : t('activity.actions.other', { action: entry.action, target: entry.target.label })
-}
+const days = computed(() => byDay(log.data.value?.pages.flatMap((page) => page.items) ?? []))
 </script>
 
 <template>
