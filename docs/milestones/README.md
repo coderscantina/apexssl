@@ -7,7 +7,7 @@ Milestone 01 is nearly complete; the workspace scaffolds of 02 and 04 are merged
 | ID | Milestone | Dependencies | Owner | Status |
 | --- | --- | --- | --- | --- |
 | 01 | [Contracts and fixtures](01-contracts-and-fixtures.md) | None | Integration | Complete: [evidence](../evidence/m01-contracts-and-fixtures.md) |
-| 02 | [Redirect engine and Caddy](02-redirect-engine-and-caddy.md) | 01 | Engine | In progress: everything merged; ops02 replay passes (4,046 rows, 36 intended differences, 0 failed); regex memory and startup resilience being fixed before the benchmark counts |
+| 02 | [Redirect engine and Caddy](02-redirect-engine-and-caddy.md) | 01 | Engine | Complete: [evidence](../evidence/m02-redirect-engine-and-caddy.md) |
 | 03 | [Identity, projects and access](03-identity-projects-and-access.md) | 01 | Identity | Complete: [evidence](../evidence/m03-identity-projects-and-access.md) |
 | 04 | [Admin UI](04-admin-ui.md) | 01; integration needs 02 and 03 | Frontend | In progress: scaffold and identity screens merged |
 | 05 | [Release and ops02 cutover](05-release-and-ops02-cutover.md) | 02, 03, 04 | Integration | In progress: packaging, CI, release script, community files and guide merged; push, first release, fresh-host test and ops02 cutover wait for Mike |
