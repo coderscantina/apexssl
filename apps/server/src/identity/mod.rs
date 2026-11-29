@@ -109,7 +109,8 @@ pub fn routes() -> Router<AppState> {
         .merge(users::routes())
 }
 
-/// Opens a session for a user who just verified `passkey_id`, and answers its token.
+/// Opens a session for a user who just verified `passkey_id`, marks the passkey used, and
+/// answers the session's token.
 async fn open_session(
     conn: &mut SqliteConnection,
     now: i64,
@@ -130,6 +131,11 @@ async fn open_session(
     .bind(now + SESSION_TTL_MS)
     .execute(&mut *conn)
     .await?;
+    sqlx::query("UPDATE passkeys SET last_used_at = ? WHERE id = ?")
+        .bind(now)
+        .bind(passkey_id)
+        .execute(&mut *conn)
+        .await?;
     sqlx::query("UPDATE users SET last_seen_at = ? WHERE id = ?")
         .bind(now)
         .bind(user_id)

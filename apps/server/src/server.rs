@@ -16,7 +16,7 @@ use tokio::sync::watch;
 
 use crate::config::Config;
 use crate::state::{AppState, Services};
-use crate::{access, audit, domains, identity, projects, redirects, tokens};
+use crate::{access, audit, domains, identity, projects, redirects, stats, tokens, web};
 
 /// 1 MiB, the request body limit of the API contract. The rule replace route sets its own.
 const API_BODY_LIMIT: usize = 1 << 20;
@@ -93,6 +93,7 @@ impl Server {
             "apexssl listening"
         );
         let worker = tokio::spawn(domains::lifecycle::run(self.state.clone(), stopped.clone()));
+        let flusher = tokio::spawn(stats::run(self.state.clone(), stopped.clone()));
         let redirect =
             redirects::listener::serve(self.redirect, self.state.clone(), stopped.clone());
         let (served, ()) = tokio::join!(
@@ -106,6 +107,9 @@ impl Server {
         );
         served?;
         worker.await?;
+        flusher.await?;
+        // The redirect listener has drained, so this flush holds every counted hit.
+        stats::flush(&self.state).await;
         self.state.db.close().await;
         tracing::info!("stopped");
         Ok(())
@@ -118,7 +122,8 @@ async fn listen(name: &str, addr: SocketAddr) -> anyhow::Result<TcpListener> {
         .with_context(|| format!("bind the {name} listener to {addr}"))
 }
 
-/// The admin listener: health, and the JSON API under `/api/v1`.
+/// The admin listener: health, the JSON API under `/api/v1`, and the admin UI when
+/// `APEXSSL_WEB_DIR` is set.
 pub fn admin_router(state: AppState) -> Router {
     let api = Router::new()
         .merge(identity::routes())
@@ -127,16 +132,20 @@ pub fn admin_router(state: AppState) -> Router {
         .merge(audit::routes())
         .merge(domains::routes())
         .merge(redirects::routes())
+        .merge(stats::routes())
         .layer(middleware::from_fn_with_state(
             state.clone(),
             access::guard_writes,
         ))
         .layer(DefaultBodyLimit::max(API_BODY_LIMIT));
-    Router::new()
+    let router = Router::new()
         .route(routes::HEALTH.path, get(health))
-        .merge(api)
-        .fallback(not_found)
-        .with_state(state)
+        .merge(api);
+    let router = match &state.config.web_dir {
+        Some(dir) => router.fallback_service(web::router(dir)),
+        None => router.fallback(not_found),
+    };
+    router.with_state(state)
 }
 
 /// 404, with the API's error body below `/api/`.

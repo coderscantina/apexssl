@@ -14,6 +14,7 @@ use crate::domains::cert::{CertProbe, TlsProbe};
 use crate::domains::settings::{self, Addresses};
 use crate::identity;
 use crate::redirects::Live;
+use crate::stats::Hits;
 
 /// The current time in Unix milliseconds. Tests pass their own to move time.
 pub type Clock = Arc<dyn Fn() -> i64 + Send + Sync>;
@@ -55,6 +56,8 @@ pub struct Inner {
     pub identity: identity::Settings,
     pub live: Live,
     pub lifecycle: Lifecycle,
+    /// Hit counts not yet flushed.
+    pub hits: Hits,
     /// Public addresses found at start, offered to the admin for confirmation.
     pub detected: Addresses,
     clock: Clock,
@@ -73,6 +76,7 @@ impl AppState {
             identity,
             live,
             lifecycle: Lifecycle::new(services.dns, services.certs),
+            hits: Hits::default(),
             detected: settings::detect(),
             clock: services.clock,
         })))

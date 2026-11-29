@@ -48,6 +48,11 @@ async fn an_invite_makes_a_member_once() {
         .await
         .expect(200);
     assert_eq!(projects["items"][0]["role"], "editor");
+    let passkeys = app
+        .call("GET", "/api/v1/passkeys", &session, None)
+        .await
+        .expect(200);
+    assert_eq!(passkeys["items"][0]["last_used_at"], app.state.now());
 
     for path in ["/api/v1/invites/lookup", "/api/v1/invites/accept"] {
         let used = app
@@ -260,7 +265,14 @@ async fn a_recovery_link_adds_a_passkey_once_and_expires_after_a_day() {
         .call("GET", "/api/v1/passkeys", &recovered.session(), None)
         .await
         .expect(200);
-    assert_eq!(passkeys["items"].as_array().unwrap().len(), 2);
+    let passkeys = passkeys["items"].as_array().unwrap();
+    assert_eq!(passkeys.len(), 2);
+    let added = passkeys.iter().find(|p| p["name"] == "New key").unwrap();
+    assert_eq!(
+        added["last_used_at"],
+        app.state.now(),
+        "it opened a session"
+    );
     // Recovery ends no session.
     app.call("GET", "/api/v1/session", &admin, None)
         .await
