@@ -32,6 +32,13 @@ Settled on 2026-11-29 in round 3 (Fuchsia 9 of 10 on every screen).
 - **Navigation.** One top bar: mark, Home, Domains, Rules, Members, Settings with icons, the project picker, the avatar. Below 1024px the destinations fold into a menu button.
 - Rejected: the same layouts in Mint on Carbon (8, kept as an accent preset); the monochrome, Vercel-style direction of round 2 (9, replaced at Mike's request for a bold, easier approach).
 
+### Mark
+
+Settled on 2026-11-30 in round 3 of the website's logo ratings (C). The full rule and the rejected versions are in the website repo's `docs/design.md`, "Mark".
+
+- A shorter shield (about 1.18:1) with sharp corners, and a broad A floating inside it, with diagonal feet and a gap to the shield equal to the shield's stroke. Navy on fuchsia.
+- `AppMark.vue` and `public/favicon.svg` carry the same paths as the website's `app/assets/mark.svg`. Change the mark there first.
+
 ### Home
 
 - Leads with what needs the user: one color block per open problem (setup to finish in fuchsia, broken in amber), each with one action, plus an "Add a domain" block with the field built in.
