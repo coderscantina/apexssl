@@ -169,13 +169,26 @@ test('add a domain, see its records, maintain its rules, and a viewer only reads
     await expect(rows.filter({ hasText: '/blog/' })).toContainText('and keep the rest of the link')
   })
 
-  await test.step('tries a link', async () => {
+  await test.step('tries a link on its own page', async () => {
+    await lookAt(admin, 'rules')
+    const rulesUrl = admin.url()
+    await admin.getByRole('button', { name: 'More' }).click()
+    await admin.getByRole('menuitem', { name: 'Try a link' }).click()
+    await expect(admin).toHaveURL(/\/try\//)
     await admin.getByLabel('Try a link').fill('northwind.test/wien?utm_source=news')
     await expect(admin.getByTestId('tester-location')).toContainText('Goes to www.northwind.example/standorte/wien')
     await expect(admin.getByTestId('tester-reason')).toContainText('Permanently, by the rule for /wien.')
     await expect(admin.getByTestId('tester-reason')).toContainText('The query ?utm_source=news is left off.')
-    await expect(admin.locator('[data-testid="rule-row"][data-matched]')).toContainText('/wien')
-    await lookAt(admin, 'rules')
+    await expect(admin.getByTestId('tester-rule')).toContainText('When someone opens /wien')
+    await expect(admin.getByRole('button', { name: 'Change this rule' })).toBeVisible()
+
+    await admin.getByLabel('Try a link').fill('/nowhere')
+    await expect(admin.getByTestId('tester-rule')).toContainText('/nowhere goes to the default target.')
+    await admin.getByRole('button', { name: 'Add a rule for it' }).click()
+    await expect(admin.getByRole('dialog').getByLabel('When someone opens')).toHaveValue('/nowhere')
+    await admin.keyboard.press('Escape')
+    await lookAt(admin, 'try')
+    await admin.goto(rulesUrl)
   })
 
   await test.step('edits in the grid and saves with Cmd+S', async () => {
@@ -296,9 +309,12 @@ test('add a domain, see its records, maintain its rules, and a viewer only reads
     await expect(viewer.getByText('You see these rules. Only editors change them.')).toBeVisible()
     await expect(viewer.getByRole('button', { name: 'Add a rule' })).toHaveCount(0)
     await expect(viewer.getByRole('button', { name: 'Change' })).toHaveCount(0)
+    await lookAt(viewer, 'rules-viewer')
+    await viewer.goto(`/try/${domainPath.split('/').pop()}`)
     await viewer.getByLabel('Try a link').fill('/blog/2024/hello')
     await expect(viewer.getByTestId('tester-location')).toContainText('www.northwind.example/magazin/2024/hello')
-    await lookAt(viewer, 'rules-viewer')
+    await expect(viewer.getByRole('button', { name: 'Change this rule' })).toHaveCount(0)
+    await viewer.goto(`/rules/${domainPath.split('/').pop()}`)
 
     await viewer.getByRole('radio', { name: 'Grid' }).click()
     const grid = viewer.getByTestId('rules-grid')

@@ -11,7 +11,7 @@ declare module 'vue-router' {
     /** Who may open the route. Signed-in users by default. */
     access?: Access
     /** The top bar destination or menu a nested page belongs to. */
-    section?: 'settings' | 'account' | 'domains' | 'rules'
+    section?: 'settings' | 'account' | 'domains' | 'rules' | 'try'
   }
 }
 
@@ -56,6 +56,13 @@ export const router = createRouter({
       name: 'rules-domain',
       component: () => import('@/pages/RulesPage.vue'),
       meta: { section: 'rules' },
+    },
+    { path: '/try', name: 'try', component: () => import('@/pages/TryPage.vue') },
+    {
+      path: '/try/:domainId',
+      name: 'try-domain',
+      component: () => import('@/pages/TryPage.vue'),
+      meta: { section: 'try' },
     },
     { path: '/members', name: 'members', component: () => import('@/pages/MembersPage.vue') },
     { path: '/settings', name: 'settings', redirect: { name: 'settings-tokens' } },

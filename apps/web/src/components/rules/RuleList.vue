@@ -7,10 +7,9 @@ import { ruleSentence } from '@/lib/rules'
 import { useI18n } from '@/plugins/i18n'
 
 /**
- * Rules as sentences, busiest first, with their visits. The rule the tester used is marked.
- * Editors open a rule by clicking it.
+ * Rules as sentences, busiest first, with their visits. Editors open a rule by clicking it.
  */
-const props = defineProps<{ rules: Rule[]; total: number; matched: string | null; canEdit: boolean }>()
+const props = defineProps<{ rules: Rule[]; total: number; canEdit: boolean }>()
 const emit = defineEmits<{ open: [rule: Rule] }>()
 
 const { t } = useI18n()
@@ -41,26 +40,18 @@ const temporary = (rule: Rule) => rule.status === 302 || rule.status === 307
         v-for="rule in shown"
         :key="rule.id"
         data-testid="rule-row"
-        :data-matched="rule.id === matched || undefined"
       >
         <component
           :is="canEdit ? 'button' : 'div'"
           :type="canEdit ? 'button' : undefined"
           class="flex w-full items-start gap-6 px-5 py-5 text-left sm:px-7"
           :class="[
-            rule.id === matched ? 'bg-accent-tint' : canEdit && 'transition-colors hover:bg-fill/50 motion-safe:duration-100',
+            canEdit && 'transition-colors hover:bg-fill/50 motion-safe:duration-100',
             canEdit && 'cursor-pointer',
           ]"
           @click="canEdit && emit('open', rule)"
         >
           <span class="min-w-0 flex-1">
-            <span
-              v-if="rule.id === matched"
-              class="mb-1 flex items-center gap-1.5 text-sm font-semibold text-accent-text select-none"
-            >
-              <Icon name="lucide:arrow-down-right" />
-              {{ t('rules.tester.uses') }}
-            </span>
             <Sentence
               tag="span"
               class="block text-muted"

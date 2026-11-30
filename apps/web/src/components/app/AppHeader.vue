@@ -42,7 +42,7 @@ const isCurrent = (name: string) => route.name === name || route.meta.section ==
         v-for="destination in shown"
         :key="destination.route"
         :to="{ name: destination.route }"
-        class="flex h-control items-center gap-2 rounded-control px-3.5 text-lg font-semibold transition-colors motion-safe:duration-100"
+        class="flex h-control items-center gap-2 rounded-control px-3.5 text-lg font-semibold whitespace-nowrap transition-colors motion-safe:duration-100"
         :class="
           isCurrent(destination.route) ? 'bg-fill text-primary' : 'text-muted hover:bg-card hover:text-primary'
         "

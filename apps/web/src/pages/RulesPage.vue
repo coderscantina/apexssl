@@ -2,7 +2,7 @@
 import { useQuery } from '@tanstack/vue-query'
 
 import { rules as rulesApi } from '@/api/redirects'
-import ListCard from '@/components/app/ListCard.vue'
+import DomainPick from '@/components/domains/DomainPick.vue'
 import Icon from '@/components/Icon.vue'
 import DefaultTarget from '@/components/rules/DefaultTarget.vue'
 import ImportSheet from '@/components/rules/ImportSheet.vue'
@@ -10,7 +10,6 @@ import RuleList from '@/components/rules/RuleList.vue'
 import RuleSheet from '@/components/rules/RuleSheet.vue'
 import RulesGrid from '@/components/rules/RulesGrid.vue'
 import UnmatchedPanel from '@/components/rules/UnmatchedPanel.vue'
-import UrlTester from '@/components/rules/UrlTester.vue'
 import StatusWord from '@/components/domains/StatusWord.vue'
 import { Button } from '@/components/ui/button'
 import {
@@ -23,7 +22,7 @@ import { EmptyState } from '@/components/ui/empty-state'
 import { Input } from '@/components/ui/input'
 import { segmentedItem, segmentedTrack } from '@/components/ui/segmented'
 import { Skeleton } from '@/components/ui/skeleton'
-import { useDomain, useDomainList, useRoleIn } from '@/composables/useDomains'
+import { useDomain, useRoleIn } from '@/composables/useDomains'
 import { useDomainStats } from '@/composables/useDomainStats'
 import type { Rule, RuleKind } from '@/generated'
 import { domainStatus } from '@/lib/domains'
@@ -32,24 +31,15 @@ import { kindLabels } from '@/lib/rules'
 import { useI18n } from '@/plugins/i18n'
 
 /**
- * One domain's rules: the default as a sentence, "Try a link", the rules as sentences busiest
- * first, and the dense grid for bulk work (`?view=grid`). Without a domain in the path it asks
- * for one, or opens the only one there is.
+ * One domain's rules: the default as a sentence, the rules as sentences busiest first, and the
+ * dense grid for bulk work (`?view=grid`). Trying a link has its own page. Without a domain in
+ * the path it asks for one, or opens the only one there is.
  */
-const { t, tc } = useI18n()
+const { t } = useI18n()
 const route = useRoute()
 const router = useRouter()
 
 const domainId = computed(() => (typeof route.params.domainId === 'string' ? route.params.domainId : ''))
-const { domains: list, query: listQuery } = useDomainList()
-watch(
-  [domainId, list],
-  ([id, items]) => {
-    const only = items.length === 1 ? items[0] : undefined
-    if (!id && only) void router.replace({ name: 'rules-domain', params: { domainId: only.id } })
-  },
-  { immediate: true }
-)
 
 const domainQuery = useDomain(domainId)
 const domain = computed(() => (domainId.value ? domainQuery.data.value : undefined))
@@ -85,7 +75,6 @@ function setView(toGrid: boolean) {
   void router.replace({ query: toGrid ? { view: 'grid' } : {} })
 }
 
-const matched = ref<string | null>(null)
 const editing = ref(false)
 const editRule = shallowRef<Rule | null>(null)
 const startPath = ref<string | null>(null)
@@ -98,40 +87,12 @@ const importing = ref(false)
 </script>
 
 <template>
-  <div v-if="!domainId">
-    <h1 class="page-title">{{ t('rules.pickTitle') }}</h1>
-    <p class="mt-4 text-lg text-muted">{{ t('rules.pickBody') }}</p>
-    <EmptyState
-      v-if="listQuery.data.value && list.length === 0"
-      class="mt-10"
-      icon="lucide:globe"
-      :title="t('rules.noDomains')"
-      :description="t('rules.noDomainsBody')"
-    />
-    <ListCard
-      v-else
-      class="mt-10"
-    >
-      <li
-        v-for="item in list"
-        :key="item.id"
-      >
-        <RouterLink
-          :to="{ name: 'rules-domain', params: { domainId: item.id } }"
-          class="flex flex-wrap items-center gap-x-6 gap-y-1 px-5 py-5 transition-colors hover:bg-fill/50 sm:px-7"
-        >
-          <span class="min-w-0 flex-1 basis-48 truncate text-xl font-semibold">{{ item.name }}</span>
-          <StatusWord :domain="item" />
-          <span class="text-muted tabular-nums">{{ tc('rules.count', item.rule_count, { count: item.rule_count.toLocaleString('en') }) }}</span>
-          <Icon
-            name="lucide:chevron-right"
-            size="20"
-            class="text-muted max-sm:hidden"
-          />
-        </RouterLink>
-      </li>
-    </ListCard>
-  </div>
+  <DomainPick
+    v-if="!domainId"
+    to="rules-domain"
+    title="rules.pickTitle"
+    body="rules.pickBody"
+  />
 
   <EmptyState
     v-else-if="domainQuery.error.value"
@@ -170,14 +131,6 @@ const importing = ref(false)
     >
       {{ t('rules.readOnly') }}
     </p>
-
-    <UrlTester
-      v-model:matched="matched"
-      class="mt-10"
-      :domain-id="domain.id"
-      :domain-name="domain.name"
-      :rules="allRules"
-    />
 
     <div class="mt-10 flex flex-wrap items-center gap-3">
       <div class="relative min-w-0 flex-1 basis-60 lg:max-w-sm">
@@ -261,6 +214,15 @@ const importing = ref(false)
             class="min-w-52"
           >
             <DropdownMenuItem
+              as-child
+              class="h-control gap-3 px-3 text-base"
+            >
+              <RouterLink :to="{ name: 'try-domain', params: { domainId: domain.id } }">
+                <Icon name="lucide:flask-conical" />
+                {{ t('rules.tester.title') }}
+              </RouterLink>
+            </DropdownMenuItem>
+            <DropdownMenuItem
               v-if="canEdit"
               class="h-control gap-3 px-3 text-base"
               @select="importing = true"
@@ -323,7 +285,6 @@ const importing = ref(false)
         v-else
         :rules="shown"
         :total="allRules.length"
-        :matched="matched"
         :can-edit="canEdit"
         @open="openRule"
       />

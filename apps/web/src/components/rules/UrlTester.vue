@@ -11,15 +11,14 @@ import { withCode } from '@/lib/sentence'
 import { useI18n } from '@/plugins/i18n'
 
 /**
- * "Try a link": asks the live snapshot where a link goes, as you type, and says why. `matched`
- * is the id of the rule that answered, for the list to highlight.
+ * "Try a link": asks the live snapshot where a link goes, as you type, and says why. `result`
+ * is the answer, for the page to offer the rule behind it.
  */
 const props = defineProps<{ domainId: string; domainName: string; rules: Rule[] }>()
-const matched = defineModel<string | null>('matched', { required: true })
+const result = defineModel<TestResult | null>('result', { required: true })
 
 const { t } = useI18n()
 const link = ref('')
-const result = shallowRef<TestResult | null>(null)
 const problem = ref<string | null>(null)
 
 /** A path stays a path, a URL stays a URL, and "example.com/x" gets its https://. */
@@ -32,24 +31,30 @@ async function ask() {
   if (!input) {
     result.value = null
     problem.value = null
-    matched.value = null
     return
   }
   pending = new AbortController()
   try {
     result.value = await domains.test(props.domainId, asUrl(input), pending.signal)
     problem.value = null
-    matched.value = result.value.rule_id
   } catch (error) {
     if (error instanceof DOMException && error.name === 'AbortError') return
     result.value = null
-    matched.value = null
     problem.value = describeError(error)
   }
 }
 watchDebounced(link, ask, { debounce: 250 })
 /** A rule edit can change the answer: ask again. */
 watch(() => props.rules, ask)
+/** Another domain starts empty. */
+watch(
+  () => props.domainId,
+  () => {
+    link.value = ''
+    result.value = null
+    problem.value = null
+  }
+)
 
 const rule = computed(() => props.rules.find(({ id }) => id === result.value?.rule_id))
 </script>

@@ -5,6 +5,7 @@ export const destinations = [
   { route: 'home', label: 'nav.home', icon: 'lucide:house' },
   { route: 'domains', label: 'nav.domains', icon: 'lucide:globe' },
   { route: 'rules', label: 'nav.rules', icon: 'lucide:signpost' },
+  { route: 'try', label: 'nav.try', icon: 'lucide:flask-conical' },
   { route: 'members', label: 'nav.members', icon: 'lucide:users', owners: true },
   { route: 'settings', label: 'nav.settings', icon: 'lucide:settings', owners: true },
 ] as const satisfies ReadonlyArray<{ route: string; label: MessageKey; icon: string; owners?: boolean }>

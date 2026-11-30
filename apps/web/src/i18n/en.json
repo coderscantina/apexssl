@@ -26,6 +26,7 @@
     "home": "Home",
     "domains": "Domains",
     "rules": "Rules",
+    "try": "Test",
     "members": "Members",
     "settings": "Settings",
     "account": "Account",
@@ -482,6 +483,16 @@
     "removeBody": "Its rules and visit counts are deleted and its visitors get no answer anymore. This can't be undone.",
     "removeButton": "Remove {domain}"
   },
+  "tryPage": {
+    "pickTitle": "Try a link",
+    "pickBody": "Pick a domain to see where its links go.",
+    "allRules": "All rules",
+    "usedRule": "The rule that sent it",
+    "noRule": "No rule catches this link",
+    "noRuleBody": "{path} goes to the default target.",
+    "change": "Change this rule",
+    "add": "Add a rule for it"
+  },
   "rules": {
     "kinds": {
       "all": "All",
@@ -512,7 +523,6 @@
       "byDefault": "{how}, by the default: no rule matches {path}.",
       "queryKept": "The query {query} is kept.",
       "queryDropped": "The query {query} is left off.",
-      "uses": "Your test link uses this rule",
       "hint": "Type a link on this domain to see where it goes, and why."
     },
     "search": "Find a rule",

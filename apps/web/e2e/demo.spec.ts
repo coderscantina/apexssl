@@ -79,6 +79,8 @@ test('demo: add a domain, add rules, try a link', async ({ browser }) => {
   await expect(sheet).toBeHidden()
   await pause(800)
 
+  await page.getByRole('link', { name: 'Test', exact: true }).first().click()
+  await settle()
   await type('Try a link', 'northwind.test/blog/2024/hello')
   await expect(page.getByTestId('tester-location')).toContainText('www.northwind.example/magazin/2024/hello')
   await pause(2500)

@@ -54,12 +54,17 @@ Settled on 2026-11-30 in round 3 of the website's logo ratings (C). The full rul
 ### Rules
 
 - The domain is the heading, with the default target as a sentence and an inline "Change".
-- A large "Try a link" block on top answers in one line ("Goes to …"), with the reason below (which rule, whether the query is kept). The rule it used is highlighted in the list.
+- The page holds the rules only. "Try a link" has its own top bar destination, reached from the rules page's More menu too (Mike, 2026-11-30).
 - Rules read as sentences ("When someone opens /x, send them to y"; "When a link starts with /blog/, send it to … and keep the rest of the link"), busiest first, with visits. Filters use plain names: Single links, Whole sections, Patterns.
 - A toggle switches to the dense grid for bulk work: one row per rule, spreadsheet editing (Enter edits, Tab moves, Cmd+S saves), unsaved changes counted beside Discard and Save. The grid takes the bold palette.
 - "Add a row" puts the new row on top, newest first, and rows not saved yet stay visible whatever the filter (Mike, 2026-11-30). Saved, a new pattern still runs after the others until dragged.
 - Below 1024px the grid keeps all its columns and scrolls sideways inside its card; the page never does. The sentence list is the phone view (Mike, 2026-11-29).
 - "Links with no rule" sits beside the list, each path with a one-click "Rule".
+
+### Try a link
+
+- The domain is the heading, with "All rules" beside it. A large "Try a link" block answers in one line ("Goes to …"), with the reason below (which rule, whether the query is kept).
+- Below it, the rule that sent the link as a sentence with "Change this rule", or for a link no rule catches, "Add a rule for it" with the path filled in. Viewers see the sentence without the button.
 
 ### Members and invites
 
