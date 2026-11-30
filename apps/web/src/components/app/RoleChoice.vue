@@ -1,7 +1,8 @@
-<script setup lang="ts" generic="R extends 'owner' | 'editor' | 'viewer'">
+<script setup lang="ts" generic="R extends Role">
 import { RadioGroupItem, RadioGroupRoot } from 'reka-ui'
 
 import Icon from '@/components/Icon.vue'
+import type { Role } from '@/generated'
 import { useI18n } from '@/plugins/i18n'
 
 /** Large role choices, each with one sentence on what it allows. The chosen one takes the accent. */

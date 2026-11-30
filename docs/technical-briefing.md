@@ -15,7 +15,7 @@ ApexSSL is a self-hosted redirect manager for apex ("naked") domains and other h
 - Redirects per domain: a default target, exact path maps, prefix rules and regex rules with captures, each with keep-path and keep-query flags and status 301, 302, 307 or 308. Matching semantics live in [the redirect rules contract](contracts/redirect-rules.md).
 - One redirect hop per request, for http and https, apex and `www`.
 - Domain onboarding in the style of Vercel: the UI shows the DNS records to set, rechecks them live, and the certificate follows once DNS points at the instance. Ownership moves between projects with a TXT record. States live in [the domain lifecycle contract](contracts/domain-lifecycle.md).
-- Projects that own domains, with an instance admin and per-project owner, editor and viewer roles. The permission matrix lives in [the access contract](contracts/access.md).
+- Projects that own domains, with an instance admin and per-project owner, manager, editor and viewer roles. The permission matrix lives in [the access contract](contracts/access.md).
 - Passkey-only sign-in. Invite links for new users, recovery links for users who lost every passkey, several passkeys per user. See [0002](decisions/0002-passkeys-and-invites.md).
 - Project API tokens scoped to one role, using the same JSON API as the UI.
 - A URL tester that shows which rule matches and the resulting `Location`.

@@ -6,7 +6,7 @@ Who gets which answer from the API, derived from the [access contract](../../doc
 
 | File | Holds |
 | --- | --- |
-| `matrix.csv` | One row per API call and principal with the expected status: 50 calls, 9 principals, 450 rows |
+| `matrix.csv` | One row per API call and principal with the expected status: 50 calls, 10 principals, 500 rows |
 | `bodies.json` | The JSON request body of each call that needs one, by `call` |
 
 ## Columns of matrix.csv
@@ -40,7 +40,7 @@ Each row runs against this state, freshly seeded, because many calls delete what
 
 | Principal | Is |
 | --- | --- |
-| `viewer`, `editor`, `owner` | A user with that role in project A and no other role |
+| `viewer`, `editor`, `manager`, `owner` | A user with that role in project A and no other role |
 | `admin` | An instance admin without a membership in project A |
 | `non-member` | A user who is owner of project B and has no role in project A |
 | `unauthenticated` | No cookie and no token |

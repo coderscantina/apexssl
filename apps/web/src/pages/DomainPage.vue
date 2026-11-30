@@ -25,7 +25,7 @@ const queryClient = useQueryClient()
 const id = computed(() => String(route.params.id))
 const query = useDomain(id)
 const domain = computed(() => query.data.value)
-const { canOwn } = useRoleIn(() => domain.value?.project_id)
+const { canManageDomains } = useRoleIn(() => domain.value?.project_id)
 
 const status = computed(() => (domain.value ? domainStatus(domain.value) : null))
 const records = computed(() => recordsToShow(domain.value?.dns.records ?? []))
@@ -166,7 +166,7 @@ const issuanceError = computed(() =>
 
     <template v-if="domain && status">
       <Notice
-        v-if="domain.transfer_pending && canOwn"
+        v-if="domain.transfer_pending && canManageDomains"
         class="mt-8"
         :message="t('domain.transferPending', { domain: domain.name })"
       />
@@ -201,7 +201,7 @@ const issuanceError = computed(() =>
           </p>
           <span class="text-muted tabular-nums select-none">{{ checkedAt }}</span>
           <Button
-            v-if="canOwn"
+            v-if="canManageDomains"
             :loading="check.isPending.value"
             @click="check.mutate()"
           >

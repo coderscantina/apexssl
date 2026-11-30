@@ -3,4 +3,4 @@
 /**
  * The project roles an owner can invite to.
  */
-export type ProjectInviteRole = "owner" | "editor" | "viewer";
+export type ProjectInviteRole = "owner" | "manager" | "editor" | "viewer";

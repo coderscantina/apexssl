@@ -2362,6 +2362,7 @@
         "type": "string",
         "enum": [
           "owner",
+          "manager",
           "editor",
           "viewer",
           "admin"
@@ -2391,6 +2392,7 @@
         "type": "string",
         "enum": [
           "owner",
+          "manager",
           "editor",
           "viewer"
         ],
@@ -2617,10 +2619,11 @@
         "type": "string",
         "enum": [
           "owner",
+          "manager",
           "editor",
           "viewer"
         ],
-        "description": "A role in a project."
+        "description": "A role in a project. Each role can do everything the roles below it can: a manager adds and\nremoves domains but not people, an owner also manages people and tokens."
       },
       "ProjectName": {
         "type": "object",

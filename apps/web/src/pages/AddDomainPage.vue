@@ -13,6 +13,7 @@ import { Switch } from '@/components/ui/switch'
 import { domainsKey } from '@/composables/useDomains'
 import { useScope } from '@/composables/useScope'
 import { describeError, fieldOf } from '@/lib/errors'
+import { atLeast } from '@/lib/roles'
 import { useI18n } from '@/plugins/i18n'
 
 /** Step one of onboarding: the name, where its visitors go, and the project it belongs to. */
@@ -22,11 +23,11 @@ const router = useRouter()
 const queryClient = useQueryClient()
 const { projects, project } = useScope()
 
-const owned = computed(() => projects.value.filter((item) => item.role === 'owner'))
+const owned = computed(() => projects.value.filter((item) => atLeast(item.role, 'manager')))
 const name = ref(typeof route.query.name === 'string' ? route.query.name : '')
 const target = ref('')
 const includeWww = ref(true)
-const projectId = ref<string>(project.value?.role === 'owner' ? project.value.id : '')
+const projectId = ref<string>(atLeast(project.value?.role, 'manager') ? project.value?.id ?? '' : '')
 watch(
   owned,
   (list) => {

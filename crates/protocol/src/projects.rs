@@ -14,13 +14,30 @@ pub struct Page<T> {
     pub next_cursor: Option<String>,
 }
 
-/// A role in a project.
+/// A role in a project. Each role can do everything the roles below it can: a manager adds and
+/// removes domains but not people, an owner also manages people and tokens.
 #[derive(Debug, Clone, Copy, PartialEq, Eq, Hash, Serialize, Deserialize, TS, JsonSchema)]
 #[serde(rename_all = "snake_case")]
 pub enum Role {
     Owner,
+    Manager,
     Editor,
     Viewer,
+}
+
+impl Role {
+    /// Whether this role can do what `need` can.
+    pub fn at_least(self, need: Role) -> bool {
+        fn rank(role: Role) -> u8 {
+            match role {
+                Role::Viewer => 0,
+                Role::Editor => 1,
+                Role::Manager => 2,
+                Role::Owner => 3,
+            }
+        }
+        rank(self) >= rank(need)
+    }
 }
 
 /// A project role or instance admin: what an invite grants and what a refusal requires.
@@ -28,6 +45,7 @@ pub enum Role {
 #[serde(rename_all = "snake_case")]
 pub enum AccessRole {
     Owner,
+    Manager,
     Editor,
     Viewer,
     Admin,
@@ -37,6 +55,7 @@ impl From<Role> for AccessRole {
     fn from(role: Role) -> Self {
         match role {
             Role::Owner => Self::Owner,
+            Role::Manager => Self::Manager,
             Role::Editor => Self::Editor,
             Role::Viewer => Self::Viewer,
         }

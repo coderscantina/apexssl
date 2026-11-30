@@ -1,6 +1,6 @@
 # 0003: Projects own domains, with an instance admin and three project roles
 
-Status: Adopted by Mike on 2026-11-29
+Status: Adopted by Mike on 2026-11-29, amended 2026-11-30 with the manager role
 
 ## Problem
 
@@ -14,6 +14,8 @@ One instance serves domains for several clients. Each client should see and chan
 ## Choice
 
 An instance admin role, and per project the roles owner, editor and viewer. Project API tokens carry editor or viewer. The full matrix is the [access contract](../contracts/access.md).
+
+Amended on 2026-11-30, at Mike's request: a fourth project role, manager, between editor and owner. A manager adds, transfers and removes domains but cannot see or change people, tokens or the audit log, for someone who registers domains for a client without managing the client's team.
 
 ## Rejected alternatives
 

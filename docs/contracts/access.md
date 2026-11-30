@@ -9,25 +9,26 @@ This contract owns who may do what. The server enforces it on every API call. Ch
 
 ## Roles
 
-| Action | Viewer | Editor | Owner | Admin |
-| --- | --- | --- | --- | --- |
-| See the project, its domains, rules, stats | yes | yes | yes | yes |
-| Use the URL tester, export CSV | yes | yes | yes | yes |
-| Create, edit, reorder, disable, delete rules, import CSV | | yes | yes | yes |
-| Edit a domain's default target and flags | | yes | yes | yes |
-| Add, transfer or remove domains | | | yes | yes |
-| Invite members, change roles, remove members | | | yes | yes |
-| Create and revoke project API tokens | | | yes | yes |
-| Read the project audit log | | | yes | yes |
-| Rename or delete the project | | | yes | yes |
-| Create projects | | | | yes |
-| See all projects, users and instance settings | | | | yes |
-| Issue recovery links, remove users, grant admin | | | | yes |
+| Action | Viewer | Editor | Manager | Owner | Admin |
+| --- | --- | --- | --- | --- | --- |
+| See the project, its domains, rules, stats | yes | yes | yes | yes | yes |
+| Use the URL tester, export CSV | yes | yes | yes | yes | yes |
+| Create, edit, reorder, disable, delete rules, import CSV | | yes | yes | yes | yes |
+| Edit a domain's default target and flags | | yes | yes | yes | yes |
+| Add, transfer or remove domains | | | yes | yes | yes |
+| Invite members, change roles, remove members | | | | yes | yes |
+| Create and revoke project API tokens | | | | yes | yes |
+| Read the project audit log | | | | yes | yes |
+| Rename or delete the project | | | | yes | yes |
+| Create projects | | | | | yes |
+| See all projects, users and instance settings | | | | | yes |
+| Issue recovery links, remove users, grant admin | | | | | yes |
 
 - An admin acts as owner in every project without a membership.
 - A project keeps at least one owner. Removing or demoting the last owner is refused.
 - Owners may demote and remove other owners and themselves, as long as one owner remains.
-- Tokens cannot hold the owner role.
+- Tokens cannot hold the owner or manager role.
+- A manager looks after domains for the project, not people: they add, transfer and remove domains but cannot see or change members, invites, tokens or the audit log.
 
 ## Choices the matrix above leaves open
 
@@ -36,8 +37,8 @@ Settled in milestone 01 with the API contract and tested from `fixtures/access/`
 | Call | Lowest role | Why |
 | --- | --- | --- |
 | List members and invites | Owner | Member identities are owner-level, like the audit log |
-| "Check now" on a domain | Owner | It can make Caddy try the CA again |
-| Changing `include_www` | Owner | It adds a hostname that gets a certificate |
+| "Check now" on a domain | Manager | It can make Caddy try the CA again |
+| Changing `include_www` | Manager | It adds a hostname that gets a certificate |
 | Other domain updates | Editor | As the matrix says |
 | CSV import dry run | Editor | Same route as the write |
 

@@ -101,7 +101,7 @@ async fn create(
 ) -> Result<(StatusCode, Json<DomainOrTransfer>), ApiError> {
     let project_id = parse_id(&project_id)?;
     principal
-        .require(&state.db, project_id, AccessRole::Owner)
+        .require(&state.db, project_id, AccessRole::Manager)
         .await?;
     let input: DomainCreate = body.json()?;
     let name =
@@ -330,11 +330,11 @@ async fn update(
     body: Body,
 ) -> Result<Json<apexssl_protocol::Domain>, ApiError> {
     let domain_id = parse_id(&domain_id)?;
-    // Changing `include_www` needs owner, any other change editor. The role check answers
+    // Changing `include_www` needs manager, any other change editor. The role check answers
     // before a body problem, so the body is parsed first and its error kept for after.
     let patch = body.json::<DomainUpdate>();
     let need = match &patch {
-        Ok(patch) if patch.include_www.is_some() => AccessRole::Owner,
+        Ok(patch) if patch.include_www.is_some() => AccessRole::Manager,
         _ => AccessRole::Editor,
     };
     let project_id = authz::require_domain(&state, &principal, domain_id, need).await?;
@@ -435,7 +435,7 @@ async fn remove(
 ) -> Result<StatusCode, ApiError> {
     let domain_id = parse_id(&domain_id)?;
     let project_id =
-        authz::require_domain(&state, &principal, domain_id, AccessRole::Owner).await?;
+        authz::require_domain(&state, &principal, domain_id, AccessRole::Manager).await?;
     let mut tx = store::begin_write(&state.db).await?;
     let name: Option<String> =
         sqlx::query_scalar("DELETE FROM domains WHERE id = ? RETURNING name")
@@ -463,7 +463,7 @@ async fn check(
     Path(domain_id): Path<String>,
 ) -> Result<Json<apexssl_protocol::Domain>, ApiError> {
     let domain_id = parse_id(&domain_id)?;
-    authz::require_domain(&state, &principal, domain_id, AccessRole::Owner).await?;
+    authz::require_domain(&state, &principal, domain_id, AccessRole::Manager).await?;
     state.lifecycle.throttle(domain_id, state.now())?;
     let domain_state = lifecycle::check_dns(&state, domain_id).await?;
     if domain_state.is_some_and(DomainState::allows_tls) {
@@ -611,7 +611,7 @@ async fn transfers(
 ) -> Result<Json<Page<Transfer>>, ApiError> {
     let project_id = parse_id(&project_id)?;
     principal
-        .require(&state.db, project_id, AccessRole::Owner)
+        .require(&state.db, project_id, AccessRole::Manager)
         .await?;
     let items = view::transfers(&state, project_id).await?;
     Ok(Json(Page {
@@ -627,7 +627,7 @@ async fn check_transfer(
 ) -> Result<Json<DomainOrTransfer>, ApiError> {
     let project_id = parse_id(&project_id)?;
     principal
-        .require(&state.db, project_id, AccessRole::Owner)
+        .require(&state.db, project_id, AccessRole::Manager)
         .await?;
     let transfer_id = parse_id(&transfer_id)?;
     let domain_id: Uuid = sqlx::query_scalar(
@@ -662,7 +662,7 @@ async fn cancel_transfer(
 ) -> Result<StatusCode, ApiError> {
     let project_id = parse_id(&project_id)?;
     principal
-        .require(&state.db, project_id, AccessRole::Owner)
+        .require(&state.db, project_id, AccessRole::Manager)
         .await?;
     let transfer_id = parse_id(&transfer_id)?;
     let mut tx = store::begin_write(&state.db).await?;

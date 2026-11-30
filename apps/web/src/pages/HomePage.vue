@@ -9,6 +9,7 @@ import { useDomainList } from '@/composables/useDomains'
 import { useScope } from '@/composables/useScope'
 import { useSession } from '@/composables/useSession'
 import { needsYou } from '@/lib/domains'
+import { atLeast } from '@/lib/roles'
 import { useI18n } from '@/plugins/i18n'
 
 /** What needs the user first, then every domain with its visits. */
@@ -22,7 +23,7 @@ const MAX_BLOCKS = 5
 
 const needs = computed(() => domains.value.filter(needsYou))
 const canAdd = computed(() =>
-  project.value ? project.value.role === 'owner' : projects.value.some((item) => item.role === 'owner')
+  project.value ? atLeast(project.value.role, 'manager') : projects.value.some((item) => atLeast(item.role, 'manager'))
 )
 const heading = computed(() => {
   const count = needs.value.length

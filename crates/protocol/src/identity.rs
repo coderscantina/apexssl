@@ -167,6 +167,7 @@ pub struct LinkCreated {
 #[serde(rename_all = "snake_case")]
 pub enum ProjectInviteRole {
     Owner,
+    Manager,
     Editor,
     Viewer,
 }

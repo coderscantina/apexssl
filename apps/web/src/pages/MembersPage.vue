@@ -20,6 +20,7 @@ import { useScope } from '@/composables/useScope'
 import { useSession } from '@/composables/useSession'
 import type { Member, Role } from '@/generated'
 import { describeError } from '@/lib/errors'
+import { roles } from '@/lib/roles'
 import { fromNow } from '@/lib/time'
 import { useI18n } from '@/plugins/i18n'
 
@@ -43,7 +44,6 @@ const invites = useQuery({
   select: (page) => page.items,
 })
 
-const roles: readonly Role[] = ['viewer', 'editor', 'owner']
 const isRole = (value: unknown): value is Role => roles.some((role) => role === value)
 
 const refresh = () => queryClient.invalidateQueries({ queryKey: ['projects', projectId.value] })

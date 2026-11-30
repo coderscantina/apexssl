@@ -63,7 +63,7 @@ Settled on 2026-11-30 in round 3 of the website's logo ratings (C). The full rul
 ### Members and invites
 
 - People as large rows with the role as a word, open invites under "Waiting to join".
-- "Invite" opens a side sheet that asks "What can they do?" with three large role choices (Viewer, Editor, Owner), each explained in one sentence, an optional email, "Create invite link", then the link with Copy and "Works once, for 7 days."
+- "Invite" opens a side sheet that asks "What can they do?" with four large role choices (Viewer, Editor, Manager, Owner), each explained in one sentence, an optional email, "Create invite link", then the link with Copy and "Works once, for 7 days."
 - Rejected: invite in a dialog, an always-visible invite panel, cards per role.
 
 ### Sign-in and invite accept

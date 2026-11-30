@@ -4,6 +4,7 @@ import type { MaybeRefOrGetter } from 'vue'
 import { domains } from '@/api/redirects'
 import type { Role } from '@/generated'
 import { settling } from '@/lib/domains'
+import { atLeast } from '@/lib/roles'
 
 import { useScope } from './useScope'
 import { useSession } from './useSession'
@@ -40,11 +41,10 @@ export function useDomain(id: MaybeRefOrGetter<string>) {
   })
 }
 
-const rank: Record<Role, number> = { viewer: 0, editor: 1, owner: 2 }
-
 /**
  * The caller's role in a project, from the project list (an admin is owner everywhere), and what
- * it allows: editors change rules and default targets, owners also domains.
+ * it allows: editors change rules and default targets, managers and owners also add, transfer,
+ * check and remove domains.
  */
 export function useRoleIn(projectId: MaybeRefOrGetter<string | null | undefined>) {
   const { projects } = useScope()
@@ -54,6 +54,9 @@ export function useRoleIn(projectId: MaybeRefOrGetter<string | null | undefined>
     const id = toValue(projectId)
     return projects.value.find((project) => project.id === id)?.role ?? null
   })
-  const atLeast = (need: Role) => computed(() => role.value !== null && rank[role.value] >= rank[need])
-  return { role, canEdit: atLeast('editor'), canOwn: atLeast('owner') }
+  return {
+    role,
+    canEdit: computed(() => atLeast(role.value, 'editor')),
+    canManageDomains: computed(() => atLeast(role.value, 'manager')),
+  }
 }

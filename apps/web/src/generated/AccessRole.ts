@@ -3,4 +3,4 @@
 /**
  * A project role or instance admin: what an invite grants and what a refusal requires.
  */
-export type AccessRole = "owner" | "editor" | "viewer" | "admin";
+export type AccessRole = "owner" | "manager" | "editor" | "viewer" | "admin";

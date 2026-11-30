@@ -42,7 +42,11 @@ async fn every_row_of_the_access_matrix_answers_as_expected() {
             }
         })
         .collect();
-    assert_eq!(rows.len(), 9 * 50, "9 principals for each of the 50 calls");
+    assert_eq!(
+        rows.len(),
+        10 * 50,
+        "10 principals for each of the 50 calls"
+    );
 
     let limit = Arc::new(Semaphore::new(8));
     let mut runs = tokio::task::JoinSet::new();
@@ -114,7 +118,7 @@ impl Seed {
         let project_a = app.project("Project A").await;
         let project_b = app.project("Project B").await;
         let mut principals = HashMap::new();
-        for role in ["viewer", "editor", "owner"] {
+        for role in ["viewer", "editor", "manager", "owner"] {
             let user = app.user(&format!("{role}@example.com"), false).await;
             app.member(project_a, user.id, role).await;
             principals.insert(role, user.auth);

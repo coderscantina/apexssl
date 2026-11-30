@@ -77,8 +77,9 @@ impl Principal {
         let held = held.ok_or_else(ApiError::not_found)?;
         let allowed = match need {
             AccessRole::Admin => self.is_admin(),
-            AccessRole::Owner => held == Role::Owner,
-            AccessRole::Editor => held != Role::Viewer,
+            AccessRole::Owner => held.at_least(Role::Owner),
+            AccessRole::Manager => held.at_least(Role::Manager),
+            AccessRole::Editor => held.at_least(Role::Editor),
             AccessRole::Viewer => true,
         };
         if allowed {

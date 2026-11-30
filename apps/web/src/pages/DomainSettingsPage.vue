@@ -26,7 +26,7 @@ const queryClient = useQueryClient()
 const id = computed(() => String(route.params.id))
 const query = useDomain(id)
 const domain = computed(() => query.data.value)
-const { canEdit, canOwn } = useRoleIn(() => domain.value?.project_id)
+const { canEdit, canManageDomains } = useRoleIn(() => domain.value?.project_id)
 const { isAdmin } = useSession()
 const moving = ref(false)
 
@@ -185,13 +185,13 @@ const remove = useMutation({
         <label class="flex cursor-pointer items-start gap-4">
           <Switch
             v-model="form.www"
-            :disabled="!canOwn"
+            :disabled="!canManageDomains"
             class="mt-0.5"
           />
           <span>
             <span class="block font-semibold">{{ t('domainSettings.www', { domain: domain.name }) }}</span>
             <span
-              v-if="canEdit && !canOwn"
+              v-if="canEdit && !canManageDomains"
               class="block text-muted"
             >
               {{ t('domainSettings.ownersOnly') }}
@@ -249,7 +249,7 @@ const remove = useMutation({
       />
 
       <section
-        v-if="canOwn"
+        v-if="canManageDomains"
         class="mt-10 flex flex-wrap items-center justify-between gap-4 rounded-panel border border-hairline p-5 sm:p-7"
       >
         <div class="min-w-0 basis-80">

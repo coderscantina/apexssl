@@ -44,12 +44,14 @@
   },
   "roles": {
     "owner": "Owner",
+    "manager": "Manager",
     "editor": "Editor",
     "viewer": "Viewer",
     "admin": "Admin",
     "can": {
       "viewer": "Sees rules and visits. Changes nothing.",
       "editor": "Changes rules and imports lists. Can't add domains or people.",
+      "manager": "Adds and removes domains and changes rules. Can't invite people.",
       "owner": "Does everything, including domains and inviting people."
     }
   },
@@ -95,6 +97,7 @@
     "you": {
       "viewer": "You join as a viewer: you see rules and visits, and change nothing.",
       "editor": "You join as an editor: you change rules and import lists.",
+      "manager": "You join as a manager: you add domains and change rules.",
       "owner": "You join as an owner: you manage domains, rules and people.",
       "admin": "You join as an admin: you manage every project, user and domain."
     },
@@ -348,7 +351,7 @@
     "noProjectLead": "Domains live in projects. A project holds its domains and the people who manage them.",
     "noProjectAction": "Create a project",
     "nothingYetTitle": "No domains here yet",
-    "nothingYetLead": "A project owner adds them. They show up here as soon as they do."
+    "nothingYetLead": "A project owner or manager adds them. They show up here as soon as they do."
   },
   "domains": {
     "title": "Domains",
@@ -471,7 +474,7 @@
     "keepQuery": "Keep the query",
     "keepQueryHint": "A ?utm_source=x on the link travels along.",
     "www": "Also answer for www.{domain}",
-    "ownersOnly": "Only owners change this.",
+    "ownersOnly": "Only managers and owners change this.",
     "readOnly": "Only editors change these settings.",
     "removeTitle": "Remove {domain}",
     "removeLead": "Its rules and visit counts are deleted, and it stops redirecting.",

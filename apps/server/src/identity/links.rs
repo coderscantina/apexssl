@@ -133,6 +133,7 @@ async fn project_create(
         .transpose()?;
     let role = match input.role {
         ProjectInviteRole::Owner => AccessRole::Owner,
+        ProjectInviteRole::Manager => AccessRole::Manager,
         ProjectInviteRole::Editor => AccessRole::Editor,
         ProjectInviteRole::Viewer => AccessRole::Viewer,
     };
@@ -756,6 +757,7 @@ fn link_usable(
 fn db_access_role(role: AccessRole) -> &'static str {
     match role {
         AccessRole::Owner => "owner",
+        AccessRole::Manager => "manager",
         AccessRole::Editor => "editor",
         AccessRole::Viewer => "viewer",
         AccessRole::Admin => "admin",

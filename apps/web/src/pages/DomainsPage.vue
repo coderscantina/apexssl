@@ -12,6 +12,7 @@ import { EmptyState } from '@/components/ui/empty-state'
 import { Input } from '@/components/ui/input'
 import { domainsKey, useDomainList } from '@/composables/useDomains'
 import { useScope } from '@/composables/useScope'
+import { atLeast } from '@/lib/roles'
 import { useI18n } from '@/plugins/i18n'
 
 /** Every domain of the picked project (or all), with the transfers its owners see. */
@@ -27,7 +28,7 @@ const shown = computed(() => {
 
 /** Projects whose transfers the caller sees: the owned ones in scope. */
 const owned = computed(() =>
-  (project.value ? [project.value] : projects.value).filter((item) => item.role === 'owner')
+  (project.value ? [project.value] : projects.value).filter((item) => atLeast(item.role, 'manager'))
 )
 const canAdd = computed(() => owned.value.length > 0)
 

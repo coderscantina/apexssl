@@ -1,6 +1,7 @@
 action,call,method,path,principal,status,required_role
 "See the project, its domains, rules, stats",project.read,GET,/api/v1/projects/{project_id},viewer,200,
 "See the project, its domains, rules, stats",project.read,GET,/api/v1/projects/{project_id},editor,200,
+"See the project, its domains, rules, stats",project.read,GET,/api/v1/projects/{project_id},manager,200,
 "See the project, its domains, rules, stats",project.read,GET,/api/v1/projects/{project_id},owner,200,
 "See the project, its domains, rules, stats",project.read,GET,/api/v1/projects/{project_id},admin,200,
 "See the project, its domains, rules, stats",project.read,GET,/api/v1/projects/{project_id},non-member,404,
@@ -10,6 +11,7 @@ action,call,method,path,principal,status,required_role
 "See the project, its domains, rules, stats",project.read,GET,/api/v1/projects/{project_id},token-of-other-project,404,
 "See the project, its domains, rules, stats",domain.list,GET,/api/v1/projects/{project_id}/domains,viewer,200,
 "See the project, its domains, rules, stats",domain.list,GET,/api/v1/projects/{project_id}/domains,editor,200,
+"See the project, its domains, rules, stats",domain.list,GET,/api/v1/projects/{project_id}/domains,manager,200,
 "See the project, its domains, rules, stats",domain.list,GET,/api/v1/projects/{project_id}/domains,owner,200,
 "See the project, its domains, rules, stats",domain.list,GET,/api/v1/projects/{project_id}/domains,admin,200,
 "See the project, its domains, rules, stats",domain.list,GET,/api/v1/projects/{project_id}/domains,non-member,404,
@@ -19,6 +21,7 @@ action,call,method,path,principal,status,required_role
 "See the project, its domains, rules, stats",domain.list,GET,/api/v1/projects/{project_id}/domains,token-of-other-project,404,
 "See the project, its domains, rules, stats",domain.read,GET,/api/v1/domains/{domain_id},viewer,200,
 "See the project, its domains, rules, stats",domain.read,GET,/api/v1/domains/{domain_id},editor,200,
+"See the project, its domains, rules, stats",domain.read,GET,/api/v1/domains/{domain_id},manager,200,
 "See the project, its domains, rules, stats",domain.read,GET,/api/v1/domains/{domain_id},owner,200,
 "See the project, its domains, rules, stats",domain.read,GET,/api/v1/domains/{domain_id},admin,200,
 "See the project, its domains, rules, stats",domain.read,GET,/api/v1/domains/{domain_id},non-member,404,
@@ -28,6 +31,7 @@ action,call,method,path,principal,status,required_role
 "See the project, its domains, rules, stats",domain.read,GET,/api/v1/domains/{domain_id},token-of-other-project,404,
 "See the project, its domains, rules, stats",rule.list,GET,/api/v1/domains/{domain_id}/rules,viewer,200,
 "See the project, its domains, rules, stats",rule.list,GET,/api/v1/domains/{domain_id}/rules,editor,200,
+"See the project, its domains, rules, stats",rule.list,GET,/api/v1/domains/{domain_id}/rules,manager,200,
 "See the project, its domains, rules, stats",rule.list,GET,/api/v1/domains/{domain_id}/rules,owner,200,
 "See the project, its domains, rules, stats",rule.list,GET,/api/v1/domains/{domain_id}/rules,admin,200,
 "See the project, its domains, rules, stats",rule.list,GET,/api/v1/domains/{domain_id}/rules,non-member,404,
@@ -37,6 +41,7 @@ action,call,method,path,principal,status,required_role
 "See the project, its domains, rules, stats",rule.list,GET,/api/v1/domains/{domain_id}/rules,token-of-other-project,404,
 "See the project, its domains, rules, stats",rule.read,GET,/api/v1/domains/{domain_id}/rules/{rule_id},viewer,200,
 "See the project, its domains, rules, stats",rule.read,GET,/api/v1/domains/{domain_id}/rules/{rule_id},editor,200,
+"See the project, its domains, rules, stats",rule.read,GET,/api/v1/domains/{domain_id}/rules/{rule_id},manager,200,
 "See the project, its domains, rules, stats",rule.read,GET,/api/v1/domains/{domain_id}/rules/{rule_id},owner,200,
 "See the project, its domains, rules, stats",rule.read,GET,/api/v1/domains/{domain_id}/rules/{rule_id},admin,200,
 "See the project, its domains, rules, stats",rule.read,GET,/api/v1/domains/{domain_id}/rules/{rule_id},non-member,404,
@@ -46,6 +51,7 @@ action,call,method,path,principal,status,required_role
 "See the project, its domains, rules, stats",rule.read,GET,/api/v1/domains/{domain_id}/rules/{rule_id},token-of-other-project,404,
 "See the project, its domains, rules, stats",stats.domain,GET,/api/v1/domains/{domain_id}/stats,viewer,200,
 "See the project, its domains, rules, stats",stats.domain,GET,/api/v1/domains/{domain_id}/stats,editor,200,
+"See the project, its domains, rules, stats",stats.domain,GET,/api/v1/domains/{domain_id}/stats,manager,200,
 "See the project, its domains, rules, stats",stats.domain,GET,/api/v1/domains/{domain_id}/stats,owner,200,
 "See the project, its domains, rules, stats",stats.domain,GET,/api/v1/domains/{domain_id}/stats,admin,200,
 "See the project, its domains, rules, stats",stats.domain,GET,/api/v1/domains/{domain_id}/stats,non-member,404,
@@ -55,6 +61,7 @@ action,call,method,path,principal,status,required_role
 "See the project, its domains, rules, stats",stats.domain,GET,/api/v1/domains/{domain_id}/stats,token-of-other-project,404,
 "See the project, its domains, rules, stats",stats.rule,GET,/api/v1/domains/{domain_id}/rules/{rule_id}/stats,viewer,200,
 "See the project, its domains, rules, stats",stats.rule,GET,/api/v1/domains/{domain_id}/rules/{rule_id}/stats,editor,200,
+"See the project, its domains, rules, stats",stats.rule,GET,/api/v1/domains/{domain_id}/rules/{rule_id}/stats,manager,200,
 "See the project, its domains, rules, stats",stats.rule,GET,/api/v1/domains/{domain_id}/rules/{rule_id}/stats,owner,200,
 "See the project, its domains, rules, stats",stats.rule,GET,/api/v1/domains/{domain_id}/rules/{rule_id}/stats,admin,200,
 "See the project, its domains, rules, stats",stats.rule,GET,/api/v1/domains/{domain_id}/rules/{rule_id}/stats,non-member,404,
@@ -64,6 +71,7 @@ action,call,method,path,principal,status,required_role
 "See the project, its domains, rules, stats",stats.rule,GET,/api/v1/domains/{domain_id}/rules/{rule_id}/stats,token-of-other-project,404,
 "See the project, its domains, rules, stats",stats.unmatched,GET,/api/v1/domains/{domain_id}/unmatched,viewer,200,
 "See the project, its domains, rules, stats",stats.unmatched,GET,/api/v1/domains/{domain_id}/unmatched,editor,200,
+"See the project, its domains, rules, stats",stats.unmatched,GET,/api/v1/domains/{domain_id}/unmatched,manager,200,
 "See the project, its domains, rules, stats",stats.unmatched,GET,/api/v1/domains/{domain_id}/unmatched,owner,200,
 "See the project, its domains, rules, stats",stats.unmatched,GET,/api/v1/domains/{domain_id}/unmatched,admin,200,
 "See the project, its domains, rules, stats",stats.unmatched,GET,/api/v1/domains/{domain_id}/unmatched,non-member,404,
@@ -73,6 +81,7 @@ action,call,method,path,principal,status,required_role
 "See the project, its domains, rules, stats",stats.unmatched,GET,/api/v1/domains/{domain_id}/unmatched,token-of-other-project,404,
 "Use the URL tester, export CSV",domain.test,POST,/api/v1/domains/{domain_id}/test,viewer,200,
 "Use the URL tester, export CSV",domain.test,POST,/api/v1/domains/{domain_id}/test,editor,200,
+"Use the URL tester, export CSV",domain.test,POST,/api/v1/domains/{domain_id}/test,manager,200,
 "Use the URL tester, export CSV",domain.test,POST,/api/v1/domains/{domain_id}/test,owner,200,
 "Use the URL tester, export CSV",domain.test,POST,/api/v1/domains/{domain_id}/test,admin,200,
 "Use the URL tester, export CSV",domain.test,POST,/api/v1/domains/{domain_id}/test,non-member,404,
@@ -82,6 +91,7 @@ action,call,method,path,principal,status,required_role
 "Use the URL tester, export CSV",domain.test,POST,/api/v1/domains/{domain_id}/test,token-of-other-project,404,
 "Use the URL tester, export CSV",rule.export,GET,/api/v1/domains/{domain_id}/rules.csv,viewer,200,
 "Use the URL tester, export CSV",rule.export,GET,/api/v1/domains/{domain_id}/rules.csv,editor,200,
+"Use the URL tester, export CSV",rule.export,GET,/api/v1/domains/{domain_id}/rules.csv,manager,200,
 "Use the URL tester, export CSV",rule.export,GET,/api/v1/domains/{domain_id}/rules.csv,owner,200,
 "Use the URL tester, export CSV",rule.export,GET,/api/v1/domains/{domain_id}/rules.csv,admin,200,
 "Use the URL tester, export CSV",rule.export,GET,/api/v1/domains/{domain_id}/rules.csv,non-member,404,
@@ -91,6 +101,7 @@ action,call,method,path,principal,status,required_role
 "Use the URL tester, export CSV",rule.export,GET,/api/v1/domains/{domain_id}/rules.csv,token-of-other-project,404,
 "Create, edit, reorder, disable, delete rules, import CSV",rule.create,POST,/api/v1/domains/{domain_id}/rules,viewer,403,editor
 "Create, edit, reorder, disable, delete rules, import CSV",rule.create,POST,/api/v1/domains/{domain_id}/rules,editor,201,
+"Create, edit, reorder, disable, delete rules, import CSV",rule.create,POST,/api/v1/domains/{domain_id}/rules,manager,201,
 "Create, edit, reorder, disable, delete rules, import CSV",rule.create,POST,/api/v1/domains/{domain_id}/rules,owner,201,
 "Create, edit, reorder, disable, delete rules, import CSV",rule.create,POST,/api/v1/domains/{domain_id}/rules,admin,201,
 "Create, edit, reorder, disable, delete rules, import CSV",rule.create,POST,/api/v1/domains/{domain_id}/rules,non-member,404,
@@ -100,6 +111,7 @@ action,call,method,path,principal,status,required_role
 "Create, edit, reorder, disable, delete rules, import CSV",rule.create,POST,/api/v1/domains/{domain_id}/rules,token-of-other-project,404,
 "Create, edit, reorder, disable, delete rules, import CSV",rule.update,PATCH,/api/v1/domains/{domain_id}/rules/{rule_id},viewer,403,editor
 "Create, edit, reorder, disable, delete rules, import CSV",rule.update,PATCH,/api/v1/domains/{domain_id}/rules/{rule_id},editor,200,
+"Create, edit, reorder, disable, delete rules, import CSV",rule.update,PATCH,/api/v1/domains/{domain_id}/rules/{rule_id},manager,200,
 "Create, edit, reorder, disable, delete rules, import CSV",rule.update,PATCH,/api/v1/domains/{domain_id}/rules/{rule_id},owner,200,
 "Create, edit, reorder, disable, delete rules, import CSV",rule.update,PATCH,/api/v1/domains/{domain_id}/rules/{rule_id},admin,200,
 "Create, edit, reorder, disable, delete rules, import CSV",rule.update,PATCH,/api/v1/domains/{domain_id}/rules/{rule_id},non-member,404,
@@ -109,6 +121,7 @@ action,call,method,path,principal,status,required_role
 "Create, edit, reorder, disable, delete rules, import CSV",rule.update,PATCH,/api/v1/domains/{domain_id}/rules/{rule_id},token-of-other-project,404,
 "Create, edit, reorder, disable, delete rules, import CSV",rule.reorder,PUT,/api/v1/domains/{domain_id}/rules/order,viewer,403,editor
 "Create, edit, reorder, disable, delete rules, import CSV",rule.reorder,PUT,/api/v1/domains/{domain_id}/rules/order,editor,204,
+"Create, edit, reorder, disable, delete rules, import CSV",rule.reorder,PUT,/api/v1/domains/{domain_id}/rules/order,manager,204,
 "Create, edit, reorder, disable, delete rules, import CSV",rule.reorder,PUT,/api/v1/domains/{domain_id}/rules/order,owner,204,
 "Create, edit, reorder, disable, delete rules, import CSV",rule.reorder,PUT,/api/v1/domains/{domain_id}/rules/order,admin,204,
 "Create, edit, reorder, disable, delete rules, import CSV",rule.reorder,PUT,/api/v1/domains/{domain_id}/rules/order,non-member,404,
@@ -118,6 +131,7 @@ action,call,method,path,principal,status,required_role
 "Create, edit, reorder, disable, delete rules, import CSV",rule.reorder,PUT,/api/v1/domains/{domain_id}/rules/order,token-of-other-project,404,
 "Create, edit, reorder, disable, delete rules, import CSV",rule.disable,PATCH,/api/v1/domains/{domain_id}/rules/{rule_id},viewer,403,editor
 "Create, edit, reorder, disable, delete rules, import CSV",rule.disable,PATCH,/api/v1/domains/{domain_id}/rules/{rule_id},editor,200,
+"Create, edit, reorder, disable, delete rules, import CSV",rule.disable,PATCH,/api/v1/domains/{domain_id}/rules/{rule_id},manager,200,
 "Create, edit, reorder, disable, delete rules, import CSV",rule.disable,PATCH,/api/v1/domains/{domain_id}/rules/{rule_id},owner,200,
 "Create, edit, reorder, disable, delete rules, import CSV",rule.disable,PATCH,/api/v1/domains/{domain_id}/rules/{rule_id},admin,200,
 "Create, edit, reorder, disable, delete rules, import CSV",rule.disable,PATCH,/api/v1/domains/{domain_id}/rules/{rule_id},non-member,404,
@@ -127,6 +141,7 @@ action,call,method,path,principal,status,required_role
 "Create, edit, reorder, disable, delete rules, import CSV",rule.disable,PATCH,/api/v1/domains/{domain_id}/rules/{rule_id},token-of-other-project,404,
 "Create, edit, reorder, disable, delete rules, import CSV",rule.delete,DELETE,/api/v1/domains/{domain_id}/rules/{rule_id},viewer,403,editor
 "Create, edit, reorder, disable, delete rules, import CSV",rule.delete,DELETE,/api/v1/domains/{domain_id}/rules/{rule_id},editor,204,
+"Create, edit, reorder, disable, delete rules, import CSV",rule.delete,DELETE,/api/v1/domains/{domain_id}/rules/{rule_id},manager,204,
 "Create, edit, reorder, disable, delete rules, import CSV",rule.delete,DELETE,/api/v1/domains/{domain_id}/rules/{rule_id},owner,204,
 "Create, edit, reorder, disable, delete rules, import CSV",rule.delete,DELETE,/api/v1/domains/{domain_id}/rules/{rule_id},admin,204,
 "Create, edit, reorder, disable, delete rules, import CSV",rule.delete,DELETE,/api/v1/domains/{domain_id}/rules/{rule_id},non-member,404,
@@ -136,6 +151,7 @@ action,call,method,path,principal,status,required_role
 "Create, edit, reorder, disable, delete rules, import CSV",rule.delete,DELETE,/api/v1/domains/{domain_id}/rules/{rule_id},token-of-other-project,404,
 "Create, edit, reorder, disable, delete rules, import CSV",rule.replace,PUT,/api/v1/domains/{domain_id}/rules,viewer,403,editor
 "Create, edit, reorder, disable, delete rules, import CSV",rule.replace,PUT,/api/v1/domains/{domain_id}/rules,editor,200,
+"Create, edit, reorder, disable, delete rules, import CSV",rule.replace,PUT,/api/v1/domains/{domain_id}/rules,manager,200,
 "Create, edit, reorder, disable, delete rules, import CSV",rule.replace,PUT,/api/v1/domains/{domain_id}/rules,owner,200,
 "Create, edit, reorder, disable, delete rules, import CSV",rule.replace,PUT,/api/v1/domains/{domain_id}/rules,admin,200,
 "Create, edit, reorder, disable, delete rules, import CSV",rule.replace,PUT,/api/v1/domains/{domain_id}/rules,non-member,404,
@@ -145,6 +161,7 @@ action,call,method,path,principal,status,required_role
 "Create, edit, reorder, disable, delete rules, import CSV",rule.replace,PUT,/api/v1/domains/{domain_id}/rules,token-of-other-project,404,
 Edit a domain's default target and flags,domain.update,PATCH,/api/v1/domains/{domain_id},viewer,403,editor
 Edit a domain's default target and flags,domain.update,PATCH,/api/v1/domains/{domain_id},editor,200,
+Edit a domain's default target and flags,domain.update,PATCH,/api/v1/domains/{domain_id},manager,200,
 Edit a domain's default target and flags,domain.update,PATCH,/api/v1/domains/{domain_id},owner,200,
 Edit a domain's default target and flags,domain.update,PATCH,/api/v1/domains/{domain_id},admin,200,
 Edit a domain's default target and flags,domain.update,PATCH,/api/v1/domains/{domain_id},non-member,404,
@@ -152,71 +169,79 @@ Edit a domain's default target and flags,domain.update,PATCH,/api/v1/domains/{do
 Edit a domain's default target and flags,domain.update,PATCH,/api/v1/domains/{domain_id},token-editor,200,
 Edit a domain's default target and flags,domain.update,PATCH,/api/v1/domains/{domain_id},token-viewer,403,editor
 Edit a domain's default target and flags,domain.update,PATCH,/api/v1/domains/{domain_id},token-of-other-project,404,
-"Add, transfer or remove domains",domain.add,POST,/api/v1/projects/{project_id}/domains,viewer,403,owner
-"Add, transfer or remove domains",domain.add,POST,/api/v1/projects/{project_id}/domains,editor,403,owner
+"Add, transfer or remove domains",domain.add,POST,/api/v1/projects/{project_id}/domains,viewer,403,manager
+"Add, transfer or remove domains",domain.add,POST,/api/v1/projects/{project_id}/domains,editor,403,manager
+"Add, transfer or remove domains",domain.add,POST,/api/v1/projects/{project_id}/domains,manager,201,
 "Add, transfer or remove domains",domain.add,POST,/api/v1/projects/{project_id}/domains,owner,201,
 "Add, transfer or remove domains",domain.add,POST,/api/v1/projects/{project_id}/domains,admin,201,
 "Add, transfer or remove domains",domain.add,POST,/api/v1/projects/{project_id}/domains,non-member,404,
 "Add, transfer or remove domains",domain.add,POST,/api/v1/projects/{project_id}/domains,unauthenticated,401,
-"Add, transfer or remove domains",domain.add,POST,/api/v1/projects/{project_id}/domains,token-editor,403,owner
-"Add, transfer or remove domains",domain.add,POST,/api/v1/projects/{project_id}/domains,token-viewer,403,owner
+"Add, transfer or remove domains",domain.add,POST,/api/v1/projects/{project_id}/domains,token-editor,403,manager
+"Add, transfer or remove domains",domain.add,POST,/api/v1/projects/{project_id}/domains,token-viewer,403,manager
 "Add, transfer or remove domains",domain.add,POST,/api/v1/projects/{project_id}/domains,token-of-other-project,404,
-"Add, transfer or remove domains",domain.include_www,PATCH,/api/v1/domains/{domain_id},viewer,403,owner
-"Add, transfer or remove domains",domain.include_www,PATCH,/api/v1/domains/{domain_id},editor,403,owner
+"Add, transfer or remove domains",domain.include_www,PATCH,/api/v1/domains/{domain_id},viewer,403,manager
+"Add, transfer or remove domains",domain.include_www,PATCH,/api/v1/domains/{domain_id},editor,403,manager
+"Add, transfer or remove domains",domain.include_www,PATCH,/api/v1/domains/{domain_id},manager,200,
 "Add, transfer or remove domains",domain.include_www,PATCH,/api/v1/domains/{domain_id},owner,200,
 "Add, transfer or remove domains",domain.include_www,PATCH,/api/v1/domains/{domain_id},admin,200,
 "Add, transfer or remove domains",domain.include_www,PATCH,/api/v1/domains/{domain_id},non-member,404,
 "Add, transfer or remove domains",domain.include_www,PATCH,/api/v1/domains/{domain_id},unauthenticated,401,
-"Add, transfer or remove domains",domain.include_www,PATCH,/api/v1/domains/{domain_id},token-editor,403,owner
-"Add, transfer or remove domains",domain.include_www,PATCH,/api/v1/domains/{domain_id},token-viewer,403,owner
+"Add, transfer or remove domains",domain.include_www,PATCH,/api/v1/domains/{domain_id},token-editor,403,manager
+"Add, transfer or remove domains",domain.include_www,PATCH,/api/v1/domains/{domain_id},token-viewer,403,manager
 "Add, transfer or remove domains",domain.include_www,PATCH,/api/v1/domains/{domain_id},token-of-other-project,404,
-"Add, transfer or remove domains",domain.check,POST,/api/v1/domains/{domain_id}/check,viewer,403,owner
-"Add, transfer or remove domains",domain.check,POST,/api/v1/domains/{domain_id}/check,editor,403,owner
+"Add, transfer or remove domains",domain.check,POST,/api/v1/domains/{domain_id}/check,viewer,403,manager
+"Add, transfer or remove domains",domain.check,POST,/api/v1/domains/{domain_id}/check,editor,403,manager
+"Add, transfer or remove domains",domain.check,POST,/api/v1/domains/{domain_id}/check,manager,200,
 "Add, transfer or remove domains",domain.check,POST,/api/v1/domains/{domain_id}/check,owner,200,
 "Add, transfer or remove domains",domain.check,POST,/api/v1/domains/{domain_id}/check,admin,200,
 "Add, transfer or remove domains",domain.check,POST,/api/v1/domains/{domain_id}/check,non-member,404,
 "Add, transfer or remove domains",domain.check,POST,/api/v1/domains/{domain_id}/check,unauthenticated,401,
-"Add, transfer or remove domains",domain.check,POST,/api/v1/domains/{domain_id}/check,token-editor,403,owner
-"Add, transfer or remove domains",domain.check,POST,/api/v1/domains/{domain_id}/check,token-viewer,403,owner
+"Add, transfer or remove domains",domain.check,POST,/api/v1/domains/{domain_id}/check,token-editor,403,manager
+"Add, transfer or remove domains",domain.check,POST,/api/v1/domains/{domain_id}/check,token-viewer,403,manager
 "Add, transfer or remove domains",domain.check,POST,/api/v1/domains/{domain_id}/check,token-of-other-project,404,
-"Add, transfer or remove domains",transfer.list,GET,/api/v1/projects/{project_id}/transfers,viewer,403,owner
-"Add, transfer or remove domains",transfer.list,GET,/api/v1/projects/{project_id}/transfers,editor,403,owner
+"Add, transfer or remove domains",transfer.list,GET,/api/v1/projects/{project_id}/transfers,viewer,403,manager
+"Add, transfer or remove domains",transfer.list,GET,/api/v1/projects/{project_id}/transfers,editor,403,manager
+"Add, transfer or remove domains",transfer.list,GET,/api/v1/projects/{project_id}/transfers,manager,200,
 "Add, transfer or remove domains",transfer.list,GET,/api/v1/projects/{project_id}/transfers,owner,200,
 "Add, transfer or remove domains",transfer.list,GET,/api/v1/projects/{project_id}/transfers,admin,200,
 "Add, transfer or remove domains",transfer.list,GET,/api/v1/projects/{project_id}/transfers,non-member,404,
 "Add, transfer or remove domains",transfer.list,GET,/api/v1/projects/{project_id}/transfers,unauthenticated,401,
-"Add, transfer or remove domains",transfer.list,GET,/api/v1/projects/{project_id}/transfers,token-editor,403,owner
-"Add, transfer or remove domains",transfer.list,GET,/api/v1/projects/{project_id}/transfers,token-viewer,403,owner
+"Add, transfer or remove domains",transfer.list,GET,/api/v1/projects/{project_id}/transfers,token-editor,403,manager
+"Add, transfer or remove domains",transfer.list,GET,/api/v1/projects/{project_id}/transfers,token-viewer,403,manager
 "Add, transfer or remove domains",transfer.list,GET,/api/v1/projects/{project_id}/transfers,token-of-other-project,404,
-"Add, transfer or remove domains",transfer.check,POST,/api/v1/projects/{project_id}/transfers/{transfer_id}/check,viewer,403,owner
-"Add, transfer or remove domains",transfer.check,POST,/api/v1/projects/{project_id}/transfers/{transfer_id}/check,editor,403,owner
+"Add, transfer or remove domains",transfer.check,POST,/api/v1/projects/{project_id}/transfers/{transfer_id}/check,viewer,403,manager
+"Add, transfer or remove domains",transfer.check,POST,/api/v1/projects/{project_id}/transfers/{transfer_id}/check,editor,403,manager
+"Add, transfer or remove domains",transfer.check,POST,/api/v1/projects/{project_id}/transfers/{transfer_id}/check,manager,200,
 "Add, transfer or remove domains",transfer.check,POST,/api/v1/projects/{project_id}/transfers/{transfer_id}/check,owner,200,
 "Add, transfer or remove domains",transfer.check,POST,/api/v1/projects/{project_id}/transfers/{transfer_id}/check,admin,200,
 "Add, transfer or remove domains",transfer.check,POST,/api/v1/projects/{project_id}/transfers/{transfer_id}/check,non-member,404,
 "Add, transfer or remove domains",transfer.check,POST,/api/v1/projects/{project_id}/transfers/{transfer_id}/check,unauthenticated,401,
-"Add, transfer or remove domains",transfer.check,POST,/api/v1/projects/{project_id}/transfers/{transfer_id}/check,token-editor,403,owner
-"Add, transfer or remove domains",transfer.check,POST,/api/v1/projects/{project_id}/transfers/{transfer_id}/check,token-viewer,403,owner
+"Add, transfer or remove domains",transfer.check,POST,/api/v1/projects/{project_id}/transfers/{transfer_id}/check,token-editor,403,manager
+"Add, transfer or remove domains",transfer.check,POST,/api/v1/projects/{project_id}/transfers/{transfer_id}/check,token-viewer,403,manager
 "Add, transfer or remove domains",transfer.check,POST,/api/v1/projects/{project_id}/transfers/{transfer_id}/check,token-of-other-project,404,
-"Add, transfer or remove domains",transfer.cancel,DELETE,/api/v1/projects/{project_id}/transfers/{transfer_id},viewer,403,owner
-"Add, transfer or remove domains",transfer.cancel,DELETE,/api/v1/projects/{project_id}/transfers/{transfer_id},editor,403,owner
+"Add, transfer or remove domains",transfer.cancel,DELETE,/api/v1/projects/{project_id}/transfers/{transfer_id},viewer,403,manager
+"Add, transfer or remove domains",transfer.cancel,DELETE,/api/v1/projects/{project_id}/transfers/{transfer_id},editor,403,manager
+"Add, transfer or remove domains",transfer.cancel,DELETE,/api/v1/projects/{project_id}/transfers/{transfer_id},manager,204,
 "Add, transfer or remove domains",transfer.cancel,DELETE,/api/v1/projects/{project_id}/transfers/{transfer_id},owner,204,
 "Add, transfer or remove domains",transfer.cancel,DELETE,/api/v1/projects/{project_id}/transfers/{transfer_id},admin,204,
 "Add, transfer or remove domains",transfer.cancel,DELETE,/api/v1/projects/{project_id}/transfers/{transfer_id},non-member,404,
 "Add, transfer or remove domains",transfer.cancel,DELETE,/api/v1/projects/{project_id}/transfers/{transfer_id},unauthenticated,401,
-"Add, transfer or remove domains",transfer.cancel,DELETE,/api/v1/projects/{project_id}/transfers/{transfer_id},token-editor,403,owner
-"Add, transfer or remove domains",transfer.cancel,DELETE,/api/v1/projects/{project_id}/transfers/{transfer_id},token-viewer,403,owner
+"Add, transfer or remove domains",transfer.cancel,DELETE,/api/v1/projects/{project_id}/transfers/{transfer_id},token-editor,403,manager
+"Add, transfer or remove domains",transfer.cancel,DELETE,/api/v1/projects/{project_id}/transfers/{transfer_id},token-viewer,403,manager
 "Add, transfer or remove domains",transfer.cancel,DELETE,/api/v1/projects/{project_id}/transfers/{transfer_id},token-of-other-project,404,
-"Add, transfer or remove domains",domain.remove,DELETE,/api/v1/domains/{domain_id},viewer,403,owner
-"Add, transfer or remove domains",domain.remove,DELETE,/api/v1/domains/{domain_id},editor,403,owner
+"Add, transfer or remove domains",domain.remove,DELETE,/api/v1/domains/{domain_id},viewer,403,manager
+"Add, transfer or remove domains",domain.remove,DELETE,/api/v1/domains/{domain_id},editor,403,manager
+"Add, transfer or remove domains",domain.remove,DELETE,/api/v1/domains/{domain_id},manager,204,
 "Add, transfer or remove domains",domain.remove,DELETE,/api/v1/domains/{domain_id},owner,204,
 "Add, transfer or remove domains",domain.remove,DELETE,/api/v1/domains/{domain_id},admin,204,
 "Add, transfer or remove domains",domain.remove,DELETE,/api/v1/domains/{domain_id},non-member,404,
 "Add, transfer or remove domains",domain.remove,DELETE,/api/v1/domains/{domain_id},unauthenticated,401,
-"Add, transfer or remove domains",domain.remove,DELETE,/api/v1/domains/{domain_id},token-editor,403,owner
-"Add, transfer or remove domains",domain.remove,DELETE,/api/v1/domains/{domain_id},token-viewer,403,owner
+"Add, transfer or remove domains",domain.remove,DELETE,/api/v1/domains/{domain_id},token-editor,403,manager
+"Add, transfer or remove domains",domain.remove,DELETE,/api/v1/domains/{domain_id},token-viewer,403,manager
 "Add, transfer or remove domains",domain.remove,DELETE,/api/v1/domains/{domain_id},token-of-other-project,404,
 "Move a domain directly (0004, admins only)",domain.move,POST,/api/v1/domains/{domain_id}/move,viewer,403,admin
 "Move a domain directly (0004, admins only)",domain.move,POST,/api/v1/domains/{domain_id}/move,editor,403,admin
+"Move a domain directly (0004, admins only)",domain.move,POST,/api/v1/domains/{domain_id}/move,manager,403,admin
 "Move a domain directly (0004, admins only)",domain.move,POST,/api/v1/domains/{domain_id}/move,owner,403,admin
 "Move a domain directly (0004, admins only)",domain.move,POST,/api/v1/domains/{domain_id}/move,admin,200,
 "Move a domain directly (0004, admins only)",domain.move,POST,/api/v1/domains/{domain_id}/move,non-member,404,
@@ -226,6 +251,7 @@ Edit a domain's default target and flags,domain.update,PATCH,/api/v1/domains/{do
 "Move a domain directly (0004, admins only)",domain.move,POST,/api/v1/domains/{domain_id}/move,token-of-other-project,404,
 "Invite members, change roles, remove members",member.list,GET,/api/v1/projects/{project_id}/members,viewer,403,owner
 "Invite members, change roles, remove members",member.list,GET,/api/v1/projects/{project_id}/members,editor,403,owner
+"Invite members, change roles, remove members",member.list,GET,/api/v1/projects/{project_id}/members,manager,403,owner
 "Invite members, change roles, remove members",member.list,GET,/api/v1/projects/{project_id}/members,owner,200,
 "Invite members, change roles, remove members",member.list,GET,/api/v1/projects/{project_id}/members,admin,200,
 "Invite members, change roles, remove members",member.list,GET,/api/v1/projects/{project_id}/members,non-member,404,
@@ -235,6 +261,7 @@ Edit a domain's default target and flags,domain.update,PATCH,/api/v1/domains/{do
 "Invite members, change roles, remove members",member.list,GET,/api/v1/projects/{project_id}/members,token-of-other-project,404,
 "Invite members, change roles, remove members",invite.list,GET,/api/v1/projects/{project_id}/invites,viewer,403,owner
 "Invite members, change roles, remove members",invite.list,GET,/api/v1/projects/{project_id}/invites,editor,403,owner
+"Invite members, change roles, remove members",invite.list,GET,/api/v1/projects/{project_id}/invites,manager,403,owner
 "Invite members, change roles, remove members",invite.list,GET,/api/v1/projects/{project_id}/invites,owner,200,
 "Invite members, change roles, remove members",invite.list,GET,/api/v1/projects/{project_id}/invites,admin,200,
 "Invite members, change roles, remove members",invite.list,GET,/api/v1/projects/{project_id}/invites,non-member,404,
@@ -244,6 +271,7 @@ Edit a domain's default target and flags,domain.update,PATCH,/api/v1/domains/{do
 "Invite members, change roles, remove members",invite.list,GET,/api/v1/projects/{project_id}/invites,token-of-other-project,404,
 "Invite members, change roles, remove members",invite.create,POST,/api/v1/projects/{project_id}/invites,viewer,403,owner
 "Invite members, change roles, remove members",invite.create,POST,/api/v1/projects/{project_id}/invites,editor,403,owner
+"Invite members, change roles, remove members",invite.create,POST,/api/v1/projects/{project_id}/invites,manager,403,owner
 "Invite members, change roles, remove members",invite.create,POST,/api/v1/projects/{project_id}/invites,owner,201,
 "Invite members, change roles, remove members",invite.create,POST,/api/v1/projects/{project_id}/invites,admin,201,
 "Invite members, change roles, remove members",invite.create,POST,/api/v1/projects/{project_id}/invites,non-member,404,
@@ -253,6 +281,7 @@ Edit a domain's default target and flags,domain.update,PATCH,/api/v1/domains/{do
 "Invite members, change roles, remove members",invite.create,POST,/api/v1/projects/{project_id}/invites,token-of-other-project,404,
 "Invite members, change roles, remove members",invite.revoke,DELETE,/api/v1/projects/{project_id}/invites/{invite_id},viewer,403,owner
 "Invite members, change roles, remove members",invite.revoke,DELETE,/api/v1/projects/{project_id}/invites/{invite_id},editor,403,owner
+"Invite members, change roles, remove members",invite.revoke,DELETE,/api/v1/projects/{project_id}/invites/{invite_id},manager,403,owner
 "Invite members, change roles, remove members",invite.revoke,DELETE,/api/v1/projects/{project_id}/invites/{invite_id},owner,204,
 "Invite members, change roles, remove members",invite.revoke,DELETE,/api/v1/projects/{project_id}/invites/{invite_id},admin,204,
 "Invite members, change roles, remove members",invite.revoke,DELETE,/api/v1/projects/{project_id}/invites/{invite_id},non-member,404,
@@ -262,6 +291,7 @@ Edit a domain's default target and flags,domain.update,PATCH,/api/v1/domains/{do
 "Invite members, change roles, remove members",invite.revoke,DELETE,/api/v1/projects/{project_id}/invites/{invite_id},token-of-other-project,404,
 "Invite members, change roles, remove members",member.update,PATCH,/api/v1/projects/{project_id}/members/{user_id},viewer,403,owner
 "Invite members, change roles, remove members",member.update,PATCH,/api/v1/projects/{project_id}/members/{user_id},editor,403,owner
+"Invite members, change roles, remove members",member.update,PATCH,/api/v1/projects/{project_id}/members/{user_id},manager,403,owner
 "Invite members, change roles, remove members",member.update,PATCH,/api/v1/projects/{project_id}/members/{user_id},owner,200,
 "Invite members, change roles, remove members",member.update,PATCH,/api/v1/projects/{project_id}/members/{user_id},admin,200,
 "Invite members, change roles, remove members",member.update,PATCH,/api/v1/projects/{project_id}/members/{user_id},non-member,404,
@@ -271,6 +301,7 @@ Edit a domain's default target and flags,domain.update,PATCH,/api/v1/domains/{do
 "Invite members, change roles, remove members",member.update,PATCH,/api/v1/projects/{project_id}/members/{user_id},token-of-other-project,404,
 "Invite members, change roles, remove members",member.remove,DELETE,/api/v1/projects/{project_id}/members/{user_id},viewer,403,owner
 "Invite members, change roles, remove members",member.remove,DELETE,/api/v1/projects/{project_id}/members/{user_id},editor,403,owner
+"Invite members, change roles, remove members",member.remove,DELETE,/api/v1/projects/{project_id}/members/{user_id},manager,403,owner
 "Invite members, change roles, remove members",member.remove,DELETE,/api/v1/projects/{project_id}/members/{user_id},owner,204,
 "Invite members, change roles, remove members",member.remove,DELETE,/api/v1/projects/{project_id}/members/{user_id},admin,204,
 "Invite members, change roles, remove members",member.remove,DELETE,/api/v1/projects/{project_id}/members/{user_id},non-member,404,
@@ -280,6 +311,7 @@ Edit a domain's default target and flags,domain.update,PATCH,/api/v1/domains/{do
 "Invite members, change roles, remove members",member.remove,DELETE,/api/v1/projects/{project_id}/members/{user_id},token-of-other-project,404,
 Create and revoke project API tokens,token.list,GET,/api/v1/projects/{project_id}/tokens,viewer,403,owner
 Create and revoke project API tokens,token.list,GET,/api/v1/projects/{project_id}/tokens,editor,403,owner
+Create and revoke project API tokens,token.list,GET,/api/v1/projects/{project_id}/tokens,manager,403,owner
 Create and revoke project API tokens,token.list,GET,/api/v1/projects/{project_id}/tokens,owner,200,
 Create and revoke project API tokens,token.list,GET,/api/v1/projects/{project_id}/tokens,admin,200,
 Create and revoke project API tokens,token.list,GET,/api/v1/projects/{project_id}/tokens,non-member,404,
@@ -289,6 +321,7 @@ Create and revoke project API tokens,token.list,GET,/api/v1/projects/{project_id
 Create and revoke project API tokens,token.list,GET,/api/v1/projects/{project_id}/tokens,token-of-other-project,404,
 Create and revoke project API tokens,token.create,POST,/api/v1/projects/{project_id}/tokens,viewer,403,owner
 Create and revoke project API tokens,token.create,POST,/api/v1/projects/{project_id}/tokens,editor,403,owner
+Create and revoke project API tokens,token.create,POST,/api/v1/projects/{project_id}/tokens,manager,403,owner
 Create and revoke project API tokens,token.create,POST,/api/v1/projects/{project_id}/tokens,owner,201,
 Create and revoke project API tokens,token.create,POST,/api/v1/projects/{project_id}/tokens,admin,201,
 Create and revoke project API tokens,token.create,POST,/api/v1/projects/{project_id}/tokens,non-member,404,
@@ -298,6 +331,7 @@ Create and revoke project API tokens,token.create,POST,/api/v1/projects/{project
 Create and revoke project API tokens,token.create,POST,/api/v1/projects/{project_id}/tokens,token-of-other-project,404,
 Create and revoke project API tokens,token.revoke,DELETE,/api/v1/projects/{project_id}/tokens/{token_id},viewer,403,owner
 Create and revoke project API tokens,token.revoke,DELETE,/api/v1/projects/{project_id}/tokens/{token_id},editor,403,owner
+Create and revoke project API tokens,token.revoke,DELETE,/api/v1/projects/{project_id}/tokens/{token_id},manager,403,owner
 Create and revoke project API tokens,token.revoke,DELETE,/api/v1/projects/{project_id}/tokens/{token_id},owner,204,
 Create and revoke project API tokens,token.revoke,DELETE,/api/v1/projects/{project_id}/tokens/{token_id},admin,204,
 Create and revoke project API tokens,token.revoke,DELETE,/api/v1/projects/{project_id}/tokens/{token_id},non-member,404,
@@ -307,6 +341,7 @@ Create and revoke project API tokens,token.revoke,DELETE,/api/v1/projects/{proje
 Create and revoke project API tokens,token.revoke,DELETE,/api/v1/projects/{project_id}/tokens/{token_id},token-of-other-project,404,
 Read the project audit log,audit.read,GET,/api/v1/projects/{project_id}/audit,viewer,403,owner
 Read the project audit log,audit.read,GET,/api/v1/projects/{project_id}/audit,editor,403,owner
+Read the project audit log,audit.read,GET,/api/v1/projects/{project_id}/audit,manager,403,owner
 Read the project audit log,audit.read,GET,/api/v1/projects/{project_id}/audit,owner,200,
 Read the project audit log,audit.read,GET,/api/v1/projects/{project_id}/audit,admin,200,
 Read the project audit log,audit.read,GET,/api/v1/projects/{project_id}/audit,non-member,404,
@@ -316,6 +351,7 @@ Read the project audit log,audit.read,GET,/api/v1/projects/{project_id}/audit,to
 Read the project audit log,audit.read,GET,/api/v1/projects/{project_id}/audit,token-of-other-project,404,
 Rename or delete the project,project.rename,PATCH,/api/v1/projects/{project_id},viewer,403,owner
 Rename or delete the project,project.rename,PATCH,/api/v1/projects/{project_id},editor,403,owner
+Rename or delete the project,project.rename,PATCH,/api/v1/projects/{project_id},manager,403,owner
 Rename or delete the project,project.rename,PATCH,/api/v1/projects/{project_id},owner,200,
 Rename or delete the project,project.rename,PATCH,/api/v1/projects/{project_id},admin,200,
 Rename or delete the project,project.rename,PATCH,/api/v1/projects/{project_id},non-member,404,
@@ -325,6 +361,7 @@ Rename or delete the project,project.rename,PATCH,/api/v1/projects/{project_id},
 Rename or delete the project,project.rename,PATCH,/api/v1/projects/{project_id},token-of-other-project,404,
 Rename or delete the project,project.delete,DELETE,/api/v1/projects/{project_id},viewer,403,owner
 Rename or delete the project,project.delete,DELETE,/api/v1/projects/{project_id},editor,403,owner
+Rename or delete the project,project.delete,DELETE,/api/v1/projects/{project_id},manager,403,owner
 Rename or delete the project,project.delete,DELETE,/api/v1/projects/{project_id},owner,204,
 Rename or delete the project,project.delete,DELETE,/api/v1/projects/{project_id},admin,204,
 Rename or delete the project,project.delete,DELETE,/api/v1/projects/{project_id},non-member,404,
@@ -334,6 +371,7 @@ Rename or delete the project,project.delete,DELETE,/api/v1/projects/{project_id}
 Rename or delete the project,project.delete,DELETE,/api/v1/projects/{project_id},token-of-other-project,404,
 Create projects,project.create,POST,/api/v1/projects,viewer,403,admin
 Create projects,project.create,POST,/api/v1/projects,editor,403,admin
+Create projects,project.create,POST,/api/v1/projects,manager,403,admin
 Create projects,project.create,POST,/api/v1/projects,owner,403,admin
 Create projects,project.create,POST,/api/v1/projects,admin,201,
 Create projects,project.create,POST,/api/v1/projects,non-member,403,admin
@@ -343,6 +381,7 @@ Create projects,project.create,POST,/api/v1/projects,token-viewer,403,admin
 Create projects,project.create,POST,/api/v1/projects,token-of-other-project,403,admin
 "See all projects, users and instance settings",admin.projects,GET,/api/v1/admin/projects,viewer,403,admin
 "See all projects, users and instance settings",admin.projects,GET,/api/v1/admin/projects,editor,403,admin
+"See all projects, users and instance settings",admin.projects,GET,/api/v1/admin/projects,manager,403,admin
 "See all projects, users and instance settings",admin.projects,GET,/api/v1/admin/projects,owner,403,admin
 "See all projects, users and instance settings",admin.projects,GET,/api/v1/admin/projects,admin,200,
 "See all projects, users and instance settings",admin.projects,GET,/api/v1/admin/projects,non-member,403,admin
@@ -352,6 +391,7 @@ Create projects,project.create,POST,/api/v1/projects,token-of-other-project,403,
 "See all projects, users and instance settings",admin.projects,GET,/api/v1/admin/projects,token-of-other-project,403,admin
 "See all projects, users and instance settings",admin.users,GET,/api/v1/admin/users,viewer,403,admin
 "See all projects, users and instance settings",admin.users,GET,/api/v1/admin/users,editor,403,admin
+"See all projects, users and instance settings",admin.users,GET,/api/v1/admin/users,manager,403,admin
 "See all projects, users and instance settings",admin.users,GET,/api/v1/admin/users,owner,403,admin
 "See all projects, users and instance settings",admin.users,GET,/api/v1/admin/users,admin,200,
 "See all projects, users and instance settings",admin.users,GET,/api/v1/admin/users,non-member,403,admin
@@ -361,6 +401,7 @@ Create projects,project.create,POST,/api/v1/projects,token-of-other-project,403,
 "See all projects, users and instance settings",admin.users,GET,/api/v1/admin/users,token-of-other-project,403,admin
 "See all projects, users and instance settings",admin.user,GET,/api/v1/admin/users/{user_id},viewer,403,admin
 "See all projects, users and instance settings",admin.user,GET,/api/v1/admin/users/{user_id},editor,403,admin
+"See all projects, users and instance settings",admin.user,GET,/api/v1/admin/users/{user_id},manager,403,admin
 "See all projects, users and instance settings",admin.user,GET,/api/v1/admin/users/{user_id},owner,403,admin
 "See all projects, users and instance settings",admin.user,GET,/api/v1/admin/users/{user_id},admin,200,
 "See all projects, users and instance settings",admin.user,GET,/api/v1/admin/users/{user_id},non-member,403,admin
@@ -370,6 +411,7 @@ Create projects,project.create,POST,/api/v1/projects,token-of-other-project,403,
 "See all projects, users and instance settings",admin.user,GET,/api/v1/admin/users/{user_id},token-of-other-project,403,admin
 "See all projects, users and instance settings",admin.settings,GET,/api/v1/admin/settings,viewer,403,admin
 "See all projects, users and instance settings",admin.settings,GET,/api/v1/admin/settings,editor,403,admin
+"See all projects, users and instance settings",admin.settings,GET,/api/v1/admin/settings,manager,403,admin
 "See all projects, users and instance settings",admin.settings,GET,/api/v1/admin/settings,owner,403,admin
 "See all projects, users and instance settings",admin.settings,GET,/api/v1/admin/settings,admin,200,
 "See all projects, users and instance settings",admin.settings,GET,/api/v1/admin/settings,non-member,403,admin
@@ -379,6 +421,7 @@ Create projects,project.create,POST,/api/v1/projects,token-of-other-project,403,
 "See all projects, users and instance settings",admin.settings,GET,/api/v1/admin/settings,token-of-other-project,403,admin
 "See all projects, users and instance settings",admin.settings_update,PATCH,/api/v1/admin/settings,viewer,403,admin
 "See all projects, users and instance settings",admin.settings_update,PATCH,/api/v1/admin/settings,editor,403,admin
+"See all projects, users and instance settings",admin.settings_update,PATCH,/api/v1/admin/settings,manager,403,admin
 "See all projects, users and instance settings",admin.settings_update,PATCH,/api/v1/admin/settings,owner,403,admin
 "See all projects, users and instance settings",admin.settings_update,PATCH,/api/v1/admin/settings,admin,200,
 "See all projects, users and instance settings",admin.settings_update,PATCH,/api/v1/admin/settings,non-member,403,admin
@@ -388,6 +431,7 @@ Create projects,project.create,POST,/api/v1/projects,token-of-other-project,403,
 "See all projects, users and instance settings",admin.settings_update,PATCH,/api/v1/admin/settings,token-of-other-project,403,admin
 "See all projects, users and instance settings",admin.audit,GET,/api/v1/admin/audit,viewer,403,admin
 "See all projects, users and instance settings",admin.audit,GET,/api/v1/admin/audit,editor,403,admin
+"See all projects, users and instance settings",admin.audit,GET,/api/v1/admin/audit,manager,403,admin
 "See all projects, users and instance settings",admin.audit,GET,/api/v1/admin/audit,owner,403,admin
 "See all projects, users and instance settings",admin.audit,GET,/api/v1/admin/audit,admin,200,
 "See all projects, users and instance settings",admin.audit,GET,/api/v1/admin/audit,non-member,403,admin
@@ -397,6 +441,7 @@ Create projects,project.create,POST,/api/v1/projects,token-of-other-project,403,
 "See all projects, users and instance settings",admin.audit,GET,/api/v1/admin/audit,token-of-other-project,403,admin
 "Issue recovery links, remove users, grant admin",admin.recovery_link,POST,/api/v1/admin/users/{user_id}/recovery-link,viewer,403,admin
 "Issue recovery links, remove users, grant admin",admin.recovery_link,POST,/api/v1/admin/users/{user_id}/recovery-link,editor,403,admin
+"Issue recovery links, remove users, grant admin",admin.recovery_link,POST,/api/v1/admin/users/{user_id}/recovery-link,manager,403,admin
 "Issue recovery links, remove users, grant admin",admin.recovery_link,POST,/api/v1/admin/users/{user_id}/recovery-link,owner,403,admin
 "Issue recovery links, remove users, grant admin",admin.recovery_link,POST,/api/v1/admin/users/{user_id}/recovery-link,admin,201,
 "Issue recovery links, remove users, grant admin",admin.recovery_link,POST,/api/v1/admin/users/{user_id}/recovery-link,non-member,403,admin
@@ -406,6 +451,7 @@ Create projects,project.create,POST,/api/v1/projects,token-of-other-project,403,
 "Issue recovery links, remove users, grant admin",admin.recovery_link,POST,/api/v1/admin/users/{user_id}/recovery-link,token-of-other-project,403,admin
 "Issue recovery links, remove users, grant admin",admin.user_remove,DELETE,/api/v1/admin/users/{user_id},viewer,403,admin
 "Issue recovery links, remove users, grant admin",admin.user_remove,DELETE,/api/v1/admin/users/{user_id},editor,403,admin
+"Issue recovery links, remove users, grant admin",admin.user_remove,DELETE,/api/v1/admin/users/{user_id},manager,403,admin
 "Issue recovery links, remove users, grant admin",admin.user_remove,DELETE,/api/v1/admin/users/{user_id},owner,403,admin
 "Issue recovery links, remove users, grant admin",admin.user_remove,DELETE,/api/v1/admin/users/{user_id},admin,204,
 "Issue recovery links, remove users, grant admin",admin.user_remove,DELETE,/api/v1/admin/users/{user_id},non-member,403,admin
@@ -415,6 +461,7 @@ Create projects,project.create,POST,/api/v1/projects,token-of-other-project,403,
 "Issue recovery links, remove users, grant admin",admin.user_remove,DELETE,/api/v1/admin/users/{user_id},token-of-other-project,403,admin
 "Issue recovery links, remove users, grant admin",admin.grant,PATCH,/api/v1/admin/users/{user_id},viewer,403,admin
 "Issue recovery links, remove users, grant admin",admin.grant,PATCH,/api/v1/admin/users/{user_id},editor,403,admin
+"Issue recovery links, remove users, grant admin",admin.grant,PATCH,/api/v1/admin/users/{user_id},manager,403,admin
 "Issue recovery links, remove users, grant admin",admin.grant,PATCH,/api/v1/admin/users/{user_id},owner,403,admin
 "Issue recovery links, remove users, grant admin",admin.grant,PATCH,/api/v1/admin/users/{user_id},admin,200,
 "Issue recovery links, remove users, grant admin",admin.grant,PATCH,/api/v1/admin/users/{user_id},non-member,403,admin
@@ -424,6 +471,7 @@ Create projects,project.create,POST,/api/v1/projects,token-of-other-project,403,
 "Issue recovery links, remove users, grant admin",admin.grant,PATCH,/api/v1/admin/users/{user_id},token-of-other-project,403,admin
 "Invite admins (access contract, Invites)",admin.invite_list,GET,/api/v1/admin/invites,viewer,403,admin
 "Invite admins (access contract, Invites)",admin.invite_list,GET,/api/v1/admin/invites,editor,403,admin
+"Invite admins (access contract, Invites)",admin.invite_list,GET,/api/v1/admin/invites,manager,403,admin
 "Invite admins (access contract, Invites)",admin.invite_list,GET,/api/v1/admin/invites,owner,403,admin
 "Invite admins (access contract, Invites)",admin.invite_list,GET,/api/v1/admin/invites,admin,200,
 "Invite admins (access contract, Invites)",admin.invite_list,GET,/api/v1/admin/invites,non-member,403,admin
@@ -433,6 +481,7 @@ Create projects,project.create,POST,/api/v1/projects,token-of-other-project,403,
 "Invite admins (access contract, Invites)",admin.invite_list,GET,/api/v1/admin/invites,token-of-other-project,403,admin
 "Invite admins (access contract, Invites)",admin.invite_create,POST,/api/v1/admin/invites,viewer,403,admin
 "Invite admins (access contract, Invites)",admin.invite_create,POST,/api/v1/admin/invites,editor,403,admin
+"Invite admins (access contract, Invites)",admin.invite_create,POST,/api/v1/admin/invites,manager,403,admin
 "Invite admins (access contract, Invites)",admin.invite_create,POST,/api/v1/admin/invites,owner,403,admin
 "Invite admins (access contract, Invites)",admin.invite_create,POST,/api/v1/admin/invites,admin,201,
 "Invite admins (access contract, Invites)",admin.invite_create,POST,/api/v1/admin/invites,non-member,403,admin
@@ -442,6 +491,7 @@ Create projects,project.create,POST,/api/v1/projects,token-of-other-project,403,
 "Invite admins (access contract, Invites)",admin.invite_create,POST,/api/v1/admin/invites,token-of-other-project,403,admin
 "Invite admins (access contract, Invites)",admin.invite_revoke,DELETE,/api/v1/admin/invites/{invite_id},viewer,403,admin
 "Invite admins (access contract, Invites)",admin.invite_revoke,DELETE,/api/v1/admin/invites/{invite_id},editor,403,admin
+"Invite admins (access contract, Invites)",admin.invite_revoke,DELETE,/api/v1/admin/invites/{invite_id},manager,403,admin
 "Invite admins (access contract, Invites)",admin.invite_revoke,DELETE,/api/v1/admin/invites/{invite_id},owner,403,admin
 "Invite admins (access contract, Invites)",admin.invite_revoke,DELETE,/api/v1/admin/invites/{invite_id},admin,204,
 "Invite admins (access contract, Invites)",admin.invite_revoke,DELETE,/api/v1/admin/invites/{invite_id},non-member,403,admin

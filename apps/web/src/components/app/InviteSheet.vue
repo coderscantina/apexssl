@@ -11,6 +11,7 @@ import { Input } from '@/components/ui/input'
 import { Sheet, SheetContent, SheetDescription, SheetTitle } from '@/components/ui/sheet'
 import type { InviteCreated, ProjectInviteRole } from '@/generated'
 import { describeError } from '@/lib/errors'
+import { roles } from '@/lib/roles'
 import { useI18n } from '@/plugins/i18n'
 
 /** "Invite someone": pick what they can do, note who it's for, get a link that works once. */
@@ -20,7 +21,6 @@ const open = defineModel<boolean>('open', { required: true })
 const { t } = useI18n()
 const queryClient = useQueryClient()
 
-const roles = ['viewer', 'editor', 'owner'] as const
 const role = ref<ProjectInviteRole>('editor')
 const email = ref('')
 const created = ref<InviteCreated | null>(null)

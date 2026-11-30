@@ -228,6 +228,7 @@ pub fn whole<T>(items: Vec<T>) -> Page<T> {
 pub fn db_role(role: Role) -> &'static str {
     match role {
         Role::Owner => "owner",
+        Role::Manager => "manager",
         Role::Editor => "editor",
         Role::Viewer => "viewer",
     }
@@ -236,6 +237,7 @@ pub fn db_role(role: Role) -> &'static str {
 pub fn parse_role(text: &str) -> Result<Role, ApiError> {
     match text {
         "owner" => Ok(Role::Owner),
+        "manager" => Ok(Role::Manager),
         "editor" => Ok(Role::Editor),
         "viewer" => Ok(Role::Viewer),
         other => Err(ApiError::internal(format!("unknown role {other:?}"))),
@@ -250,7 +252,10 @@ pub fn parse_token_role(text: &str) -> Result<TokenRole, ApiError> {
     match parse_role(text)? {
         Role::Editor => Ok(TokenRole::Editor),
         Role::Viewer => Ok(TokenRole::Viewer),
-        Role::Owner => Err(ApiError::internal("a token with the owner role")),
+        role @ (Role::Owner | Role::Manager) => Err(ApiError::internal(format!(
+            "a token with the {} role",
+            db_role(role)
+        ))),
     }
 }
 

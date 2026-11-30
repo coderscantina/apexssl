@@ -29,7 +29,7 @@ The Role column of the resource tables uses these values:
 | none | No authentication |
 | any | Any user or API token |
 | user | A signed-in user. API tokens get 403 `forbidden` |
-| viewer, editor, owner | At least this role in the project of the path, or of the domain in the path. An admin counts as owner everywhere |
+| viewer, editor, manager, owner | At least this role in the project of the path, or of the domain in the path. An admin counts as owner everywhere |
 | admin | Instance admin. API tokens get 403 `forbidden` |
 
 Checks run in this order, and the first failure answers:
@@ -51,7 +51,7 @@ type ErrorBody = {
     message: string
     /** The request field at fault, for example "target" or "rules[12].source". */
     field?: string
-    /** Only with `forbidden` from a role check: "viewer" | "editor" | "owner" | "admin". */
+    /** Only with `forbidden` from a role check: "viewer" | "editor" | "manager" | "owner" | "admin". */
     required_role?: string
   }
 }
@@ -173,7 +173,7 @@ type Invite = {
   id: string
   /** null for an instance admin invite. */
   project_id: string | null
-  role: 'owner' | 'editor' | 'viewer' | 'admin'
+  role: 'owner' | 'manager' | 'editor' | 'viewer' | 'admin'
   /** A note on who the link is for. Nothing is sent to it. */
   email: string | null
   /** Name of the inviting user, null when the link came from `apexssl invite`. */
@@ -195,7 +195,7 @@ type LinkCreated = { url: string; expires_at: number }
 | Method | Path | Role | Request | Response |
 | --- | --- | --- | --- | --- |
 | `GET` | `/api/v1/projects/{project_id}/invites` | owner | | 200 `Page<Invite>`, pending ones |
-| `POST` | `/api/v1/projects/{project_id}/invites` | owner | `{ role: 'owner' \| 'editor' \| 'viewer', email?: string }` | 201 `InviteCreated` |
+| `POST` | `/api/v1/projects/{project_id}/invites` | owner | `{ role: 'owner' \| 'manager' \| 'editor' \| 'viewer', email?: string }` | 201 `InviteCreated` |
 | `DELETE` | `/api/v1/projects/{project_id}/invites/{invite_id}` | owner | | 204 |
 | `GET` | `/api/v1/admin/invites` | admin | | 200 `Page<Invite>`, pending admin invites |
 | `POST` | `/api/v1/admin/invites` | admin | `{ email?: string }` | 201 `InviteCreated` |
@@ -218,7 +218,7 @@ type LinkCreated = { url: string; expires_at: number }
 ## Projects, members and tokens
 
 ```ts
-type Role = 'owner' | 'editor' | 'viewer'
+type Role = 'owner' | 'manager' | 'editor' | 'viewer'
 type Project = {
   id: string
   name: string
@@ -363,16 +363,16 @@ type TestResult = {
 | --- | --- | --- | --- | --- |
 | `GET` | `/api/v1/domains` | any | Query `q`, `state` | 200 `Page<DomainSummary>`, paged: the domains of every project the caller sees |
 | `GET` | `/api/v1/projects/{project_id}/domains` | viewer | Query `q`, `state` | 200 `Page<DomainSummary>`, paged |
-| `POST` | `/api/v1/projects/{project_id}/domains` | owner | `DomainCreate` | 201 `DomainOrTransfer` |
+| `POST` | `/api/v1/projects/{project_id}/domains` | manager | `DomainCreate` | 201 `DomainOrTransfer` |
 | `GET` | `/api/v1/domains/{domain_id}` | viewer | | 200 `Domain` |
-| `PATCH` | `/api/v1/domains/{domain_id}` | editor, and owner when `include_www` is in the body | `DomainUpdate` | 200 `Domain` |
-| `DELETE` | `/api/v1/domains/{domain_id}` | owner | | 204 |
-| `POST` | `/api/v1/domains/{domain_id}/check` | owner | none | 200 `Domain` |
+| `PATCH` | `/api/v1/domains/{domain_id}` | editor, and manager when `include_www` is in the body | `DomainUpdate` | 200 `Domain` |
+| `DELETE` | `/api/v1/domains/{domain_id}` | manager | | 204 |
+| `POST` | `/api/v1/domains/{domain_id}/check` | manager | none | 200 `Domain` |
 | `POST` | `/api/v1/domains/{domain_id}/move` | admin | `{ project_id: string }` | 200 `Domain` |
 | `POST` | `/api/v1/domains/{domain_id}/test` | viewer | `{ url: string }` | 200 `TestResult` |
-| `GET` | `/api/v1/projects/{project_id}/transfers` | owner | | 200 `Page<Transfer>` |
-| `POST` | `/api/v1/projects/{project_id}/transfers/{transfer_id}/check` | owner | none | 200 `DomainOrTransfer` |
-| `DELETE` | `/api/v1/projects/{project_id}/transfers/{transfer_id}` | owner | | 204 |
+| `GET` | `/api/v1/projects/{project_id}/transfers` | manager | | 200 `Page<Transfer>` |
+| `POST` | `/api/v1/projects/{project_id}/transfers/{transfer_id}/check` | manager | none | 200 `DomainOrTransfer` |
+| `DELETE` | `/api/v1/projects/{project_id}/transfers/{transfer_id}` | manager | | 204 |
 
 - Domain lists sort domains that need attention first (any state but `active`, or `dns_ok` false), then by name. `q` matches a part of the name, `state` one `DomainState`.
 - **Adding.** `name` is lowercased and stored as punycode. A free name creates the domain in `pending_dns` and answers `{ domain, transfer: null }`. A name another project holds creates a transfer and answers `{ domain: null, transfer }`. The rest of the body is ignored then, because the domain moves with its settings and rules. The admin host and names that are not hostnames are refused with `validation`.

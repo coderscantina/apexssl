@@ -85,7 +85,7 @@ CREATE INDEX sessions_passkey ON sessions (passkey_id);
 CREATE TABLE memberships (
     project_id BLOB NOT NULL REFERENCES projects (id) ON DELETE CASCADE,
     user_id    BLOB NOT NULL REFERENCES users (id) ON DELETE CASCADE,
-    role       TEXT NOT NULL CHECK (role IN ('owner', 'editor', 'viewer')),
+    role       TEXT NOT NULL CHECK (role IN ('owner', 'manager', 'editor', 'viewer')),
     created_at INTEGER NOT NULL,
     PRIMARY KEY (project_id, user_id)
 ) STRICT, WITHOUT ROWID;
@@ -104,7 +104,7 @@ CREATE TABLE invites (
     id         BLOB PRIMARY KEY CHECK (length(id) = 16),
     token_hash BLOB NOT NULL UNIQUE CHECK (length(token_hash) = 32),
     project_id BLOB REFERENCES projects (id) ON DELETE CASCADE,   -- NULL: instance admin invite
-    role       TEXT NOT NULL CHECK (role IN ('owner', 'editor', 'viewer', 'admin')),
+    role       TEXT NOT NULL CHECK (role IN ('owner', 'manager', 'editor', 'viewer', 'admin')),
     email      TEXT,                                               -- a note, nothing is sent
     created_by BLOB REFERENCES users (id) ON DELETE CASCADE,      -- NULL: `apexssl invite` on the host
     created_at INTEGER NOT NULL,

@@ -20,7 +20,7 @@ Build a self-hosted redirect manager for apex domains: Caddy issues certificates
 | --- | --- |
 | Certificates for any domain a client adds, without config edits | Caddy on-demand TLS with an ask endpoint ([0001](decisions/0001-caddy-on-demand-tls.md)) |
 | No certificate for domains nobody controls | Ask answers yes only after the DNS check ([domain lifecycle](contracts/domain-lifecycle.md)) |
-| Clients manage their own redirects, nothing else | Projects with owner, editor, viewer ([0003](decisions/0003-projects-and-roles.md)) |
+| Clients manage their own redirects, nothing else | Projects with owner, manager, editor, viewer ([0003](decisions/0003-projects-and-roles.md)) |
 | Public product without email or IdP | Passkeys with invite and recovery links ([0002](decisions/0002-passkeys-and-invites.md)) |
 | p99 under 2 ms on a 1 GB host | In-memory snapshot, counters flushed in batches, no SQLite on the redirect path |
 | ops02 must keep every redirect | `fixtures/ops02` gates the engine, the importer and the cutover |
