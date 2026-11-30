@@ -3,6 +3,20 @@
 All notable changes to ApexSSL are documented here.
 Commits follow the [Gitmoji](https://gitmoji.dev/) convention.
 
+## 26.11.30
+
+### Performance
+
+- ⚡️ shrink the readme animation to 1.8 MB
+
+### Interface
+
+- 💄 redraw the mark: a shorter shield and a free-standing A
+
+### Other changes
+
+- 📝 record release 26.11.29.4 in the status
+
 ## 26.11.29.4
 
 `apexssl import nginx` now takes a bare file name, such as `apexssl import nginx example.com.conf` run from the nginx directory. The admin UI has the new shield logo as its mark and favicon. Dependencies are updated.
