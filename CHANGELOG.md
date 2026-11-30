@@ -3,6 +3,25 @@
 All notable changes to ApexSSL are documented here.
 Commits follow the [Gitmoji](https://gitmoji.dev/) convention.
 
+## 26.11.30.2
+
+A new project role, manager, adds and removes domains without managing people. "Try a link" moves to its own page under Test.
+
+This release migrates the database on start (it rebuilds the memberships and invites tables), so take a [backup](docs/guide/backup.md) before upgrading. The Caddyfile, the systemd unit and the compose file are unchanged.
+
+### Features
+
+- ✨ add a manager role that handles domains but not people
+- ✨ give "Try a link" its own page and keep the rules page to the rules
+
+### Interface
+
+- 💄 put new grid rows on top and keep them in view under a filter
+
+### Other changes
+
+- 📝 record release 26.11.30 and the ops02 upgrade in the status
+
 ## 26.11.30
 
 ### Performance
