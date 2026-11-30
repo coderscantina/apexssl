@@ -193,6 +193,17 @@ test('add a domain, see its records, maintain its rules, and a viewer only reads
     await admin.keyboard.press('ControlOrMeta+s')
     await expect(grid.getByTestId('unsaved-count')).toHaveText('No unsaved changes')
     await expect(row).toContainText('www.northwind.example/wien')
+
+    await admin.getByLabel('Find a rule').fill('wien')
+    await grid.getByRole('button', { name: 'Add a row' }).click()
+    await expect(grid.getByTestId('grid-row')).toHaveCount(2)
+    await expect(grid.getByLabel('From')).toBeFocused()
+    await admin.keyboard.type('/neu')
+    await admin.keyboard.press('Enter')
+    await expect(grid.getByTestId('grid-row').first()).toContainText('/neu')
+    await grid.getByRole('button', { name: 'Discard' }).click()
+    await expect(grid.getByTestId('unsaved-count')).toHaveText('No unsaved changes')
+    await admin.getByLabel('Find a rule').fill('')
   })
 
   await test.step('imports a CSV after a dry run', async () => {

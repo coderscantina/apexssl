@@ -25,7 +25,8 @@ import { useI18n } from '@/plugins/i18n'
 /**
  * Every rule as one spreadsheet row: Enter edits, Tab moves, Cmd+S saves, pattern rules drag
  * into order. Edits stay local until Save, which writes them one call at a time and stops at
- * the first refusal, showing it on its cell.
+ * the first refusal, showing it on its cell. Rows not saved yet show on top, newest first, and
+ * stay visible whatever the filter, so a row added to a long list is where you look.
  */
 const props = defineProps<{
   domainId: string
@@ -102,12 +103,22 @@ watch(
   }
 )
 
+/**
+ * The rows as shown: new ones first, newest on top, then the saved ones in the server's order.
+ * `rows` keeps new rows last, which is where Save puts them: a new pattern rule runs after the
+ * others until it is dragged.
+ */
+const ordered = computed(() => [
+  ...rows.value.filter((row) => row.id === null).reverse(),
+  ...rows.value.filter((row) => row.id !== null),
+])
 const visible = computed(() => {
   const needle = props.search.trim().toLowerCase()
-  return rows.value.filter(
+  return ordered.value.filter(
     (row) =>
-      (!props.kind || row.values.kind === props.kind) &&
-      (!needle || row.values.source.toLowerCase().includes(needle) || row.values.target.toLowerCase().includes(needle))
+      row.id === null ||
+      ((!props.kind || row.values.kind === props.kind) &&
+        (!needle || row.values.source.toLowerCase().includes(needle) || row.values.target.toLowerCase().includes(needle)))
   )
 })
 
@@ -239,7 +250,12 @@ function addRow() {
     removed: false,
   }
   rows.value = [...rows.value, row]
-  place(visible.value.indexOf(row), 1, true)
+  // `visible` holds the reactive copy of `row`, so look it up by key.
+  place(
+    visible.value.findIndex((item) => item.key === row.key),
+    1,
+    true
+  )
 }
 
 function removeRow(row: DraftRow) {
@@ -314,7 +330,7 @@ onBeforeRouteLeave(() => changes.value.count === 0 || window.confirm(t('rules.gr
 
 const problemRow = computed(() => {
   const key = problem.value?.key
-  const at = rows.value.findIndex((row) => row.key === key)
+  const at = ordered.value.findIndex((row) => row.key === key)
   return at === -1 ? null : at + 1
 })
 
@@ -535,6 +551,7 @@ const patternNumber = (row: DraftRow) =>
                 v-else
                 class="block truncate"
                 :class="column.field === 'kind' && 'font-semibold'"
+                :title="column.field === 'source' || column.field === 'target' ? row.values[column.field] : undefined"
               >
                 {{ cellText(row, column.field) }}
               </span>
@@ -558,6 +575,14 @@ const patternNumber = (row: DraftRow) =>
                   size="16"
                 />
               </button>
+            </td>
+          </tr>
+          <tr v-if="visible.length === 0">
+            <td
+              :colspan="columns.length + 2"
+              class="h-24 px-4 text-center text-base text-muted"
+            >
+              {{ rows.length === 0 ? t('rules.empty') : t('rules.noMatch') }}
             </td>
           </tr>
         </tbody>
